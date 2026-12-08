@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nutriku — Cegah Stunting, Penuhi Nutrisimu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js & Lucide Icons CDN (matching Spring Boot + Thymeleaf static frontend architecture) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — SOFT PINK & SAGE (BALANCED INTENSITY)
+       ========================================================================== */
+    :root {
+      /* Primary — Dusty Rose */
+      --color-primary-50: #F9EEF0;
+      --color-primary-100: #F3DDE1;
+      --color-primary-200: #E8BEC5;
+      --color-primary-500: #C77F8B;
+      --color-primary-700: #914A59;
+
+      /* Secondary — Sage Green */
+      --color-secondary-50: #F0F5F0;
+      --color-secondary-100: #E0EBE1;
+      --color-secondary-200: #C4D8C7;
+      --color-secondary-500: #91AD96;
+      --color-secondary-700: #526C58;
+
+      /* Accent — Soft Peach */
+      --color-accent-500: #E9A88F;
+      --color-accent-50: #FDF3EE;
+
+      /* Neutral */
+      --color-background: #FAF7F3;
+      --color-surface: #FFFFFF;
+      --color-surface-secondary: #F5EFEB;
+      --color-surface-pink: #F9EEF0;
+
+      --color-text-primary: #383234;
+      --color-text-secondary: #756B6D;
+      --color-text-muted: #9B9091;
+
+      --color-border: #EAE0DD;
+      --color-border-strong: #D8C9C6;
+
+      /* Semantic */
+      --color-success: #397B57;
+      --color-success-bg: #E8F3EB;
+      --color-warning: #946315;
+      --color-warning-bg: #FFF3D8;
+      --color-danger: #B44343;
+      --color-danger-bg: #FCEAEA;
+      --color-info: #356B91;
+      --color-info-bg: #EAF3FA;
+
+      /* Typography & Radii */
+      --font-primary: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-button: 12px;
+      --radius-input: 12px;
+      --radius-card: 16px;
+      --radius-pill: 9999px;
+
+      /* Subtle Warm Shadows */
+      --shadow-card: 0 4px 16px -2px rgba(56, 50, 52, 0.04), 0 2px 6px -1px rgba(145, 74, 89, 0.03);
+      --shadow-float: 0 12px 28px -4px rgba(56, 50, 52, 0.10), 0 4px 10px -2px rgba(145, 74, 89, 0.05);
+      --sidebar-width: 256px;
+      --topbar-height: 68px;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-primary);
+      background-color: var(--color-background);
+      color: var(--color-text-primary);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    img, svg { display: block; max-width: 100%; }
+
+    h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 700; line-height: 1.22; letter-spacing: -0.02em; }
+    h2 { font-size: clamp(22px, 3vw, 26px); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+    h3 { font-size: 18px; font-weight: 600; line-height: 1.35; }
+    h4 { font-size: 15px; font-weight: 600; line-height: 1.4; }
+    .text-sm { font-size: 14px; }
+    .text-xs { font-size: 12.5px; }
+    .text-muted { color: var(--color-text-secondary); }
+    .text-subtle { color: var(--color-text-muted); }
+    .hidden { display: none !important; }
+
+    /* ==========================================================================
+       3. REUSABLE COMPONENTS
+       ========================================================================== */
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    @media (min-width: 768px) { .container { padding: 0 32px; } }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 44px; padding: 0 20px; border-radius: var(--radius-button);
+      font-size: 14px; font-weight: 600; transition: all 0.16s ease; white-space: nowrap;
+    }
+    .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
+    .btn-icon { width: 38px; height: 38px; padding: 0; border-radius: 10px; }
+    .btn-primary { background: var(--color-primary-700); color: #FFFFFF; }
+    .btn-primary:hover { background: #7A3B49; transform: translateY(-1px); }
+    .btn-primary:focus-visible { outline: 3px solid var(--color-primary-100); }
+    .btn-secondary {
+      background: var(--color-secondary-50); color: var(--color-secondary-700);
+      border: 1px solid var(--color-secondary-200);
+    }
+    .btn-secondary:hover { background: var(--color-secondary-100); }
+    .btn-outline {
+      background: var(--color-surface); color: var(--color-text-primary);
+      border: 1px solid var(--color-border-strong);
+    }
+    .btn-outline:hover { background: var(--color-surface-secondary); }
+    .btn-ghost { background: transparent; color: var(--color-primary-700); }
+    .btn-ghost:hover { background: var(--color-primary-50); }
+    .btn-danger { background: var(--color-danger-bg); color: var(--color-danger); }
+    .btn-danger:hover { background: #F7D4D4; }
+    .btn-full { width: 100%; }
+
+    /* Cards */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-pink {
+      background: var(--color-surface-pink);
+      border-color: var(--color-primary-100);
+    }
+    .card-sage {
+      background: var(--color-secondary-50);
+      border-color: var(--color-secondary-200);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+
+    /* Badges & Status Pills */
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 26px; padding: 0 11px; border-radius: var(--radius-pill);
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge-normal { background: var(--color-success-bg); color: var(--color-success); }
+    .badge-waspada { background: var(--color-warning-bg); color: var(--color-warning); }
+    .badge-berisiko { background: var(--color-danger-bg); color: var(--color-danger); }
+    .badge-info { background: var(--color-info-bg); color: var(--color-info); }
+    .badge-pink { background: var(--color-primary-50); color: var(--color-primary-700); }
+    .badge-sage { background: var(--color-secondary-50); color: var(--color-secondary-700); }
+    .badge-peach { background: var(--color-accent-50); color: #85513D; }
+
+    /* Form Controls */
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .form-label { font-size: 13px; font-weight: 600; color: var(--color-text-primary); }
+    .form-label .req { color: var(--color-danger); margin-left: 2px; }
+    .input, .select, .textarea {
+      width: 100%; height: 44px; padding: 0 14px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-surface); color: var(--color-text-primary);
+      font-size: 14px; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .textarea { height: auto; min-height: 92px; padding: 12px 14px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none; border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-50);
+    }
+    .input::placeholder, .textarea::placeholder { color: var(--color-text-muted); }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap .input { padding-right: 42px; }
+    .input-eye {
+      position: absolute; right: 10px; color: var(--color-text-muted);
+      padding: 6px; border-radius: 8px;
+    }
+    .input-eye:hover { color: var(--color-text-primary); }
+    .form-error { font-size: 12px; color: var(--color-danger); display: none; }
+    .form-error.show { display: block; }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex; gap: 4px; padding: 4px;
+      background: var(--color-surface-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 12px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 8px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 600;
+      color: var(--color-text-secondary); transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--color-surface); color: var(--color-primary-700);
+      box-shadow: 0 2px 6px rgba(56, 50, 52, 0.06);
+    }
+
+    /* Filter Chips */
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 14px; border-radius: var(--radius-pill);
+      font-size: 13px; font-weight: 600; border: 1px solid var(--color-border);
+      background: var(--color-surface); color: var(--color-text-secondary);
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--color-primary-700); color: #FFFFFF;
+      border-color: var(--color-primary-700);
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th {
+      text-align: left; padding: 12px 14px; font-size: 12px; font-weight: 600;
+      color: var(--color-text-secondary); background: var(--color-surface-secondary);
+      border-bottom: 1px solid var(--color-border); white-space: nowrap;
+    }
+    td {
+      padding: 13px 14px; border-bottom: 1px solid var(--color-border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #FDFBFA; }
+
+    /* Alerts / Disclaimers */
+    .alert {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.45;
+    }
+    .alert-info { background: var(--color-info-bg); color: var(--color-info); }
+    .alert-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+    .alert-danger { background: var(--color-danger-bg); color: var(--color-danger); }
+    .alert-normal { background: var(--color-success-bg); color: var(--color-success); }
+
+    /* Grid Helpers */
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(1, 1fr); }
+    .grid-3 { grid-template-columns: repeat(1, 1fr); }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-5 { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 900px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .grid-5 { grid-template-columns: repeat(5, 1fr); }
+    }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .flex-wrap { flex-wrap: wrap; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mt-6 { margin-top: 24px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mb-4 { margin-bottom: 16px; }
+
+    /* ==========================================================================
+       4. VISITOR LANDING PAGE
+       ========================================================================== */
+    .pub-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(250, 247, 243, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .pub-nav-inner {
+      height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .pub-links { display: none; align-items: center; gap: 28px; font-size: 14px; font-weight: 600; color: var(--color-text-secondary); }
+    .pub-links a:hover { color: var(--color-primary-700); }
+    @media (min-width: 768px) { .pub-links { display: flex; } }
+
+    .hero { padding: 48px 0 64px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
+    @media (min-width: 960px) { .hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 48px; } }
+    .hero-visual {
+      position: relative; background: var(--color-surface);
+      border: 1px solid var(--color-border); border-radius: 24px;
+      padding: 28px; box-shadow: var(--shadow-float);
+    }
+    .hero-float-card {
+      margin-top: 16px; background: var(--color-surface-pink);
+      border: 1px solid var(--color-primary-100); border-radius: 14px;
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .section { padding: 56px 0; }
+    .section-alt { background: var(--color-surface-secondary); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+    .section-head { max-width: 560px; margin-bottom: 32px; }
+    .icon-box {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
+    }
+
+    .step-num {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--color-primary-700); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; margin-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       5. AUTH PAGES (LOGIN & 3-STEP REGISTER)
+       ========================================================================== */
+    .auth-shell {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px;
+    }
+    .auth-card { width: 100%; max-width: 460px; padding: 28px; }
+    .stepper { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .step-pill {
+      flex: 1; text-align: center; padding: 7px 6px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: var(--color-surface-secondary);
+      color: var(--color-text-muted);
+    }
+    .step-pill.active { background: var(--color-primary-50); color: var(--color-primary-700); border: 1px solid var(--color-primary-200); }
+    .step-pill.done { background: var(--color-success-bg); color: var(--color-success); }
+    .otp-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 14px 0; }
+    .otp-input {
+      height: 50px; text-align: center; font-size: 20px; font-weight: 700;
+      border-radius: 12px; border: 1.5px solid var(--color-border-strong);
+      background: var(--color-surface);
+    }
+    .otp-input:focus { outline: none; border-color: var(--color-primary-700); box-shadow: 0 0 0 3px var(--color-primary-50); }
+
+    /* ==========================================================================
+       6. APP SHELL (PARENT & ADMIN DASHBOARD)
+       ========================================================================== */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-width); background: var(--color-surface);
+      border-right: 1px solid var(--color-border);
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 50;
+      display: flex; flex-direction: column;
+      transition: transform 0.22s ease;
+    }
+    .sidebar-head {
+      height: var(--topbar-height); padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .sidebar-nav { flex: 1; padding: 14px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px; width: 100%;
+      padding: 10px 13px; border-radius: 11px; font-size: 13.5px; font-weight: 600;
+      color: var(--color-text-secondary); text-align: left; transition: all 0.14s;
+    }
+    .nav-item:hover { background: var(--color-surface-secondary); color: var(--color-text-primary); }
+    .nav-item.active { background: var(--color-primary-50); color: var(--color-primary-700); }
+    .sidebar-foot { padding: 12px; border-top: 1px solid var(--color-border); }
+
+    .app-main {
+      flex: 1; margin-left: var(--sidebar-width);
+      display: flex; flex-direction: column; min-width: 0;
+    }
+    .topbar {
+      height: var(--topbar-height); background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0 24px; position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .app-content {
+      padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto;
+    }
+    .mobile-backdrop {
+      position: fixed; inset: 0; background: rgba(56, 50, 52, 0.35);
+      z-index: 45; display: none;
+    }
+    .mobile-backdrop.show { display: block; }
+    .menu-toggle { display: none; }
+
+    @media (max-width: 1023px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .app-main { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .topbar { padding: 0 16px; }
+      .app-content { padding: 18px 16px 88px; }
+    }
+
+    /* KPI Metric Card */
+    .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--color-text-secondary); }
+    .kpi-value { font-size: 24px; font-weight: 700; color: var(--color-text-primary); margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
+
+    /* Calendar */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .cal-day-name { font-size: 11.5px; font-weight: 600; color: var(--color-text-muted); padding: 4px 0; }
+    .cal-cell {
+      aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-radius: 10px; font-size: 13px; font-weight: 500; position: relative;
+      border: 1px solid transparent;
+    }
+    .cal-cell.today { background: var(--color-primary-50); color: var(--color-primary-700); font-weight: 700; border-color: var(--color-primary-200); }
+    .cal-cell.has-event { background: var(--color-secondary-50); color: var(--color-secondary-700); font-weight: 700; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--color-primary-700); margin-top: 2px; }
+
+    /* Progress Bar */
+    .prog-track { height: 8px; background: var(--color-surface-secondary); border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--color-secondary-500); border-radius: 99px; transition: width 0.25s; }
+
+    /* Food Card Visual */
+    .food-thumb {
+      height: 128px; border-radius: 12px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px; margin-bottom: 12px;
+      border: 1px solid var(--color-border);
+    }
+
+    /* Quiz Options */
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 13px 16px; border-radius: 12px;
+      border: 1.5px solid var(--color-border); background: var(--color-surface);
+      font-size: 14px; font-weight: 500; margin-bottom: 10px; transition: all 0.15s;
+    }
+    .quiz-opt:hover { border-color: var(--color-primary-500); background: var(--color-primary-50); }
+    .quiz-opt.selected { border-color: var(--color-primary-700); background: var(--color-primary-50); font-weight: 600; }
+    .quiz-opt.correct { border-color: var(--color-success); background: var(--color-success-bg); color: var(--color-success); }
+    .quiz-opt.wrong { border-color: var(--color-danger); background: var(--color-danger-bg); color: var(--color-danger); }
+
+    /* ==========================================================================
+       7. MODALS, TOASTS & FLOATING CHATBOT
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(56, 50, 52, 0.42); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--color-surface); border-radius: 18px;
+      border: 1px solid var(--color-border); box-shadow: var(--shadow-float);
+      width: 100%; max-width: 520px; max-height: 88vh; display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--color-border);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--color-surface-pink);
+    }
+    .modal-body { padding: 20px; overflow-y: auto; }
+    .modal-foot {
+      padding: 14px 20px; border-top: 1px solid var(--color-border);
+      display: flex; justify-content: flex-end; gap: 10px; background: var(--color-background);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; top: 20px; right: 20px; z-index: 100;
+      display: flex; flex-direction: column; gap: 8px; max-width: 340px;
+    }
+    .toast {
+      background: var(--color-text-primary); color: #FFFFFF;
+      padding: 12px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 500;
+      box-shadow: var(--shadow-float); display: flex; align-items: center; gap: 10px;
+    }
+    .toast-success { background: var(--color-success); }
+    .toast-danger { background: var(--color-danger); }
+
+    /* Floating Chatbot */
+    .chat-fab {
+      position: fixed; bottom: 20px; right: 20px; z-index: 60;
+      height: 52px; padding: 0 20px; border-radius: 999px;
+      background: var(--color-primary-700); color: #FFFFFF;
+      box-shadow: var(--shadow-float); display: inline-flex; align-items: center; gap: 9px;
+      font-weight: 600; font-size: 14px;
+    }
+    .chat-fab:hover { background: #7A3B49; }
+    .chat-panel {
+      position: fixed; bottom: 84px; right: 20px; z-index: 65;
+      width: min(360px, calc(100vw - 32px)); height: 480px; max-height: calc(100vh - 110px);
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: 18px; box-shadow: var(--shadow-float);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .chat-head {
+      padding: 14px 16px; background: var(--color-primary-700); color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .chat-body {
+      flex: 1; padding: 14px; overflow-y: auto; background: var(--color-background);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .bubble { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.45; }
+    .bubble-bot { background: var(--color-surface); border: 1px solid var(--color-border); align-self: flex-start; border-top-left-radius: 4px; }
+    .bubble-user { background: var(--color-primary-700); color: #fff; align-self: flex-end; border-top-right-radius: 4px; }
+    .bubble-danger { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid #E5B4B4; align-self: flex-start; }
+    .chat-input-row {
+      padding: 10px; border-top: 1px solid var(--color-border); background: var(--color-surface);
+      display: flex; gap: 8px;
+    }
+    .chart-box { position: relative; height: 260px; width: 100%; }
+    .chart-box-sm { position: relative; height: 200px; width: 100%; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== GLOBAL TOASTS & MODALS ==================== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Confirmation Dialog -->
+  <div id="confirm-modal" class="modal-overlay">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-head">
+        <h3 id="confirm-title">Konfirmasi Hapus</h3>
+        <button class="btn-icon" onclick="closeConfirm()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-msg" class="text-sm text-muted">Apakah Anda yakin ingin menghapus data ini?</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-sm" onclick="closeConfirm()">Batal</button>
+        <button id="confirm-ok-btn" class="btn btn-danger btn-sm">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Modal -->
+  <div id="app-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">Judul</h3>
+        <button class="btn-icon" onclick="closeModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 1: PUBLIC LANDING PAGE ==================== -->
+  <div id="view-landing">
+    <header class="pub-nav">
+      <div class="container pub-nav-inner">
+        <a href="#top" class="flex items-center gap-2" id="pub-logo-slot"></a>
+        <nav class="pub-links">
+          <a href="#top">Beranda</a>
+          <a href="#fitur">Fitur</a>
+          <a href="#cara-kerja">Cara Kerja</a>
+          <a href="#manfaat">Tentang</a>
+        </nav>
+        <div class="flex items-center gap-2">
+          <button class="btn btn-ghost btn-sm" onclick="openAuth('login')">Masuk</button>
+          <button class="btn btn-primary btn-sm" onclick="openAuth('register')">Get Started</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="badge badge-pink mb-3"><span class="badge-dot"></span> 1000 Hari Pertama Kehidupan</span>
+            <h1>Cegah stunting, penuhi nutrisimu</h1>
+            <p class="text-muted mt-3" style="font-size:16px; max-width:480px;">
+              Pantau pertumbuhan balita, hitung gizi harian, dan atur jadwal posyandu bersama keluarga serta kader Kelurahan Margasari.
+            </p>
+            <div class="flex flex-wrap gap-3 mt-6">
+              <button class="btn btn-primary" onclick="openAuth('register')">
+                Get Started <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+              </button>
+              <button class="btn btn-secondary" onclick="openAuth('login')">Masuk</button>
+            </div>
+            <div class="flex flex-wrap gap-4 mt-6 text-xs text-muted">
+              <span class="flex items-center gap-2"><i data-lucide="check-circle-2" style="width:15px;color:var(--color-success);"></i> Indikator Z-Score WHO</span>
+              <span class="flex items-center gap-2"><i data-lucide="check-circle-2" style="width:15px;color:var(--color-success);"></i> Gizi Acuan TKPI</span>
+              <span class="flex items-center gap-2"><i data-lucide="check-circle-2" style="width:15px;color:var(--color-success);"></i> Terhubung Kader</span>
+            </div>
+          </div>
+
+          <!-- Right Visual: Minimalist Mother & Toddler Illustration + Floating Growth Card -->
+          <div class="hero-visual">
+            <svg viewBox="0 0 420 250" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+              <rect width="420" height="250" rx="16" fill="#FAF7F3"/>
+              <!-- Soft organic backdrop shapes -->
+              <circle cx="315" cy="80" r="64" fill="#F0F5F0"/>
+              <circle cx="110" cy="185" r="56" fill="#F9EEF0"/>
+              <!-- Gentle decorative leaves -->
+              <path d="M330 190C330 160 356 142 380 144C378 172 356 190 330 190Z" fill="#C4D8C7"/>
+              <path d="M335 206C346 190 364 184 380 188C372 204 354 210 335 206Z" fill="#91AD96"/>
+              <!-- Minimalist Mother & Toddler Vector -->
+              <circle cx="185" cy="88" r="24" fill="#C77F8B"/>
+              <path d="M140 198C140 148 160 120 192 120C224 120 242 148 242 198H140Z" fill="#E8BEC5"/>
+              <!-- Toddler in mother's embrace -->
+              <circle cx="228" cy="126" r="17" fill="#E9A88F"/>
+              <path d="M196 198C196 164 210 148 232 148C254 148 266 164 266 198H196Z" fill="#91AD96"/>
+              <!-- Caring arm -->
+              <path d="M168 156C184 172 214 172 232 158" stroke="#914A59" stroke-width="10" stroke-linecap="round"/>
+              <!-- Gentle Growth Spark -->
+              <path d="M72 132L102 108L124 118L150 86" stroke="#526C58" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="150" cy="86" r="5" fill="#397B57"/>
+            </svg>
+            <div class="hero-float-card">
+              <div>
+                <div class="text-xs text-muted">Contoh Pantauan • Aisyah (2 thn)</div>
+                <div style="font-weight:700;font-size:15px;">TB 86.5 cm • Z-Score -0.4 SD</div>
+              </div>
+              <span class="badge badge-normal"><span class="badge-dot"></span> Normal</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section id="fitur" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <span class="badge badge-sage mb-3">Fitur Utama</span>
+            <h2>Semua kebutuhan gizi anak dalam satu tempat</h2>
+          </div>
+          <div class="grid grid-3">
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-primary-50);color:var(--color-primary-700);"><i data-lucide="trending-up"></i></div>
+              <h3>Pemantauan WHO</h3>
+              <p class="text-sm text-muted mt-2">Catat tinggi & berat badan untuk melihat grafik dan status Normal, Waspada, atau Berisiko.</p>
+            </div>
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-accent-50);color:#85513D;"><i data-lucide="utensils"></i></div>
+              <h3>Rekomendasi Menu</h3>
+              <p class="text-sm text-muted mt-2">Ide sarapan hingga makan malam harian sesuai usia balita dan ibu menyusui.</p>
+            </div>
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-secondary-50);color:var(--color-secondary-700);"><i data-lucide="calculator"></i></div>
+              <h3>Cek Nutrisi Makanan</h3>
+              <p class="text-sm text-muted mt-2">Hitung estimasi protein, karbohidrat, vitamin, kalsium, dan zat besi dari bahan makanan.</p>
+            </div>
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-warning-bg);color:var(--color-warning);"><i data-lucide="calendar-clock"></i></div>
+              <h3>Jadwal & Pengingat</h3>
+              <p class="text-sm text-muted mt-2">Atur jadwal posyandu, imunisasi, jam makan, dan penimbangan bulanan anak.</p>
+            </div>
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-info-bg);color:var(--color-info);"><i data-lucide="book-open"></i></div>
+              <h3>Edukasi & Kuis</h3>
+              <p class="text-sm text-muted mt-2">Modul ringkas seputar ASI, MPASI, dan stunting lengkap dengan kuis pemahaman.</p>
+            </div>
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-primary-50);color:var(--color-primary-700);"><i data-lucide="message-circle-heart"></i></div>
+              <h3>Asisten AI & Forum</h3>
+              <p class="text-sm text-muted mt-2">Tanya jawab cepat dengan deteksi tanda bahaya serta ruang diskusi antar orang tua.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section id="cara-kerja" class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="badge badge-pink mb-3">Cara Kerja</span>
+            <h2>Tiga langkah sederhana</h2>
+          </div>
+          <div class="grid grid-3">
+            <div class="card">
+              <div class="step-num">1</div>
+              <h3>Daftar & Data Anak</h3>
+              <p class="text-sm text-muted mt-2">Buat akun orang tua dan lengkapi profil buah hati Anda.</p>
+            </div>
+            <div class="card">
+              <div class="step-num">2</div>
+              <h3>Catat Rutin</h3>
+              <p class="text-sm text-muted mt-2">Input berat dan tinggi badan setiap bulan setelah posyandu.</p>
+            </div>
+            <div class="card">
+              <div class="step-num">3</div>
+              <h3>Pantau & Cegah</h3>
+              <p class="text-sm text-muted mt-2">Lihat status Z-score, terapkan menu bergizi, dan tindak lanjuti sejak dini.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Benefits -->
+      <section id="manfaat" class="section section-alt">
+        <div class="container">
+          <div class="grid grid-2">
+            <div class="card card-pink">
+              <span class="badge badge-pink mb-3">Orang Tua & Ibu Menyusui</span>
+              <h3>Pendampingan harian di rumah</h3>
+              <p class="text-sm text-muted mt-2">Kelola data lebih dari satu anak, pantau kurva pertumbuhan, cek gizi MPASI, dan dapatkan pengingat jadwal posyandu secara praktis.</p>
+              <button class="btn btn-primary btn-sm mt-4" onclick="openAuth('register')">Daftar Orang Tua</button>
+            </div>
+            <div class="card card-sage">
+              <span class="badge badge-sage mb-3">Admin & Kader Posyandu</span>
+              <h3>Pemantauan balita berisiko lebih cepat</h3>
+              <p class="text-sm text-muted mt-2">Kelola konten edukasi, menu, dan bahan makanan serta pantau daftar anak berstatus Waspada dan Berisiko berdasarkan Z-score terendah.</p>
+              <button class="btn btn-secondary btn-sm mt-4" onclick="quickDemoLogin('admin')">Coba Demo Kader</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer style="background:var(--color-surface); border-top:1px solid var(--color-border); padding:32px 0;">
+      <div class="container flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div style="font-weight:800;font-size:18px;color:var(--color-primary-700);">Nutrikú</div>
+          <div class="text-xs text-muted mt-2">Cegah stunting, penuhi nutrisimu • Kelurahan Margasari, Kota Bandung.</div>
+        </div>
+        <div class="text-xs text-subtle">© 2026 Nutriku — Prototipe Sistem Pemantauan Gizi Anak.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== VIEW 2: AUTH (LOGIN & 3-STEP REGISTER) ==================== -->
+  <div id="view-auth" class="auth-shell hidden">
+    <div class="card auth-card">
+      <div class="flex items-center justify-between mb-4">
+        <div id="auth-logo-slot"></div>
+        <button class="btn btn-ghost btn-sm" onclick="showView('landing')">
+          <i data-lucide="arrow-left" style="width:15px;"></i> Beranda
+        </button>
+      </div>
+
+      <div class="tabs mb-4" style="width:100%;">
+        <button id="auth-tab-login" class="tab-btn active" style="flex:1;" onclick="setAuthTab('login')">Masuk</button>
+        <button id="auth-tab-register" class="tab-btn" style="flex:1;" onclick="setAuthTab('register')">Daftar Akun</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="auth-login-box">
+        <div class="form-group">
+          <label class="form-label">Masuk sebagai</label>
+          <div class="tabs" style="width:100%;">
+            <button type="button" id="role-btn-parent" class="tab-btn active" style="flex:1;" onclick="selectLoginRole('parent')">Orang Tua</button>
+            <button type="button" id="role-btn-admin" class="tab-btn" style="flex:1;" onclick="selectLoginRole('admin')">Admin / Kader</button>
+          </div>
+        </div>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label">Email <span class="req">*</span></label>
+            <input id="login-email" type="email" class="input" value="siti.rahma@nutriku.id" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kata Sandi <span class="req">*</span></label>
+            <div class="input-wrap">
+              <input id="login-pass" type="password" class="input" value="nutriku123" required />
+              <button type="button" class="input-eye" onclick="togglePass('login-pass')"><i data-lucide="eye" style="width:17px;"></i></button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs mb-4">
+            <label class="flex items-center gap-2" style="cursor:pointer;">
+              <input type="checkbox" checked /> Ingat saya
+            </label>
+            <a href="javascript:void(0)" class="text-muted" style="color:var(--color-primary-700);font-weight:600;" onclick="showToast('Simulasi: Tautan reset sandi dikirim ke email.')">Lupa kata sandi?</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Masuk</button>
+        </form>
+        <div class="mt-4 pt-3" style="border-top:1px solid var(--color-border); text-align:center;">
+          <p class="text-xs text-muted mb-3">Akses cepat prototipe (tanpa isi ulang):</p>
+          <div class="flex gap-2">
+            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="quickDemoLogin('parent')">Demo Orang Tua</button>
+            <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="quickDemoLogin('admin')">Demo Kader</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTER 3-STEP FORM -->
+      <div id="auth-register-box" class="hidden">
+        <div class="stepper">
+          <div id="st-1" class="step-pill active">1. Akun</div>
+          <div id="st-2" class="step-pill">2. Profil</div>
+          <div id="st-3" class="step-pill">3. OTP</div>
+        </div>
+
+        <!-- Step 1 -->
+        <div id="reg-s1">
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap <span class="req">*</span></label>
+            <input id="reg-name" type="text" class="input" placeholder="Contoh: Siti Rahma" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email <span class="req">*</span></label>
+            <input id="reg-email" type="email" class="input" placeholder="nama@email.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kata Sandi <span class="req">*</span></label>
+            <div class="input-wrap">
+              <input id="reg-pass" type="password" class="input" placeholder="Minimal 6 karakter" />
+              <button type="button" class="input-eye" onclick="togglePass('reg-pass')"><i data-lucide="eye" style="width:17px;"></i></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Konfirmasi Kata Sandi <span class="req">*</span></label>
+            <input id="reg-pass2" type="password" class="input" placeholder="Ulangi kata sandi" />
+            <span id="reg-err1" class="form-error">Lengkapi semua data dan pastikan kata sandi cocok.</span>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="nextRegStep(2)">Lanjutkan</button>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="reg-s2" class="hidden">
+          <div class="form-group">
+            <label class="form-label">Status Pengguna <span class="req">*</span></label>
+            <select id="reg-status" class="select">
+              <option value="Ibu menyusui dan orang tua balita">Keduanya (Ibu menyusui & Orang tua balita)</option>
+              <option value="Ibu menyusui">Ibu menyusui</option>
+              <option value="Orang tua balita">Orang tua balita</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor HP <span class="req">*</span></label>
+            <input id="reg-phone" type="tel" class="input" placeholder="0812xxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alamat / RW Kelurahan Margasari <span class="req">*</span></label>
+            <input id="reg-addr" type="text" class="input" placeholder="Contoh: Jl. Saturnus, RW 05 Margasari" />
+            <span id="reg-err2" class="form-error">Mohon lengkapi nomor HP dan alamat RW.</span>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-outline" style="flex:1;" onclick="nextRegStep(1)">Kembali</button>
+            <button class="btn btn-primary" style="flex:2;" onclick="nextRegStep(3)">Kirim Kode OTP</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="reg-s3" class="hidden">
+          <p class="text-sm text-muted">Masukkan 6 digit kode verifikasi simulasi (ketik angka apa saja, misal <strong>123456</strong>).</p>
+          <div class="otp-row" id="otp-inputs">
+            <input class="otp-input" maxlength="1" inputmode="numeric" />
+            <input class="otp-input" maxlength="1" inputmode="numeric" />
+            <input class="otp-input" maxlength="1" inputmode="numeric" />
+            <input class="otp-input" maxlength="1" inputmode="numeric" />
+            <input class="otp-input" maxlength="1" inputmode="numeric" />
+            <input class="otp-input" maxlength="1" inputmode="numeric" />
+          </div>
+          <div class="flex items-center justify-between text-xs mb-4">
+            <span class="text-muted">Kirim ulang dalam <strong id="otp-timer">45</strong> dtk</span>
+            <button type="button" class="btn-ghost" style="font-weight:600;" onclick="resetOtpTimer()">Kirim Ulang OTP</button>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-outline" style="flex:1;" onclick="nextRegStep(2)">Kembali</button>
+            <button class="btn btn-primary" style="flex:2;" onclick="completeRegistration()">Verifikasi</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Success -->
+        <div id="reg-success" class="hidden" style="text-align:center; padding:12px 0;">
+          <div class="icon-box" style="margin:0 auto 12px; background:var(--color-success-bg); color:var(--color-success); width:56px; height:56px; border-radius:50%;">
+            <i data-lucide="check" style="width:28px;height:28px;"></i>
+          </div>
+          <h3>Pendaftaran Berhasil!</h3>
+          <p class="text-sm text-muted mt-2">Akun Anda telah aktif. Mari mulai pantau tumbuh kembang si kecil.</p>
+          <button class="btn btn-primary btn-full mt-4" onclick="quickDemoLogin('parent')">Masuk ke Beranda</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 3: AUTHENTICATED APP SHELL ==================== -->
+  <div id="view-app" class="app-shell hidden">
+    <div id="mobile-backdrop" class="mobile-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <div id="sidebar-logo-slot"></div>
+        <button class="btn-icon menu-toggle" onclick="toggleSidebar(false)"><i data-lucide="x" style="width:18px;"></i></button>
+      </div>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+      <div class="sidebar-foot">
+        <button class="nav-item" style="color:var(--color-danger);" onclick="logout()">
+          <i data-lucide="log-out" style="width:18px;"></i> Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="flex items-center gap-3">
+          <button class="btn-icon btn-outline menu-toggle" onclick="toggleSidebar(true)" aria-label="Menu">
+            <i data-lucide="menu" style="width:18px;"></i>
+          </button>
+          <h3 id="topbar-title">Beranda</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <!-- Active child switcher (Parent only) -->
+          <select id="topbar-child-select" class="select hidden" style="height:38px; width:auto; min-width:140px; font-size:13px; font-weight:600;" onchange="changeActiveChild(this.value)"></select>
+          <button class="btn-icon btn-outline" onclick="showToast('Tidak ada notifikasi darurat baru.')" aria-label="Notifikasi">
+            <i data-lucide="bell" style="width:17px;"></i>
+          </button>
+          <div class="flex items-center gap-2">
+            <div id="user-avatar" style="width:36px;height:36px;border-radius:50%;background:var(--color-primary-100);color:var(--color-primary-700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;">SR</div>
+            <div class="hidden" id="user-meta-desktop" style="line-height:1.2;">
+              <div id="user-name-label" style="font-size:13px;font-weight:600;">Siti Rahma</div>
+              <div id="user-role-label" style="font-size:11px;color:var(--color-text-muted);">Orang Tua</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="app-content" class="app-content"></main>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING AI CHATBOT (PARENT ONLY) ==================== -->
+  <div id="chatbot-wrapper" class="hidden">
+    <div id="chat-panel" class="chat-panel hidden">
+      <div class="chat-head">
+        <div class="flex items-center gap-2">
+          <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">AI</div>
+          <div>
+            <div style="font-size:14px;font-weight:600;">Nutriku Assistant</div>
+            <div style="font-size:11px;opacity:0.85;">Demo AI • Deteksi Tanda Bahaya</div>
+          </div>
+        </div>
+        <button onclick="toggleChat()" style="color:#fff;padding:4px;"><i data-lucide="x" style="width:18px;"></i></button>
+      </div>
+      <div style="padding:8px 12px; background:var(--color-info-bg); color:var(--color-info); font-size:11.5px; border-bottom:1px solid var(--color-border);">
+        Info umum (demo), bukan diagnosis medis. Hubungi tenaga kesehatan untuk kondisi serius.
+      </div>
+      <div id="chat-messages" class="chat-body"></div>
+      <div style="padding:8px 10px; background:var(--color-surface); border-top:1px solid var(--color-border); display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="chip" style="font-size:11.5px;padding:4px 10px;" onclick="sendChat('Apa itu stunting?')">Apa itu stunting?</button>
+        <button class="chip" style="font-size:11.5px;padding:4px 10px;" onclick="sendChat('Bagaimana cara membuat MPASI?')">Cara MPASI?</button>
+        <button class="chip" style="font-size:11.5px;padding:4px 10px;" onclick="sendChat('Anak saya susah makan, apa yang bisa dilakukan?')">Susah makan</button>
+        <button class="chip" style="font-size:11.5px;padding:4px 10px;border-color:#E5B4B4;color:var(--color-danger);" onclick="sendChat('Anak saya demam tinggi dan kejang')">Simulasi Darurat</button>
+      </div>
+      <form class="chat-input-row" onsubmit="handleChatSubmit(event)">
+        <input id="chat-input" type="text" class="input" style="height:38px;font-size:13px;" placeholder="Tulis pertanyaan..." />
+        <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="send" style="width:15px;"></i></button>
+      </form>
+    </div>
+    <button class="chat-fab" onclick="toggleChat()">
+      <i data-lucide="message-circle-heart" style="width:19px;"></i>
+      <span>Nutriku Assistant</span>
+    </button>
+  </div>
+
+  <!-- ==================== APPLICATION STATE & LOGIC ==================== -->
+  <script>
+    /* ==========================================================================
+       1. BRAND SVG LOGO GENERATOR
+       ========================================================================== */
+    function getLogoSVG(compact = false) {
+      const icon = `
+        <svg width="${compact ? 34 : 38}" height="${compact ? 34 : 38}" viewBox="0 0 64 64" fill="none" aria-label="Nutriku">
+          <path d="M35 12C33.5 12 31.8 13.2 30.8 14.5C29.4 16.3 28.8 18.2 30.2 19.3C31.6 20.4 33.8 19.2 35.5 18.4C37.5 17.5 39.5 19.5 40.5 23.2C41.8 28 42 35.5 40.2 42.5C42.5 41.2 44.8 39.6 46.5 38C47.5 31 45.8 22.5 42.2 16.8C41.2 15.2 40 14 38.6 13.2C39.8 12.6 41.5 11.4 41.2 10.3C40.9 9.2 38.6 9.8 37.3 10.8C37.2 9.4 37.3 8 36.4 7.8C35.5 7.6 35 9 34.8 10.3C33.9 9.2 33 8.2 32.1 8.6C31.3 9 32.1 10.4 32.8 11.4C33.5 11.6 34.2 11.8 35 12Z" fill="#E69297"/>
+          <circle cx="32.1" cy="8.4" r="1.4" fill="#E69297"/><circle cx="36.4" cy="7.6" r="1.4" fill="#E69297"/>
+          <path d="M32.4 15.6C33 16.3 33.9 16.3 34.5 15.6" stroke="#914A59" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M27.5 23.5C24.8 23.5 22.8 25.4 21.5 27.6C18.5 30.2 16.5 34.4 17.8 39.5C19 44 22.4 47.4 26.2 49.4C23.5 46.5 21.6 42.8 21.5 38.8C21.4 35.2 23.2 32.6 25.5 31.8C27.8 31 30.8 29.8 31.4 27C31.9 24.8 29.9 23.5 27.5 23.5Z" fill="#C77F8B"/>
+          <path d="M25.5 33.2C23.4 34.4 22.6 37.8 23.4 41.2C24.2 44.2 26.8 45.6 30.5 45.4C28.8 43.8 27.8 41.8 27.6 40C29.4 41 31.8 41.2 33.4 40.4C30.8 39.2 28.4 37.2 27.2 34.6C26.7 33.6 26.1 33 25.5 33.2Z" fill="#DF9BA5"/>
+          <circle cx="32.5" cy="34.2" r="3.8" fill="#E9A88F"/>
+          <path d="M28.2 40.5C30.2 41.2 33.2 40.6 35.4 38.6C36.6 37.5 37.8 35.6 38.6 36.2C39.4 36.8 38.2 39.8 36.6 42.2C35.2 44.2 33.8 45.2 31.6 45.4C29.4 45.6 27.4 43.4 26.6 41.2C27.2 41 27.7 40.8 28.2 40.5Z" fill="#F2B8A2"/>
+          <path d="M22.2 44.6C28.4 47.4 36.8 46.8 46.2 40.4C44.4 48.2 38.2 53.5 31.2 53.5C26.4 53.5 23.4 49.6 22.2 44.6Z" fill="#91AD96"/>
+          <path d="M47.8 38.6C48 34.6 50.8 31.8 54.4 31.6C54.2 35.4 51.6 38.2 47.8 38.6Z" fill="#91AD96"/>
+          <path d="M48.4 42.2C49.6 39.4 52 38.2 54.6 38.6C53.6 41.2 51.2 42.6 48.4 42.2Z" fill="#91AD96"/>
+        </svg>`;
+      return `
+        <div class="flex items-center gap-2">
+          ${icon}
+          <div style="line-height:1.1;">
+            <div style="display:inline-flex;align-items:baseline;">
+              <span style="font-weight:800;font-size:${compact ? 18 : 20}px;color:var(--color-primary-700);letter-spacing:-0.02em;">Nutriku</span>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="#91AD96" style="margin-left:-8px;transform:translateY(-9px);"><path d="M13.5 2.5C9.5 2.5 6 5 5.5 9.5C9.5 9.5 13 7 13.5 2.5Z"/></svg>
+            </div>
+            ${compact ? '' : '<div style="font-size:10.5px;color:var(--color-text-secondary);">Cegah stunting, penuhi nutrisimu</div>'}
+          </div>
+        </div>`;
+    }
+
+    /* ==========================================================================
+       2. CENTRAL DEMO STATE (INTERNALLY CONSISTENT ACROSS ALL 14 FEATURES)
+       ========================================================================== */
+    const state = {
+      view: 'landing',
+      role: 'parent', // 'parent' | 'admin'
+      loginRole: 'parent',
+      activePage: 'parent-dashboard',
+      activeChildId: 1,
+      user: { name: 'Siti Rahma', status: 'Ibu menyusui dan orang tua balita', initials: 'SR' },
+      calYear: 2026,
+      calMonth: 10, // November (0-indexed)
+      reportFilter: { type: 'height', range: 6, year: '2026' },
+      mealTab: 'balita',
+      eduTab: 'all',
+      eduSearch: '',
+      eduCat: 'Semua',
+      activeModuleId: null,
+      quizState: null,
+      forumTab: 'semua',
+      forumCat: 'Semua',
+      forumSearch: '',
+      activePostId: null,
+      adminContentTab: 'modul',
+      adminMonitorFilter: { status: 'Semua', search: '', sortAsc: true },
+      children: [
+        {
+          id: 1, name: 'Aisyah', dob: '2024-01-15', gender: 'Perempuan', parent: 'Siti Rahma',
+          measurements: [
+            { id: 101, date: '2026-06-12', weight: 10.3, height: 82.0, zScore: -0.6, note: 'Posyandu RW 05' },
+            { id: 102, date: '2026-07-14', weight: 10.5, height: 83.1, zScore: -0.5, note: 'Nafsu makan baik' },
+            { id: 103, date: '2026-08-12', weight: 10.8, height: 84.0, zScore: -0.5, note: 'Rutin telur & ikan' },
+            { id: 104, date: '2026-09-15', weight: 11.0, height: 84.9, zScore: -0.4, note: 'Sehat aktif' },
+            { id: 105, date: '2026-10-14', weight: 11.2, height: 85.7, zScore: -0.4, note: 'Posyandu bulanan' },
+            { id: 106, date: '2026-11-15', weight: 11.4, height: 86.5, zScore: -0.4, note: 'Pertumbuhan stabil' }
+          ]
+        },
+        {
+          id: 2, name: 'Bima', dob: '2023-05-10', gender: 'Laki-laki', parent: 'Siti Rahma',
+          measurements: [
+            { id: 201, date: '2026-06-12', weight: 11.4, height: 85.0, zScore: -1.8, note: 'Sempat batuk pilek' },
+            { id: 202, date: '2026-08-12', weight: 11.7, height: 86.2, zScore: -1.7, note: 'Tambah porsi protein' },
+            { id: 203, date: '2026-10-14', weight: 11.9, height: 87.2, zScore: -1.6, note: 'Mulai membaik' },
+            { id: 204, date: '2026-11-15', weight: 12.1, height: 88.0, zScore: -1.6, note: 'Perlu pantau rutin' }
+          ]
+        }
+      ],
+      // Additional community children for Admin At-Risk Monitoring
+      communityChildren: [
+        { id: 301, name: 'Nadia Putri', ageText: '18 bln', gender: 'Perempuan', parent: 'Ibu Lilis', lastDate: '2026-11-12', weight: 8.4, height: 73.2, zScore: -2.4, rw: 'RW 03' },
+        { id: 302, name: 'Fajar Pratama', ageText: '22 bln', gender: 'Laki-laki', parent: 'Ibu Dewi', lastDate: '2026-11-10', weight: 9.1, height: 77.5, zScore: -2.2, rw: 'RW 07' },
+        { id: 303, name: 'Zahra Aulia', ageText: '15 bln', gender: 'Perempuan', parent: 'Ibu Rina', lastDate: '2026-11-14', weight: 8.8, height: 74.0, zScore: -1.4, rw: 'RW 05' },
+        { id: 304, name: 'Rafa Alfarizi', ageText: '28 bln', gender: 'Laki-laki', parent: 'Ibu Maya', lastDate: '2026-11-08', weight: 10.6, height: 83.4, zScore: -1.8, rw: 'RW 02' }
+      ],
+      schedules: [
+        { id: 1, title: 'Kunjungan Posyandu RW 05', category: 'Posyandu', date: '2026-11-30', time: '08:30', childId: 1 },
+        { id: 2, title: 'Imunisasi Campak Lanjutan', category: 'Imunisasi', date: '2026-12-05', time: '09:00', childId: 1 },
+        { id: 3, title: 'Pengukuran Tinggi Bulanan', category: 'Pengukuran', date: '2026-12-15', time: '10:00', childId: 2 },
+        { id: 4, title: 'Jadwal Makan Siang Tinggi Protein', category: 'Makan', date: '2026-11-29', time: '12:00', childId: 1 }
+      ],
+      meals: [
+        { id: 1, name: 'Bubur Ayam Sayur', cat: 'balita', time: 'Sarapan', cal: 285, labels: ['Protein Hewani', 'Zat Besi'], desc: 'Bubur lembut dengan suwiran ayam, wortel, dan kaldu alami.', ingredients: ['Beras 40g', 'Dada ayam 35g', 'Wortel 20g', 'Minyak kelapa 5ml'], bg: '#F9EEF0', icon: 'soup' },
+        { id: 2, name: 'Nasi Tim Ikan & Wortel', cat: 'balita', time: 'Makan Siang', cal: 340, labels: ['Omega-3', 'Vitamin A'], desc: 'Nasi tim ikan kembung kaya protein untuk mendukung pertumbuhan tinggi.', ingredients: ['Nasi 60g', 'Ikan kembung 45g', 'Wortel 25g', 'Tahu 20g'], bg: '#F0F5F0', icon: 'fish' },
+        { id: 3, name: 'Sup Ayam Kentang & Telur Kukus', cat: 'balita', time: 'Makan Malam', cal: 310, labels: ['Protein Lengkap', 'Energi'], desc: 'Sup hangat mudah dicerna dipadukan dengan telur kukus lembut.', ingredients: ['Kentang 50g', 'Daging ayam 30g', 'Telur ayam 1 btr', 'Buncis 20g'], bg: '#FDF3EE', icon: 'utensils' },
+        { id: 4, name: 'Nasi Hangat, Telur Kukus & Sayur Bayam', cat: 'ibu', time: 'Sarapan', cal: 480, labels: ['Zat Besi', 'Folat'], desc: 'Sarapan seimbang membantu menjaga produksi dan kualitas ASI.', ingredients: ['Nasi 120g', 'Telur 2 btr', 'Bayam segar 75g', 'Tempe 40g'], bg: '#F0F5F0', icon: 'salad' },
+        { id: 5, name: 'Pepes Ikan Kembung & Sayur Bening', cat: 'ibu', time: 'Makan Siang', cal: 560, labels: ['Tinggi Protein', 'Kalsium'], desc: 'Pepes ikan bumbu rempah dengan kuah sayur bening segar.', ingredients: ['Nasi 150g', 'Ikan kembung 100g', 'Bayam & jagung 100g', 'Tahu 50g'], bg: '#F9EEF0', icon: 'fish' },
+        { id: 6, name: 'Sup Ayam Kentang & Kacang Hijau', cat: 'ibu', time: 'Makan Malam', cal: 510, labels: ['ASI Booster', 'Vitamin B'], desc: 'Makan malam hangat dengan tambahan sari kacang hijau.', ingredients: ['Nasi 120g', 'Ayam kampung 80g', 'Kentang 60g', 'Kacang hijau 40g'], bg: '#FDF3EE', icon: 'soup' }
+      ],
+      ingredientsDB: [
+        { id: 1, name: 'Beras Putih', protein: 6.8, carb: 78.9, fat: 0.7, vitA: 0, vitC: 0, ca: 6, fe: 0.8 },
+        { id: 2, name: 'Daging Ayam', protein: 27.0, carb: 0, fat: 3.6, vitA: 24, vitC: 0, ca: 14, fe: 1.5 },
+        { id: 3, name: 'Ikan Kembung', protein: 21.4, carb: 0, fat: 2.3, vitA: 30, vitC: 0, ca: 20, fe: 1.0 },
+        { id: 4, name: 'Telur Ayam', protein: 12.6, carb: 0.7, fat: 10.6, vitA: 160, vitC: 0, ca: 54, fe: 2.7 },
+        { id: 5, name: 'Wortel', protein: 0.9, carb: 9.6, fat: 0.2, vitA: 835, vitC: 5.9, ca: 33, fe: 0.3 },
+        { id: 6, name: 'Bayam', protein: 2.9, carb: 3.6, fat: 0.4, vitA: 469, vitC: 28, ca: 99, fe: 2.7 },
+        { id: 7, name: 'Kacang Hijau', protein: 22.2, carb: 62.9, fat: 1.2, vitA: 15, vitC: 4.8, ca: 125, fe: 6.7 },
+        { id: 8, name: 'Tahu Putih', protein: 8.1, carb: 1.9, fat: 4.8, vitA: 0, vitC: 0, ca: 105, fe: 1.6 },
+        { id: 9, name: 'Kentang', protein: 2.0, carb: 17.5, fat: 0.1, vitA: 0, vitC: 19.7, ca: 12, fe: 0.8 }
+      ],
+      foodPresets: {
+        'Nasi Tim Ayam': [{ ingId: 1, gram: 50 }, { ingId: 2, gram: 40 }, { ingId: 5, gram: 25 }],
+        'Bubur Kacang Hijau': [{ ingId: 7, gram: 60 }, { ingId: 1, gram: 20 }],
+        'Sup Ayam Wortel': [{ ingId: 2, gram: 50 }, { ingId: 5, gram: 40 }, { ingId: 9, gram: 60 }],
+        'Pepes Ikan': [{ ingId: 3, gram: 80 }, { ingId: 8, gram: 40 }, { ingId: 6, gram: 30 }]
+      },
+      currentCalc: { name: 'Nasi Tim Ayam', portions: 1, items: [{ ingId: 1, gram: 50 }, { ingId: 2, gram: 40 }, { ingId: 5, gram: 25 }] },
+      modules: [
+        {
+          id: 1, title: 'Mengenal Stunting', cat: 'Stunting', duration: '4 mnt', completed: true,
+          summary: 'Pahami penyebab, dampak jangka panjang, dan cara pencegahan stunting pada 1000 HPK.',
+          points: ['Stunting adalah gangguan pertumbuhan akibat kurang gizi kronis.', 'Ditandai tinggi badan menurut umur di bawah -2 SD standar WHO.', 'Pencegahan paling efektif dilakukan sejak kehamilan hingga usia 2 tahun.'],
+          quiz: [
+            { q: 'Apa batas standar WHO untuk kategori stunting (TB/U)?', opts: ['Di bawah -2 SD', 'Di atas 0 SD', 'Antara 0 sampai +1 SD'], ans: 0, exp: 'Menurut WHO, anak dikategorikan stunting jika Z-score TB/U berada di bawah -2 SD.' },
+            { q: 'Periode emas pencegahan stunting disebut...', opts: ['500 HPK', '1000 HPK', '2000 HPK'], ans: 1, exp: '1000 Hari Pertama Kehidupan (sejak hamil hingga anak usia 2 tahun) adalah periode paling kritis.' }
+          ]
+        },
+        {
+          id: 2, title: 'Pentingnya ASI Eksklusif', cat: 'ASI', duration: '3 mnt', completed: false,
+          summary: 'Manfaat ASI selama 6 bulan pertama untuk daya tahan tubuh dan pertumbuhan bayi.',
+          points: ['ASI memenuhi 100% kebutuhan gizi bayi usia 0–6 bulan.', 'Kolostrum mengandung antibodi alami penangkal infeksi.', 'Ibu menyusui membutuhkan tambahan kalori dan cairan harian.'],
+          quiz: [
+            { q: 'Berapa lama rekomendasi pemberian ASI eksklusif?', opts: ['3 bulan', '6 bulan', '12 bulan'], ans: 1, exp: 'ASI eksklusif diberikan penuh selama 6 bulan pertama tanpa makanan/minuman lain.' }
+          ]
+        },
+        {
+          id: 3, title: 'MPASI yang Bergizi', cat: 'MPASI', duration: '5 mnt', completed: false,
+          summary: 'Panduan tekstur, porsi, dan komposisi MPASI mulai usia 6 bulan.',
+          points: ['Mulai MPASI tepat saat bayi berusia 6 bulan.', 'Pastikan mengandung karbohidrat, protein hewani, lemak tambahan, dan sayur.', 'Tingkatkan tekstur bertahap dari lumat ke makanan keluarga.'],
+          quiz: [
+            { q: 'Kapan waktu ideal memulai MPASI?', opts: ['Usia 4 bulan', 'Usia 6 bulan', 'Usia 9 bulan'], ans: 1, exp: 'MPASI dimulai tepat di usia 6 bulan saat ASI saja tidak lagi mencukupi kebutuhan gizi.' }
+          ]
+        },
+        {
+          id: 4, title: 'Protein untuk Pertumbuhan Anak', cat: 'Nutrisi', duration: '4 mnt', completed: false,
+          summary: 'Mengapa protein hewani sangat penting untuk mencegah gagal tumbuh.',
+          points: ['Protein hewani memiliki asam amino esensial lengkap.', 'Sumber terjangkau: telur, ikan kembung, hati ayam, dan daging.', 'Sertakan protein hewani di setiap kali waktu makan anak.'],
+          quiz: [
+            { q: 'Contoh sumber protein hewani yang baik dan terjangkau adalah...', opts: ['Telur & ikan kembung', 'Kerupuk', 'Air tajin'], ans: 0, exp: 'Telur dan ikan kembung kaya protein serta omega-3 yang sangat baik untuk pertumbuhan.' }
+          ]
+        },
+        {
+          id: 5, title: 'Pola Makan Seimbang', cat: 'Nutrisi', duration: '4 mnt', completed: false,
+          summary: 'Menerapkan prinsip Isi Piringku untuk balita dan ibu menyusui.',
+          points: ['Variasikan bahan pangan lokal setiap hari.', 'Batasi gula, garam, dan makanan ultra-proses.', 'Cukupi kebutuhan air putih dan buah segar.'],
+          quiz: [
+            { q: 'Prinsip makan seimbang Kemenkes dikenal dengan istilah...', opts: ['Isi Piringku', 'Makan Cepat', 'Diet Ketat'], ans: 0, exp: 'Isi Piringku membagi porsi makanan pokok, lauk pauk, sayur, dan buah secara seimbang.' }
+          ]
+        },
+        {
+          id: 6, title: 'Pemantauan Pertumbuhan Anak', cat: 'Pertumbuhan', duration: '3 mnt', completed: false,
+          summary: 'Pentingnya menimbang dan mengukur tinggi badan rutin setiap bulan.',
+          points: ['Lakukan pengukuran minimal sebulan sekali di Posyandu.', 'Perhatikan tren grafik, bukan hanya satu kali angka.', 'Segera konsultasi jika status masuk kategori Waspada atau Berisiko.'],
+          quiz: [
+            { q: 'Seberapa sering idealnya anak balita ditimbang dan diukur?', opts: ['Setahun sekali', 'Setiap bulan', 'Saat sakit saja'], ans: 1, exp: 'Pemantauan rutin setiap bulan membantu mendeteksi gangguan pertumbuhan lebih awal.' }
+          ]
+        }
+      ],
+      posts: [
+        {
+          id: 1, author: 'Ibu Rina', initials: 'IR', cat: 'MPASI', date: '2 hari lalu',
+          title: 'Tips mengolah ikan kembung agar tidak amis untuk MPASI 1 tahun?',
+          content: 'Halo bunda, anak saya sering menolak kalau dikasih ikan karena bau amis. Ada tips bumbu aromatik yang aman untuk balita?',
+          likes: 12, liked: false,
+          comments: [
+            { author: 'Siti Rahma', text: 'Bisa lumuri jeruk nipis 10 menit lalu bilas, dan masak dengan jahe serta daun salam ya Bun.' },
+            { author: 'Ibu Dewi', text: 'Coba dibuat pepes ikan kembung atau dicampur tahu kukus, biasanya anak lebih suka teksturnya.' }
+          ]
+        },
+        {
+          id: 2, author: 'Ibu Maya', initials: 'IM', cat: 'Pertumbuhan', date: '4 hari lalu',
+          title: 'Alhamdulillah Z-score anak naik dari Waspada ke Normal',
+          content: 'Mau berbagi semangat, setelah 3 bulan konsisten tambah telur 1 butir sehari dan rutin timbang di Posyandu RW 05, tinggi badan anak membaik.',
+          likes: 24, liked: true,
+          comments: [{ author: 'Ibu Lilis', text: 'Wah hebat Bun! Terima kasih inspirasinya.' }]
+        },
+        {
+          id: 3, author: 'Siti Rahma', initials: 'SR', cat: 'Resep', date: '1 minggu lalu',
+          title: 'Resep Telur Kukus Lembut Favorit Aisyah',
+          content: 'Kocok 1 telur, 3 sdm kaldu ayam, sedikit wortel parut, lalu kukus 12 menit dengan api kecil. Lembut banget dan cepat habis!',
+          likes: 18, liked: false,
+          comments: []
+        }
+      ],
+      chatHistory: [
+        { role: 'bot', text: 'Halo Bunda! Saya Nutriku Assistant. Silakan tanya seputar gizi, stunting, MPASI, atau cara pakai website.' }
+      ]
+    };
+
+    let activeCharts = [];
+    let otpInterval = null;
+
+    /* ==========================================================================
+       3. HELPERS (STATUS RULES, AGE, CHARTS, TOASTS, MODALS)
+       ========================================================================== */
+    function getStatusInfo(z) {
+      if (z >= -1.0) {
+        return {
+          key: 'Normal', cls: 'badge-normal', alertCls: 'alert-normal',
+          desc: 'Pertumbuhan sesuai standar.',
+          advice: 'Pertahankan asupan protein hewani harian dan lakukan penimbangan rutin setiap bulan.'
+        };
+      }
+      if (z >= -2.0) {
+        return {
+          key: 'Waspada', cls: 'badge-waspada', alertCls: 'alert-warning',
+          desc: 'Belum stunting, tetapi mendekati batas (peringatan dini -1 SD).',
+          advice: 'Tingkatkan frekuensi makan padat gizi, tambahkan protein hewani, dan pantau ketat bulan depan.'
+        };
+      }
+      return {
+        key: 'Berisiko', cls: 'badge-berisiko', alertCls: 'alert-danger',
+        desc: 'Stunting menurut standar WHO (< -2 SD).',
+        advice: 'Segera konsultasikan dengan Kader Posyandu, Bidan, atau Puskesmas terdekat untuk tindak lanjut.'
+      };
+    }
+
+    function getAgeMonths(dobStr) {
+      const dob = new Date(dobStr);
+      const now = new Date('2026-11-29');
+      return Math.max(1, (now.getFullYear() - dob.getFullYear()) * 12 + (now.getMonth() - dob.getMonth()));
+    }
+
+    function formatAge(dobStr) {
+      const m = getAgeMonths(dobStr);
+      const y = Math.floor(m / 12);
+      const rem = m % 12;
+      return y > 0 ? `${y} thn ${rem} bln` : `${m} bln`;
+    }
+
+    function getActiveChild() {
+      return state.children.find(c => c.id === state.activeChildId) || state.children[0] || null;
+    }
+
+    function getLatestMeas(child) {
+      if (!child || !child.measurements.length) return { date: '-', weight: 0, height: 0, zScore: 0 };
+      return [...child.measurements].sort((a, b) => a.date.localeCompare(b.date)).slice(-1)[0];
+    }
+
+    function destroyCharts() {
+      activeCharts.forEach(c => { try { c.destroy(); } catch (e) {} });
+      activeCharts = [];
+    }
+
+    function showToast(msg, type = '') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type ? 'toast-' + type : ''}`;
+      el.innerHTML = `<i data-lucide="${type === 'danger' ? 'alert-circle' : 'check-circle-2'}" style="width:16px;flex-shrink:0;"></i><span>${msg}</span>`;
+      box.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function openModal(title, bodyHtml, footHtml = '') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-foot').innerHTML = footHtml;
+      document.getElementById('app-modal').classList.add('show');
+      lucide.createIcons();
+    }
+    function closeModal() { document.getElementById('app-modal').classList.remove('show'); }
+
+    let confirmAction = null;
+    function openConfirm(msg, onOk) {
+      document.getElementById('confirm-msg').textContent = msg;
+      confirmAction = onOk;
+      document.getElementById('confirm-modal').classList.add('show');
+    }
+    function closeConfirm() { document.getElementById('confirm-modal').classList.remove('show'); confirmAction = null; }
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (confirmAction) confirmAction();
+      closeConfirm();
+    });
+
+    /* ==========================================================================
+       4. NAVIGATION & AUTH FLOW
+       ========================================================================== */
+    function showView(viewName) {
+      state.view = viewName;
+      ['landing', 'auth', 'app'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== viewName);
+      });
+      document.getElementById('chatbot-wrapper').classList.toggle('hidden', !(viewName === 'app' && state.role === 'parent'));
+      window.scrollTo(0, 0);
+      lucide.createIcons();
+    }
+
+    function openAuth(tab = 'login') {
+      showView('auth');
+      setAuthTab(tab);
+    }
+
+    function setAuthTab(tab) {
+      document.getElementById('auth-tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('auth-tab-register').classList.toggle('active', tab === 'register');
+      document.getElementById('auth-login-box').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('auth-register-box').classList.toggle('hidden', tab !== 'register');
+      if (tab === 'register') nextRegStep(1, true);
+    }
+
+    function selectLoginRole(role) {
+      state.loginRole = role;
+      document.getElementById('role-btn-parent').classList.toggle('active', role === 'parent');
+      document.getElementById('role-btn-admin').classList.toggle('active', role === 'admin');
+      document.getElementById('login-email').value = role === 'parent' ? 'siti.rahma@nutriku.id' : 'kader.margasari@nutriku.id';
+    }
+
+    function togglePass(id) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      quickDemoLogin(state.loginRole);
+    }
+
+    function quickDemoLogin(role) {
+      state.role = role;
+      if (role === 'parent') {
+        state.user = { name: 'Siti Rahma', status: 'Ibu Menyusui & Orang Tua', initials: 'SR' };
+        state.activePage = 'parent-dashboard';
+      } else {
+        state.user = { name: 'Kader Margasari', status: 'Admin / Kader Posyandu', initials: 'KM' };
+        state.activePage = 'admin-dashboard';
+      }
+      setupAppShell();
+      showView('app');
+      renderPage();
+      showToast(`Selamat datang, ${state.user.name}!`, 'success');
+    }
+
+    function logout() {
+      destroyCharts();
+      showView('landing');
+      showToast('Anda telah keluar dari akun.');
+    }
+
+    // 3-Step Registration
+    function nextRegStep(step, skipValidation = false) {
+      if (!skipValidation && step === 2) {
+        const n = document.getElementById('reg-name').value.trim();
+        const em = document.getElementById('reg-email').value.trim();
+        const p1 = document.getElementById('reg-pass').value;
+        const p2 = document.getElementById('reg-pass2').value;
+        const valid = n && em && p1.length >= 6 && p1 === p2;
+        document.getElementById('reg-err1').classList.toggle('show', !valid);
+        if (!valid) return;
+      }
+      if (!skipValidation && step === 3) {
+        const ph = document.getElementById('reg-phone').value.trim();
+        const ad = document.getElementById('reg-addr').value.trim();
+        const valid = ph && ad;
+        document.getElementById('reg-err2').classList.toggle('show', !valid);
+        if (!valid) return;
+        resetOtpTimer();
+      }
+      [1, 2, 3].forEach(i => {
+        document.getElementById('reg-s' + i).classList.toggle('hidden', i !== step);
+        const pill = document.getElementById('st-' + i);
+        pill.className = 'step-pill ' + (i === step ? 'active' : (i < step ? 'done' : ''));
+      });
+      document.getElementById('reg-success').classList.add('hidden');
+    }
+
+    function resetOtpTimer() {
+      clearInterval(otpInterval);
+      let sec = 45;
+      const el = document.getElementById('otp-timer');
+      el.textContent = sec;
+      otpInterval = setInterval(() => {
+        sec--;
+        if (sec <= 0) { clearInterval(otpInterval); el.textContent = '0'; }
+        else el.textContent = sec;
+      }, 1000);
+    }
+
+    function completeRegistration() {
+      clearInterval(otpInterval);
+      [1, 2, 3].forEach(i => {
+        document.getElementById('reg-s' + i).classList.add('hidden');
+        document.getElementById('st-' + i).className = 'step-pill done';
+      });
+      document.getElementById('reg-success').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // OTP auto-advance
+    document.querySelectorAll('.otp-input').forEach((inp, idx, arr) => {
+      inp.addEventListener('input', () => {
+        inp.value = inp.value.replace(/\D/g, '').slice(0, 1);
+        if (inp.value && idx < arr.length - 1) arr[idx + 1].focus();
+      });
+    });
+
+    /* ==========================================================================
+       5. APP SHELL & SIDEBAR
+       ========================================================================== */
+    const PARENT_NAV = [
+      { id: 'parent-dashboard', label: 'Beranda', icon: 'layout-dashboard' },
+      { id: 'parent-children', label: 'Data Anak', icon: 'baby' },
+      { id: 'parent-measurements', label: 'Catatan Pengukuran', icon: 'ruler' },
+      { id: 'parent-reports', label: 'Laporan Pertumbuhan', icon: 'line-chart' },
+      { id: 'parent-schedule', label: 'Jadwal & Reminder', icon: 'calendar-days' },
+      { id: 'parent-meals', label: 'Rekomendasi Menu', icon: 'utensils' },
+      { id: 'parent-nutrition', label: 'Cek Nutrisi', icon: 'calculator' },
+      { id: 'parent-education', label: 'Edukasi & Quiz', icon: 'book-open' },
+      { id: 'parent-forum', label: 'Forum Diskusi', icon: 'messages-square' }
+    ];
+
+    const ADMIN_NAV = [
+      { id: 'admin-dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+      { id: 'admin-content', label: 'Kelola Konten', icon: 'folder-cog' },
+      { id: 'admin-monitoring', label: 'Pantau Anak Berisiko', icon: 'shield-alert' }
+    ];
+
+    function setupAppShell() {
+      const items = state.role === 'parent' ? PARENT_NAV : ADMIN_NAV;
+      document.getElementById('sidebar-nav').innerHTML = items.map(it => `
+        <button class="nav-item ${state.activePage === it.id ? 'active' : ''}" onclick="navigateTo('${it.id}')">
+          <i data-lucide="${it.icon}" style="width:18px;"></i> ${it.label}
+        </button>
+      `).join('');
+
+      document.getElementById('user-avatar').textContent = state.user.initials;
+      document.getElementById('user-name-label').textContent = state.user.name;
+      document.getElementById('user-role-label').textContent = state.role === 'parent' ? 'Orang Tua' : 'Admin / Kader';
+      if (window.innerWidth >= 640) document.getElementById('user-meta-desktop').classList.remove('hidden');
+
+      syncChildSelector();
+      lucide.createIcons();
+    }
+
+    function syncChildSelector() {
+      const sel = document.getElementById('topbar-child-select');
+      if (state.role !== 'parent' || !state.children.length) {
+        sel.classList.add('hidden');
+        return;
+      }
+      sel.classList.remove('hidden');
+      sel.innerHTML = state.children.map(c => `<option value="${c.id}" ${c.id === state.activeChildId ? 'selected' : ''}>${c.name}</option>`).join('');
+    }
+
+    function changeActiveChild(id) {
+      state.activeChildId = Number(id);
+      renderPage();
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('mobile-backdrop').classList.toggle('show', open);
+    }
+
+    function navigateTo(pageId) {
+      state.activePage = pageId;
+      state.activeModuleId = null;
+      state.quizState = null;
+      state.activePostId = null;
+      toggleSidebar(false);
+      setupAppShell();
+      renderPage();
+      window.scrollTo(0, 0);
+    }
+
+    /* ==========================================================================
+       6. PAGE ROUTER
+       ========================================================================== */
+    function renderPage() {
+      destroyCharts();
+      const navList = state.role === 'parent' ? PARENT_NAV : ADMIN_NAV;
+      const meta = navList.find(n => n.id === state.activePage);
+      document.getElementById('topbar-title').textContent = meta ? meta.label : 'Nutriku';
+
+      const container = document.getElementById('app-content');
+      switch (state.activePage) {
+        case 'parent-dashboard': renderParentDashboard(container); break;
+        case 'parent-children': renderChildData(container); break;
+        case 'parent-measurements': renderMeasurements(container); break;
+        case 'parent-reports': renderReports(container); break;
+        case 'parent-schedule': renderSchedule(container); break;
+        case 'parent-meals': renderMeals(container); break;
+        case 'parent-nutrition': renderNutrition(container); break;
+        case 'parent-education': renderEducation(container); break;
+        case 'parent-forum': renderForum(container); break;
+        case 'admin-dashboard': renderAdminDashboard(container); break;
+        case 'admin-content': renderAdminContent(container); break;
+        case 'admin-monitoring': renderAdminMonitoring(container); break;
+      }
+      lucide.createIcons();
+    }
+
+    /* ==========================================================================
+       7. PARENT PAGES (FEATURES 3 – 11)
+       ========================================================================== */
+    function renderParentDashboard(el) {
+      const child = getActiveChild();
+      if (!child) {
+        el.innerHTML = `<div class="card" style="text-align:center;padding:48px 20px;">
+          <h3>Belum ada data anak</h3>
+          <p class="text-sm text-muted mt-2">Tambahkan profil anak untuk mulai memantau pertumbuhan.</p>
+          <button class="btn btn-primary mt-4" onclick="navigateTo('parent-children')">Tambah Data Anak</button>
+        </div>`;
+        return;
+      }
+      const latest = getLatestMeas(child);
+      const st = getStatusInfo(latest.zScore);
+      const upcoming = [...state.schedules].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+      const todayMeal = state.meals.find(m => m.cat === 'balita');
+
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2>Halo, ${state.user.name}</h2>
+            <p class="text-sm text-muted">Ringkasan tumbuh kembang <strong>${child.name}</strong> (${formatAge(child.dob)} • ${child.gender})</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-secondary btn-sm" onclick="navigateTo('parent-schedule')"><i data-lucide="calendar-plus" style="width:15px;"></i> Jadwal</button>
+            <button class="btn btn-primary btn-sm" onclick="navigateTo('parent-measurements')"><i data-lucide="plus" style="width:15px;"></i> Catat Pengukuran</button>
+          </div>
+        </div>
+
+        <div class="grid grid-4 mb-4">
+          <div class="card">
+            <div class="kpi-label">Status Gizi</div>
+            <div class="mt-2"><span class="badge ${st.cls}"><span class="badge-dot"></span> ${st.key}</span></div>
+            <div class="kpi-sub mt-2">Ukur: ${latest.date}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Berat Badan</div>
+            <div class="kpi-value">${latest.weight} kg</div>
+            <div class="kpi-sub">Pengukuran terakhir</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Tinggi Badan</div>
+            <div class="kpi-value">${latest.height} cm</div>
+            <div class="kpi-sub">Pengukuran terakhir</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Z-Score TB/U</div>
+            <div class="kpi-value">${latest.zScore.toFixed(1)} SD</div>
+            <div class="kpi-sub">Data simulasi WHO</div>
+          </div>
+        </div>
+
+        <div class="alert ${st.alertCls} mb-4">
+          <i data-lucide="info" style="width:18px;flex-shrink:0;margin-top:2px;"></i>
+          <div><strong>${st.key}:</strong> ${st.desc} ${st.advice}</div>
+        </div>
+
+        <div class="grid grid-2 mb-4">
+          <div class="card">
+            <div class="card-header">
+              <h3>Grafik Tinggi Badan</h3>
+              <button class="btn btn-ghost btn-sm" onclick="navigateTo('parent-reports')">Detail Laporan →</button>
+            </div>
+            <div class="chart-box-sm"><canvas id="dash-chart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Pengingat Terdekat</h3>
+              <button class="btn btn-ghost btn-sm" onclick="navigateTo('parent-schedule')">Lihat Kalender</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${upcoming.map(s => `
+                <div class="flex items-center justify-between" style="padding:10px 12px;border-radius:12px;background:var(--color-surface-secondary);">
+                  <div>
+                    <div style="font-size:13.5px;font-weight:600;">${s.title}</div>
+                    <div class="text-xs text-muted">${s.date} • ${s.time}</div>
+                  </div>
+                  <span class="badge badge-pink">${s.category}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card card-sage">
+            <div class="card-header">
+              <h3>Menu Rekomendasi Hari Ini</h3>
+              <button class="btn btn-secondary btn-sm" onclick="navigateTo('parent-meals')">Lihat Semua</button>
+            </div>
+            <div style="font-weight:700;font-size:16px;">${todayMeal.name}</div>
+            <p class="text-sm text-muted mt-2">${todayMeal.desc}</p>
+            <div class="flex gap-2 mt-3 flex-wrap">
+              <span class="badge badge-peach">${todayMeal.cal} kkal</span>
+              ${todayMeal.labels.map(l => `<span class="badge badge-normal">${l}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="mb-3">Aksi Cepat</h3>
+            <div class="grid grid-2" style="gap:10px;">
+              <button class="btn btn-outline btn-sm" onclick="navigateTo('parent-nutrition')"><i data-lucide="calculator" style="width:15px;"></i> Cek Nutrisi</button>
+              <button class="btn btn-outline btn-sm" onclick="navigateTo('parent-education')"><i data-lucide="book-open" style="width:15px;"></i> Modul & Kuis</button>
+              <button class="btn btn-outline btn-sm" onclick="navigateTo('parent-forum')"><i data-lucide="messages-square" style="width:15px;"></i> Forum Diskusi</button>
+              <button class="btn btn-outline btn-sm" onclick="navigateTo('parent-children')"><i data-lucide="baby" style="width:15px;"></i> Kelola Anak</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const ctx = document.getElementById('dash-chart');
+      if (ctx) {
+        const sorted = [...child.measurements].sort((a, b) => a.date.localeCompare(b.date));
+        activeCharts.push(new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: sorted.map(m => m.date.slice(5)),
+            datasets: [{
+              label: 'Tinggi (cm)', data: sorted.map(m => m.height),
+              borderColor: '#526C58', backgroundColor: 'rgba(145,173,150,0.16)',
+              fill: true, tension: 0.35, pointRadius: 4
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        }));
+      }
+    }
+
+    // 3. CHILD DATA
+    function renderChildData(el) {
+      el.innerHTML = `
+        <div class="card-header">
+          <div>
+            <h2>Data Anak</h2>
+            <p class="text-sm text-muted">Pilih anak aktif untuk menyinkronkan laporan dan jadwal.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openChildModal()"><i data-lucide="plus" style="width:16px;"></i> Tambah Anak</button>
+        </div>
+
+        ${!state.children.length ? `
+          <div class="card" style="text-align:center;padding:48px;">
+            <h3>Belum ada anak terdaftar</h3>
+            <p class="text-sm text-muted mt-2">Klik tombol Tambah Anak untuk memulai pencatatan.</p>
+          </div>
+        ` : `
+          <div class="grid grid-2">
+            ${state.children.map(c => {
+              const latest = getLatestMeas(c);
+              const st = getStatusInfo(latest.zScore);
+              const isAct = c.id === state.activeChildId;
+              return `
+                <div class="card ${isAct ? 'card-pink' : ''}">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div style="width:46px;height:46px;border-radius:50%;background:var(--color-primary-700);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">
+                        ${c.name.slice(0, 2).toUpperCase()}
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <h3>${c.name}</h3>
+                          ${isAct ? '<span class="badge badge-pink">Aktif</span>' : ''}
+                        </div>
+                        <div class="text-xs text-muted">${c.gender} • Lahir ${c.dob} (${formatAge(c.dob)})</div>
+                      </div>
+                    </div>
+                    <span class="badge ${st.cls}">${st.key}</span>
+                  </div>
+                  <div class="flex items-center justify-between mt-4 pt-3" style="border-top:1px solid var(--color-border);">
+                    <div class="text-xs text-muted">BB: <strong>${latest.weight} kg</strong> • TB: <strong>${latest.height} cm</strong></div>
+                    <div class="flex gap-2">
+                      ${!isAct ? `<button class="btn btn-secondary btn-sm" onclick="selectChildFromPage(${c.id})">Pilih</button>` : ''}
+                      <button class="btn btn-outline btn-sm" onclick="openChildModal(${c.id})">Edit</button>
+                      <button class="btn btn-danger btn-sm" onclick="deleteChild(${c.id})">Hapus</button>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function selectChildFromPage(id) {
+      state.activeChildId = id;
+      syncChildSelector();
+      renderPage();
+      showToast('Profil anak aktif diperbarui.', 'success');
+    }
+
+    function openChildModal(editId = null) {
+      const c = editId ? state.children.find(x => x.id === editId) : null;
+      openModal(c ? 'Edit Data Anak' : 'Tambah Data Anak', `
+        <div class="form-group">
+          <label class="form-label">Nama Anak <span class="req">*</span></label>
+          <input id="m-cname" class="input" value="${c ? c.name : ''}" placeholder="Contoh: Aisyah" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal Lahir <span class="req">*</span></label>
+          <input id="m-cdob" type="date" class="input" value="${c ? c.dob : '2024-06-01'}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jenis Kelamin <span class="req">*</span></label>
+          <select id="m-cgender" class="select">
+            <option value="Perempuan" ${c && c.gender === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+            <option value="Laki-laki" ${c && c.gender === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
+          </select>
+        </div>
+      `, `
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary btn-sm" onclick="saveChild(${editId || 'null'})">Simpan</button>
+      `);
+    }
+
+    function saveChild(editId) {
+      const name = document.getElementById('m-cname').value.trim();
+      const dob = document.getElementById('m-cdob').value;
+      const gender = document.getElementById('m-cgender').value;
+      if (!name || !dob) return showToast('Nama dan tanggal lahir wajib diisi.', 'danger');
+      if (editId) {
+        const c = state.children.find(x => x.id === editId);
+        Object.assign(c, { name, dob, gender });
+        showToast('Data anak diperbarui.', 'success');
+      } else {
+        const newId = Date.now();
+        state.children.push({
+          id: newId, name, dob, gender, parent: state.user.name,
+          measurements: [{ id: Date.now() + 1, date: '2026-11-29', weight: 9.5, height: 76.0, zScore: -0.5, note: 'Pengukuran awal' }]
+        });
+        state.activeChildId = newId;
+        showToast('Data anak berhasil ditambahkan.', 'success');
+      }
+      closeModal();
+      syncChildSelector();
+      renderPage();
+    }
+
+    function deleteChild(id) {
+      openConfirm('Hapus profil anak ini beserta riwayat pengukurannya?', () => {
+        state.children = state.children.filter(c => c.id !== id);
+        if (state.activeChildId === id) state.activeChildId = state.children[0]?.id || null;
+        syncChildSelector();
+        renderPage();
+        showToast('Data anak dihapus.');
+      });
+    }
+
+    // 5. MEASUREMENT RECORDS
+    function renderMeasurements(el) {
+      const child = getActiveChild();
+      if (!child) return renderParentDashboard(el);
+      const sorted = [...child.measurements].sort((a, b) => b.date.localeCompare(a.date));
+
+      el.innerHTML = `
+        <div class="grid grid-2 mb-4" style="align-items:start;">
+          <div class="card">
+            <h3 class="mb-3">Catat Pengukuran Baru</h3>
+            <form onsubmit="saveMeasurement(event)">
+              <div class="form-group">
+                <label class="form-label">Pilih Anak</label>
+                <select id="meas-child" class="select" onchange="changeActiveChild(this.value)">
+                  ${state.children.map(c => `<option value="${c.id}" ${c.id === child.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tanggal Pengukuran <span class="req">*</span></label>
+                <input id="meas-date" type="date" class="input" value="2026-11-29" required />
+              </div>
+              <div class="grid grid-2" style="gap:10px;">
+                <div class="form-group">
+                  <label class="form-label">Berat Badan (kg) <span class="req">*</span></label>
+                  <input id="meas-weight" type="number" step="0.1" min="2" max="40" class="input" placeholder="11.5" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tinggi Badan (cm) <span class="req">*</span></label>
+                  <input id="meas-height" type="number" step="0.1" min="40" max="130" class="input" placeholder="87.0" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Catatan</label>
+                <input id="meas-note" type="text" class="input" placeholder="Contoh: Posyandu RW 05" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Simpan Pengukuran</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Riwayat Pengukuran (${child.name})</h3>
+              <input id="meas-search" class="input" style="width:180px;height:36px;font-size:13px;" placeholder="Cari catatan/tgl..." oninput="filterMeasTable()" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tanggal</th><th>BB</th><th>TB</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="meas-tbody">
+                  ${sorted.map(m => {
+                    const st = getStatusInfo(m.zScore);
+                    return `<tr data-search="${m.date} ${m.note.toLowerCase()}">
+                      <td><strong>${m.date}</strong><div class="text-xs text-muted">${m.note || '-'}</div></td>
+                      <td>${m.weight} kg</td>
+                      <td>${m.height} cm</td>
+                      <td><span class="badge ${st.cls}">${st.key}</span></td>
+                      <td><button class="btn btn-danger btn-sm" onclick="deleteMeasurement(${m.id})">Hapus</button></td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterMeasTable() {
+      const q = document.getElementById('meas-search').value.toLowerCase();
+      document.querySelectorAll('#meas-tbody tr').forEach(tr => {
+        tr.style.display = tr.dataset.search.includes(q) ? '' : 'none';
+      });
+    }
+
+    function saveMeasurement(e) {
+      e.preventDefault();
+      const child = getActiveChild();
+      const date = document.getElementById('meas-date').value;
+      const weight = parseFloat(document.getElementById('meas-weight').value);
+      const height = parseFloat(document.getElementById('meas-height').value);
+      const note = document.getElementById('meas-note').value.trim();
+      // Illustrative demo Z-score calculation based on age in months
+      const ageM = getAgeMonths(child.dob);
+      const expectedH = 50 + ageM * 1.12;
+      const zScore = Math.max(-3.2, Math.min(2.0, Number(((height - expectedH) / 3.5).toFixed(1))));
+      child.measurements.push({ id: Date.now(), date, weight, height, zScore, note });
+      showToast('Catatan pengukuran disimpan & grafik diperbarui.', 'success');
+      renderPage();
+    }
+
+    function deleteMeasurement(id) {
+      openConfirm('Hapus catatan pengukuran ini?', () => {
+        const child = getActiveChild();
+        child.measurements = child.measurements.filter(m => m.id !== id);
+        renderPage();
+        showToast('Catatan pengukuran dihapus.');
+      });
+    }
+
+    // 6. GROWTH REPORTS & STUNTING STATUS
+    function renderReports(el) {
+      const child = getActiveChild();
+      if (!child) return renderParentDashboard(el);
+      const latest = getLatestMeas(child);
+      const st = getStatusInfo(latest.zScore);
+      const rf = state.reportFilter;
+
+      el.innerHTML = `
+        <div class="card mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              <button class="chip ${rf.type === 'height' ? 'active' : ''}" onclick="setReportFilter('type','height')">Tinggi Badan</button>
+              <button class="chip ${rf.type === 'weight' ? 'active' : ''}" onclick="setReportFilter('type','weight')">Berat Badan</button>
+              <button class="chip ${rf.type === 'both' ? 'active' : ''}" onclick="setReportFilter('type','both')">Keduanya</button>
+            </div>
+            <div class="flex gap-2">
+              <select class="select" style="height:36px;width:auto;font-size:13px;" onchange="setReportFilter('range', Number(this.value))">
+                <option value="6" ${rf.range === 6 ? 'selected' : ''}>6 Bulan Terakhir</option>
+                <option value="12" ${rf.range === 12 ? 'selected' : ''}>12 Bulan Terakhir</option>
+              </select>
+              <select class="select" style="height:36px;width:auto;font-size:13px;" onchange="setReportFilter('year', this.value)">
+                <option value="2026" ${rf.year === '2026' ? 'selected' : ''}>2026</option>
+                <option value="2025" ${rf.year === '2025' ? 'selected' : ''}>2025</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="chart-box mt-4"><canvas id="report-chart"></canvas></div>
+          <p class="text-xs text-subtle mt-2">*Grafik menggunakan data simulasi / demo untuk tujuan prototipe dan tidak menggantikan kurva referensi resmi WHO.</p>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Status Stunting (${child.name})</h3>
+              <span class="badge ${st.cls}"><span class="badge-dot"></span> ${st.key}</span>
+            </div>
+            <div class="kpi-value">${latest.zScore.toFixed(1)} SD <span class="text-sm text-muted" style="font-weight:500;">(TB/U)</span></div>
+            <p class="text-sm text-muted mt-2">Pengukuran terakhir: <strong>${latest.date}</strong></p>
+            <p class="text-sm mt-3">${st.desc} ${st.advice}</p>
+          </div>
+
+          <div class="card">
+            <h3 class="mb-3">Aturan Klasifikasi Z-Score TB/U</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+              <div class="flex items-center justify-between"><span class="badge badge-normal">Normal</span> <span>≥ -1 SD (Sesuai standar)</span></div>
+              <div class="flex items-center justify-between"><span class="badge badge-waspada">Waspada</span> <span>-2 SD s/d &lt; -1 SD (Peringatan dini tim)</span></div>
+              <div class="flex items-center justify-between"><span class="badge badge-berisiko">Berisiko</span> <span>&lt; -2 SD (Stunting standar WHO)</span></div>
+            </div>
+            <div class="alert alert-info mt-4" style="font-size:12px;">
+              <i data-lucide="shield-alert" style="width:16px;flex-shrink:0;"></i>
+              <span>Website ini adalah alat bantu pemantauan, bukan pengganti pemeriksaan dokter atau bidan.</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const sorted = [...child.measurements].sort((a, b) => a.date.localeCompare(b.date)).slice(-rf.range);
+      const datasets = [];
+      if (rf.type === 'height' || rf.type === 'both') {
+        datasets.push({ label: 'Tinggi Anak (cm)', data: sorted.map(m => m.height), borderColor: '#526C58', backgroundColor: 'rgba(145,173,150,0.15)', tension: 0.3, fill: rf.type === 'height' });
+        if (rf.type === 'height') {
+          datasets.push({ label: 'Acuan Demo (-2 SD)', data: sorted.map(m => Number((m.height - 4.5).toFixed(1))), borderColor: '#B44343', borderDash: [5, 5], pointRadius: 0 });
+        }
+      }
+      if (rf.type === 'weight' || rf.type === 'both') {
+        datasets.push({ label: 'Berat Anak (kg)', data: sorted.map(m => m.weight), borderColor: '#914A59', backgroundColor: 'rgba(199,127,139,0.15)', tension: 0.3, fill: rf.type === 'weight' });
+      }
+      activeCharts.push(new Chart(document.getElementById('report-chart'), {
+        type: 'line',
+        data: { labels: sorted.map(m => m.date), datasets },
+        options: { responsive: true, maintainAspectRatio: false }
+      }));
+    }
+
+    function setReportFilter(key, val) {
+      state.reportFilter[key] = val;
+      renderPage();
+    }
+
+    // 7. SCHEDULE & REMINDERS
+    function renderSchedule(el) {
+      const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const monthStr = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}`;
+      const eventDates = new Set(state.schedules.filter(s => s.date.startsWith(monthStr)).map(s => Number(s.date.slice(8, 10))));
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = state.calYear === 2026 && state.calMonth === 10 && d === 29;
+        const hasEv = eventDates.has(d);
+        cells += `<div class="cal-cell ${isToday ? 'today' : ''} ${hasEv ? 'has-event' : ''}">${d}${hasEv ? '<span class="cal-dot"></span>' : ''}</div>`;
+      }
+
+      const sorted = [...state.schedules].sort((a, b) => a.date.localeCompare(b.date));
+
+      el.innerHTML = `
+        <div class="card-header">
+          <div><h2>Jadwal & Pengingat</h2><p class="text-sm text-muted">Atur jadwal posyandu, imunisasi, dan jam makan anak.</p></div>
+          <button class="btn btn-primary btn-sm" onclick="openScheduleModal()"><i data-lucide="plus" style="width:16px;"></i> Tambah Jadwal</button>
+        </div>
+
+        <div class="grid grid-2" style="align-items:start;">
+          <div class="card">
+            <div class="card-header">
+              <button class="btn-icon btn-outline" onclick="shiftMonth(-1)"><i data-lucide="chevron-left" style="width:16px;"></i></button>
+              <h3>${monthNames[state.calMonth]} ${state.calYear}</h3>
+              <button class="btn-icon btn-outline" onclick="shiftMonth(1)"><i data-lucide="chevron-right" style="width:16px;"></i></button>
+            </div>
+            <div class="cal-grid">
+              ${['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d => `<div class="cal-day-name">${d}</div>`).join('')}
+              ${cells}
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="mb-3">Daftar Pengingat</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${sorted.map(s => `
+                <div class="flex items-center justify-between gap-2" style="padding:12px;border-radius:12px;border:1px solid var(--color-border);">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <strong>${s.title}</strong>
+                      <span class="badge badge-sage">${s.category}</span>
+                    </div>
+                    <div class="text-xs text-muted mt-2">${s.date} • Pukul ${s.time}</div>
+                  </div>
+                  <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.id})">Hapus</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function shiftMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderPage();
+    }
+
+    function openScheduleModal() {
+      openModal('Tambah Jadwal & Pengingat', `
+        <div class="form-group"><label class="form-label">Nama Kegiatan <span class="req">*</span></label><input id="sch-title" class="input" placeholder="Contoh: Posyandu Bulanan" /></div>
+        <div class="form-group"><label class="form-label">Kategori</label>
+          <select id="sch-cat" class="select"><option>Posyandu</option><option>Imunisasi</option><option>Makan</option><option>Pengukuran</option><option>Lainnya</option></select>
+        </div>
+        <div class="grid grid-2" style="gap:10px;">
+          <div class="form-group"><label class="form-label">Tanggal</label><input id="sch-date" type="date" class="input" value="2026-12-01" /></div>
+          <div class="form-group"><label class="form-label">Jam</label><input id="sch-time" type="time" class="input" value="08:30" /></div>
+        </div>
+      `, `
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary btn-sm" onclick="saveSchedule()">Simpan</button>
+      `);
+    }
+
+    function saveSchedule() {
+      const title = document.getElementById('sch-title').value.trim();
+      const category = document.getElementById('sch-cat').value;
+      const date = document.getElementById('sch-date').value;
+      const time = document.getElementById('sch-time').value;
+      if (!title || !date) return showToast('Nama kegiatan dan tanggal wajib diisi.', 'danger');
+      state.schedules.push({ id: Date.now(), title, category, date, time, childId: state.activeChildId });
+      closeModal();
+      renderPage();
+      showToast('Jadwal berhasil ditambahkan.', 'success');
+    }
+
+    function deleteSchedule(id) {
+      openConfirm('Hapus jadwal pengingat ini?', () => {
+        state.schedules = state.schedules.filter(s => s.id !== id);
+        renderPage();
+        showToast('Jadwal dihapus.');
+      });
+    }
+
+    // 8. MEAL RECOMMENDATIONS
+    function renderMeals(el) {
+      const isIbu = state.mealTab === 'ibu';
+      const list = state.meals.filter(m => m.cat === state.mealTab);
+
+      el.innerHTML = `
+        <div class="card-header">
+          <div><h2>Rekomendasi Menu</h2><p class="text-sm text-muted">Inspirasi menu harian bergizi seimbang.</p></div>
+          <div class="tabs">
+            <button class="tab-btn ${!isIbu ? 'active' : ''}" onclick="state.mealTab='balita';renderPage()">Balita</button>
+            <button class="tab-btn ${isIbu ? 'active' : ''}" onclick="state.mealTab='ibu';renderPage()">Ibu Menyusui</button>
+          </div>
+        </div>
+
+        <div class="card mb-4">
+          <div class="flex flex-wrap items-center gap-3">
+            ${isIbu ? `
+              <div class="flex items-center gap-2"><span class="text-xs text-muted">BB Ibu (kg):</span><input type="number" class="input" style="width:88px;height:38px;" value="56" /></div>
+              <div class="flex items-center gap-2"><span class="text-xs text-muted">Usia Bayi (bln):</span><input type="number" class="input" style="width:88px;height:38px;" value="5" /></div>
+            ` : `
+              <div class="flex items-center gap-2"><span class="text-xs text-muted">Jenis Kelamin:</span><select class="select" style="width:130px;height:38px;"><option>Perempuan</option><option>Laki-laki</option></select></div>
+              <div class="flex items-center gap-2"><span class="text-xs text-muted">Usia Anak (bln):</span><input type="number" class="input" style="width:88px;height:38px;" value="22" /></div>
+            `}
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Rekomendasi menu disesuaikan (simulasi).','success')">Perbarui Menu</button>
+          </div>
+        </div>
+
+        <div class="grid grid-3">
+          ${list.map(m => `
+            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div class="food-thumb" style="background:${m.bg};">
+                  <i data-lucide="${m.icon}" style="width:34px;height:34px;color:var(--color-primary-700);"></i>
+                  <span class="badge badge-pink">${m.time}</span>
+                </div>
+                <h3>${m.name}</h3>
+                <p class="text-xs text-muted mt-2">${m.desc}</p>
+                <div class="flex flex-wrap gap-2 mt-3">
+                  <span class="badge badge-peach">${m.cal} kkal</span>
+                  ${m.labels.map(l => `<span class="badge badge-sage">${l}</span>`).join('')}
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm btn-full mt-4" onclick="openMealDetail(${m.id})">Lihat Detail & Bahan</button>
+            </div>
+          `).join('')}
+        </div>
+        <p class="text-xs text-subtle mt-4">*Rekomendasi menu bersifat panduan umum demo dan bukan resep medis individual.</p>
+      `;
+    }
+
+    function openMealDetail(id) {
+      const m = state.meals.find(x => x.id === id);
+      openModal(m.name, `
+        <div class="flex gap-2 mb-3"><span class="badge badge-pink">${m.time}</span><span class="badge badge-peach">${m.cal} kkal</span></div>
+        <p class="text-sm text-muted mb-4">${m.desc}</p>
+        <h4 class="mb-2">Komposisi Bahan:</h4>
+        <ul style="padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:6px;">
+          ${m.ingredients.map(i => `<li>${i}</li>`).join('')}
+        </ul>
+      `, `<button class="btn btn-primary btn-sm" onclick="closeModal()">Tutup</button>`);
+    }
+
+    // 9. FOOD NUTRITION CHECKER
+    function renderNutrition(el) {
+      const calc = state.currentCalc;
+      let totalW = 0, totals = { protein: 0, carb: 0, fat: 0, vitA: 0, vitC: 0, ca: 0, fe: 0 };
+      calc.items.forEach(it => {
+        const b = state.ingredientsDB.find(x => x.id === it.ingId);
+        if (!b) return;
+        const f = (it.gram || 0) / 100;
+        totalW += (it.gram || 0);
+        Object.keys(totals).forEach(k => totals[k] += b[k] * f);
+      });
+
+      el.innerHTML = `
+        <div class="mb-4"><h2>Cek Nutrisi Makanan</h2><p class="text-sm text-muted">Pilih makanan atau ubah takaran bahan (gram) untuk menghitung estimasi gizi.</p></div>
+        <div class="grid grid-2" style="align-items:start;">
+          <div class="card">
+            <div class="form-group">
+              <label class="form-label">Pilih Makanan Contoh</label>
+              <select class="select" onchange="loadFoodPreset(this.value)">
+                ${Object.keys(state.foodPresets).map(k => `<option value="${k}" ${calc.name === k ? 'selected' : ''}>${k}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Jumlah Porsi</label>
+              <input type="number" min="1" class="input" value="${calc.portions}" onchange="state.currentCalc.portions=Number(this.value)||1;renderPage()" />
+            </div>
+
+            <div class="flex items-center justify-between mb-2 mt-4">
+              <h4>Daftar Bahan</h4>
+              <div class="flex gap-2">
+                <select id="add-ing-sel" class="select" style="height:34px;font-size:12.5px;width:150px;">
+                  ${state.ingredientsDB.map(b => `<option value="${b.id}">${b.name}</option>`).join('')}
+                </select>
+                <button class="btn btn-secondary btn-sm" onclick="addCalcIngredient()">+ Bahan</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${calc.items.map((it, idx) => {
+                const b = state.ingredientsDB.find(x => x.id === it.ingId);
+                return `
+                  <div class="flex items-center justify-between gap-2" style="padding:8px 10px;border:1px solid var(--color-border);border-radius:10px;">
+                    <span class="text-sm" style="font-weight:600;flex:1;">${b ? b.name : '-'}</span>
+                    <input type="number" min="0" class="input" style="width:82px;height:34px;text-align:right;" value="${it.gram}" onchange="updateCalcGram(${idx}, this.value)" />
+                    <span class="text-xs text-muted">g</span>
+                    <button class="btn btn-danger btn-sm" style="padding:0 10px;" onclick="removeCalcIngredient(${idx})">×</button>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div><h3>${calc.name}</h3><div class="text-xs text-muted">${calc.portions} porsi • Total berat ${totalW} g</div></div>
+              <span class="badge badge-sage">Estimasi TKPI</span>
+            </div>
+            <div class="grid grid-3 mb-4" style="gap:10px;">
+              <div class="card card-pink" style="padding:12px;"><div class="text-xs text-muted">Protein</div><div style="font-size:18px;font-weight:700;">${totals.protein.toFixed(1)} g</div></div>
+              <div class="card" style="padding:12px;"><div class="text-xs text-muted">Karbohidrat</div><div style="font-size:18px;font-weight:700;">${totals.carb.toFixed(1)} g</div></div>
+              <div class="card" style="padding:12px;"><div class="text-xs text-muted">Lemak</div><div style="font-size:18px;font-weight:700;">${totals.fat.toFixed(1)} g</div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+              ${[
+                ['Vitamin A', totals.vitA.toFixed(0) + ' mcg', Math.min(100, totals.vitA / 4)],
+                ['Vitamin C', totals.vitC.toFixed(1) + ' mg', Math.min(100, totals.vitC * 2.5)],
+                ['Kalsium', totals.ca.toFixed(0) + ' mg', Math.min(100, totals.ca / 5)],
+                ['Zat Besi', totals.fe.toFixed(1) + ' mg', Math.min(100, totals.fe * 12)]
+              ].map(([lbl, val, pct]) => `
+                <div>
+                  <div class="flex justify-between mb-1"><span>${lbl}</span><strong>${val}</strong></div>
+                  <div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>
+                </div>
+              `).join('')}
+            </div>
+            <p class="text-xs text-subtle mt-4">*Nilai gizi merupakan estimasi berdasarkan data bahan yang tersedia.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function loadFoodPreset(name) {
+      state.currentCalc = { name, portions: 1, items: state.foodPresets[name].map(x => ({ ...x })) };
+      renderPage();
+    }
+    function updateCalcGram(idx, val) { state.currentCalc.items[idx].gram = Math.max(0, Number(val) || 0); renderPage(); }
+    function addCalcIngredient() {
+      const id = Number(document.getElementById('add-ing-sel').value);
+      state.currentCalc.items.push({ ingId: id, gram: 30 });
+      renderPage();
+    }
+    function removeCalcIngredient(idx) { state.currentCalc.items.splice(idx, 1); renderPage(); }
+
+    // 10. EDUCATION & QUIZ
+    function renderEducation(el) {
+      if (state.quizState) return renderQuizView(el);
+      if (state.activeModuleId) return renderModuleDetail(el);
+
+      const list = state.modules.filter(m => {
+        if (state.eduTab === 'done' && !m.completed) return false;
+        if (state.eduSearch && !m.title.toLowerCase().includes(state.eduSearch.toLowerCase())) return false;
+        return true;
+      });
+      const doneCount = state.modules.filter(m => m.completed).length;
+
+      el.innerHTML = `
+        <div class="card-header">
+          <div><h2>Edukasi & Kuis</h2><p class="text-sm text-muted">Progres belajar: <strong>${doneCount}/${state.modules.length}</strong> topik selesai.</p></div>
+          <div class="tabs">
+            <button class="tab-btn ${state.eduTab === 'all' ? 'active' : ''}" onclick="state.eduTab='all';renderPage()">Topik</button>
+            <button class="tab-btn ${state.eduTab === 'done' ? 'active' : ''}" onclick="state.eduTab='done';renderPage()">Topik Selesai</button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <input class="input" style="max-width:320px;" placeholder="Cari topik edukasi..." value="${state.eduSearch}" oninput="state.eduSearch=this.value;renderPage()" />
+        </div>
+
+        <div class="grid grid-3">
+          ${list.map(m => `
+            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="badge badge-info">${m.cat}</span>
+                  ${m.completed ? '<span class="badge badge-normal">✓ Selesai</span>' : `<span class="text-xs text-muted">${m.duration}</span>`}
+                </div>
+                <h3>${m.title}</h3>
+                <p class="text-xs text-muted mt-2">${m.summary}</p>
+              </div>
+              <button class="btn btn-secondary btn-sm btn-full mt-4" onclick="state.activeModuleId=${m.id};renderPage()">Buka Materi</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderModuleDetail(el) {
+      const m = state.modules.find(x => x.id === state.activeModuleId);
+      el.innerHTML = `
+        <button class="btn btn-ghost btn-sm mb-3" onclick="state.activeModuleId=null;renderPage()"><i data-lucide="arrow-left" style="width:15px;"></i> Kembali ke Topik</button>
+        <div class="card">
+          <span class="badge badge-info mb-2">${m.cat}</span>
+          <h2>${m.title}</h2>
+          <div style="margin:16px 0; height:210px; border-radius:14px; background:var(--color-surface-secondary); border:1px solid var(--color-border); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;">
+            <div style="width:52px;height:52px;border-radius:50%;background:var(--color-primary-700);color:#fff;display:flex;align-items:center;justify-content:center;"><i data-lucide="play" style="width:22px;"></i></div>
+            <span class="text-xs text-muted">Placeholder Video Edukasi (${m.duration})</span>
+          </div>
+          <h4 class="mb-2">Poin Penting:</h4>
+          <ul style="padding-left:18px;font-size:14.5px;display:flex;flex-direction:column;gap:8px;color:var(--color-text-secondary);">
+            ${m.points.map(p => `<li>${p}</li>`).join('')}
+          </ul>
+          <div class="mt-6">
+            <button class="btn btn-primary" onclick="startQuiz(${m.id})">Mulai Quiz Singkat (${m.quiz.length} Soal)</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startQuiz(modId) {
+      state.quizState = { modId, idx: 0, selected: null, answered: false, correct: 0, finished: false };
+      renderPage();
+    }
+
+    function renderQuizView(el) {
+      const qs = state.quizState;
+      const m = state.modules.find(x => x.id === qs.modId);
+
+      if (qs.finished) {
+        const score = Math.round((qs.correct / m.quiz.length) * 100);
+        el.innerHTML = `
+          <div class="card" style="max-width:520px;margin:0 auto;text-align:center;padding:32px;">
+            <span class="badge badge-normal mb-3">Quiz Selesai</span>
+            <h2>Skor Anda: ${score}</h2>
+            <p class="text-sm text-muted mt-2">Benar: <strong>${qs.correct}</strong> • Salah: <strong>${m.quiz.length - qs.correct}</strong></p>
+            <div class="flex justify-center gap-3 mt-6">
+              <button class="btn btn-outline btn-sm" onclick="startQuiz(${m.id})">Ulangi Quiz</button>
+              <button class="btn btn-primary btn-sm" onclick="state.quizState=null;state.activeModuleId=null;renderPage()">Kembali ke Topik</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const item = m.quiz[qs.idx];
+      el.innerHTML = `
+        <div class="card" style="max-width:600px;margin:0 auto;">
+          <div class="flex justify-between text-xs text-muted mb-2">
+            <span>${m.title}</span><span>Soal ${qs.idx + 1} dari ${m.quiz.length}</span>
+          </div>
+          <div class="prog-track mb-4"><div class="prog-fill" style="width:${((qs.idx + 1) / m.quiz.length) * 100}%;"></div></div>
+          <h3 class="mb-4">${item.q}</h3>
+          <div>
+            ${item.opts.map((opt, i) => {
+              let cls = '';
+              if (qs.answered) {
+                if (i === item.ans) cls = 'correct';
+                else if (i === qs.selected) cls = 'wrong';
+              } else if (qs.selected === i) cls = 'selected';
+              return `<button class="quiz-opt ${cls}" onclick="pickQuizOpt(${i})" ${qs.answered ? 'disabled' : ''}>${opt}</button>`;
+            }).join('')}
+          </div>
+          ${qs.answered ? `<div class="alert alert-info mt-3"><div><strong>Pembahasan:</strong> ${item.exp}</div></div>` : ''}
+          <div class="flex justify-between mt-4">
+            <button class="btn btn-ghost btn-sm" onclick="state.quizState=null;renderPage()">Batal</button>
+            ${!qs.answered
+              ? `<button class="btn btn-primary btn-sm" onclick="submitQuizAns()">Periksa Jawaban</button>`
+              : `<button class="btn btn-primary btn-sm" onclick="nextQuizQuestion()">${qs.idx + 1 < m.quiz.length ? 'Soal Berikutnya →' : 'Lihat Hasil'}</button>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function pickQuizOpt(i) { state.quizState.selected = i; renderPage(); }
+    function submitQuizAns() {
+      const qs = state.quizState;
+      if (qs.selected === null) return showToast('Pilih salah satu jawaban terlebih dahulu.', 'danger');
+      const m = state.modules.find(x => x.id === qs.modId);
+      qs.answered = true;
+      if (qs.selected === m.quiz[qs.idx].ans) qs.correct++;
+      renderPage();
+    }
+    function nextQuizQuestion() {
+      const qs = state.quizState;
+      const m = state.modules.find(x => x.id === qs.modId);
+      if (qs.idx + 1 < m.quiz.length) {
+        qs.idx++; qs.selected = null; qs.answered = false;
+      } else {
+        qs.finished = true;
+        m.completed = true;
+      }
+      renderPage();
+    }
+
+    // 11. DISCUSSION FORUM
+    function renderForum(el) {
+      if (state.activePostId) return renderPostDetail(el);
+      let list = state.posts.filter(p => {
+        if (state.forumCat !== 'Semua' && p.cat !== state.forumCat) return false;
+        if (state.forumSearch && !p.title.toLowerCase().includes(state.forumSearch.toLowerCase())) return false;
+        return true;
+      });
+      if (state.forumTab === 'populer') list = [...list].sort((a, b) => b.likes - a.likes);
+
+      el.innerHTML = `
+        <div class="card-header">
+          <div><h2>Forum Diskusi</h2><p class="text-sm text-muted">Berbagi pengalaman dan resep antar orang tua.</p></div>
+          <button class="btn btn-primary btn-sm" onclick="openPostModal()"><i data-lucide="plus" style="width:16px;"></i> Buat Diskusi</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="chips">
+            ${['Semua','MPASI','Nutrisi','Resep','Pertumbuhan'].map(c => `<button class="chip ${state.forumCat === c ? 'active' : ''}" onclick="state.forumCat='${c}';renderPage()">${c}</button>`).join('')}
+          </div>
+          <div class="flex gap-2 items-center">
+            <input class="input" style="width:190px;height:36px;font-size:13px;" placeholder="Cari topik..." value="${state.forumSearch}" oninput="state.forumSearch=this.value;renderPage()" />
+            <div class="tabs">
+              <button class="tab-btn ${state.forumTab === 'semua' ? 'active' : ''}" style="padding:6px 12px;" onclick="state.forumTab='semua';renderPage()">Semua</button>
+              <button class="tab-btn ${state.forumTab === 'populer' ? 'active' : ''}" style="padding:6px 12px;" onclick="state.forumTab='populer';renderPage()">Populer</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${list.map(p => `
+            <div class="card">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <div style="width:30px;height:30px;border-radius:50%;background:var(--color-primary-100);color:var(--color-primary-700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;">${p.initials}</div>
+                  <strong class="text-sm">${p.author}</strong><span class="text-xs text-subtle">• ${p.date}</span>
+                </div>
+                <span class="badge badge-sage">${p.cat}</span>
+              </div>
+              <h3 style="cursor:pointer;" onclick="state.activePostId=${p.id};renderPage()">${p.title}</h3>
+              <p class="text-sm text-muted mt-2">${p.content}</p>
+              <div class="flex items-center gap-4 mt-3 pt-3" style="border-top:1px solid var(--color-border);">
+                <button class="btn btn-ghost btn-sm" style="height:30px;padding:0 10px;" onclick="toggleLike(${p.id})">
+                  <i data-lucide="heart" style="width:15px;${p.liked ? 'fill:var(--color-primary-700);' : ''}"></i> ${p.likes}
+                </button>
+                <button class="btn btn-ghost btn-sm" style="height:30px;padding:0 10px;color:var(--color-text-secondary);" onclick="state.activePostId=${p.id};renderPage()">
+                  <i data-lucide="message-circle" style="width:15px;"></i> ${p.comments.length} Komentar
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <p class="text-xs text-subtle mt-4">*Diskusi komunitas bersifat berbagi pengalaman, bukan pengganti saran tenaga medis.</p>
+      `;
+    }
+
+    function renderPostDetail(el) {
+      const p = state.posts.find(x => x.id === state.activePostId);
+      el.innerHTML = `
+        <button class="btn btn-ghost btn-sm mb-3" onclick="state.activePostId=null;renderPage()"><i data-lucide="arrow-left" style="width:15px;"></i> Kembali ke Forum</button>
+        <div class="card mb-4">
+          <div class="flex items-center justify-between mb-2"><span class="text-sm"><strong>${p.author}</strong> • ${p.date}</span><span class="badge badge-sage">${p.cat}</span></div>
+          <h2>${p.title}</h2>
+          <p class="text-sm text-muted mt-3">${p.content}</p>
+        </div>
+        <div class="card">
+          <h3 class="mb-3">Komentar (${p.comments.length})</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+            ${p.comments.length ? p.comments.map(c => `<div style="padding:10px 12px;border-radius:10px;background:var(--color-surface-secondary);"><strong class="text-xs">${c.author}</strong><p class="text-sm mt-1">${c.text}</p></div>`).join('') : '<p class="text-sm text-muted">Belum ada komentar.</p>'}
+          </div>
+          <form class="flex gap-2" onsubmit="addComment(event, ${p.id})">
+            <input id="new-comment" class="input" placeholder="Tulis tanggapan..." required />
+            <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function toggleLike(id) {
+      const p = state.posts.find(x => x.id === id);
+      p.liked = !p.liked;
+      p.likes += p.liked ? 1 : -1;
+      renderPage();
+    }
+
+    function addComment(e, id) {
+      e.preventDefault();
+      const txt = document.getElementById('new-comment').value.trim();
+      if (!txt) return;
+      state.posts.find(x => x.id === id).comments.push({ author: state.user.name, text: txt });
+      renderPage();
+      showToast('Komentar ditambahkan.', 'success');
+    }
+
+    function openPostModal() {
+      openModal('Buat Diskusi Baru', `
+        <div class="form-group"><label class="form-label">Judul Topik</label><input id="fp-title" class="input" placeholder="Tulis pertanyaan atau tips..." /></div>
+        <div class="form-group"><label class="form-label">Kategori</label><select id="fp-cat" class="select"><option>MPASI</option><option>Nutrisi</option><option>Resep</option><option>Pertumbuhan</option></select></div>
+        <div class="form-group"><label class="form-label">Isi Diskusi</label><textarea id="fp-body" class="textarea" placeholder="Ceritakan lebih lanjut..."></textarea></div>
+      `, `
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary btn-sm" onclick="savePost()">Terbitkan</button>
+      `);
+    }
+
+    function savePost() {
+      const title = document.getElementById('fp-title').value.trim();
+      const cat = document.getElementById('fp-cat').value;
+      const content = document.getElementById('fp-body').value.trim();
+      if (!title || !content) return showToast('Judul dan isi wajib diisi.', 'danger');
+      state.posts.unshift({ id: Date.now(), author: state.user.name, initials: state.user.initials, cat, date: 'Baru saja', title, content, likes: 0, liked: false, comments: [] });
+      closeModal();
+      renderPage();
+      showToast('Diskusi berhasil diterbitkan.', 'success');
+    }
+
+    /* ==========================================================================
+       8. AI CHATBOT WIDGET (FEATURE 12)
+       ========================================================================== */
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = state.chatHistory.map(m => `<div class="bubble ${m.role === 'user' ? 'bubble-user' : (m.danger ? 'bubble-danger' : 'bubble-bot')}">${m.text}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleChat() {
+      document.getElementById('chat-panel').classList.toggle('hidden');
+      renderChatMessages();
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      sendChat(txt);
+    }
+
+    function sendChat(txt) {
+      state.chatHistory.push({ role: 'user', text: txt });
+      renderChatMessages();
+
+      const low = txt.toLowerCase();
+      const isDanger = ['kejang', 'sesak', 'demam tinggi', 'tidak sadar', 'muntah terus'].some(k => low.includes(k));
+      let reply = 'Terima kasih Bunda! Untuk info lengkap, Bunda bisa cek menu Edukasi & Quiz atau Rekomendasi Menu di sidebar Nutriku.';
+      if (isDanger) {
+        reply = '<strong>⚠ PERINGATAN TANDA BAHAYA:</strong> Gejala yang disebutkan memerlukan penanganan medis segera. Mohon segera bawa anak ke <strong>IGD atau Puskesmas terdekat</strong>.';
+      } else if (low.includes('stunting')) {
+        reply = 'Stunting adalah kondisi gagal tumbuh akibat kekurangan gizi kronis pada 1000 HPK (TB/U di bawah -2 SD). Cegah dengan ASI eksklusif, protein hewani harian, dan pantau rutin di Posyandu.';
+      } else if (low.includes('mpasi')) {
+        reply = 'MPASI dimulai usia 6 bulan dengan menu lengkap: karbohidrat, protein hewani (telur/ikan/ayam), lemak tambahan, dan sedikit sayur. Tekstur dinaikkan bertahap sesuai usia.';
+      } else if (low.includes('susah makan')) {
+        reply = 'Coba terapkan jadwal makan teratur, hindari distraksi gawai, variasikan tekstur makanan, dan berikan porsi kecil namun padat protein hewani.';
+      } else if (low.includes('tinggi badan')) {
+        reply = 'Buka menu <strong>Catatan Pengukuran</strong> di sidebar kiri, pilih nama anak, masukkan berat & tinggi badan terbaru, lalu klik Simpan.';
+      }
+
+      setTimeout(() => {
+        state.chatHistory.push({ role: 'bot', text: reply, danger: isDanger });
+        renderChatMessages();
+      }, 320);
+    }
+
+    /* ==========================================================================
+       9. ADMIN / KADER PAGES (FEATURES 13 – 15)
+       ========================================================================== */
+    function getAllMonitoredChildren() {
+      const own = state.children.map(c => {
+        const m = getLatestMeas(c);
+        return { id: c.id, name: c.name, ageText: formatAge(c.dob), gender: c.gender, parent: c.parent, lastDate: m.date, weight: m.weight, height: m.height, zScore: m.zScore, rw: 'RW 05' };
+      });
+      return [...own, ...state.communityChildren];
+    }
+
+    function renderAdminDashboard(el) {
+      const all = getAllMonitoredChildren();
+      const normal = all.filter(c => c.zScore >= -1).length;
+      const waspada = all.filter(c => c.zScore < -1 && c.zScore >= -2).length;
+      const berisiko = all.filter(c => c.zScore < -2).length;
+
+      el.innerHTML = `
+        <div class="mb-4"><h2>Dashboard Kader Posyandu</h2><p class="text-sm text-muted">Ringkasan pemantauan balita Kelurahan Margasari (Data Demo).</p></div>
+        <div class="grid grid-5 mb-4">
+          <div class="card"><div class="kpi-label">Orang Tua</div><div class="kpi-value">42</div></div>
+          <div class="card"><div class="kpi-label">Total Anak</div><div class="kpi-value">${all.length + 48}</div></div>
+          <div class="card"><div class="kpi-label">Normal</div><div class="kpi-value" style="color:var(--color-success);">${normal + 48}</div></div>
+          <div class="card"><div class="kpi-label">Waspada</div><div class="kpi-value" style="color:var(--color-warning);">${waspada}</div></div>
+          <div class="card"><div class="kpi-label">Berisiko</div><div class="kpi-value" style="color:var(--color-danger);">${berisiko}</div></div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="mb-3">Distribusi Status Gizi</h3>
+            <div class="chart-box-sm"><canvas id="admin-chart"></canvas></div>
+          </div>
+          <div class="card">
+            <h3 class="mb-3">Aksi Cepat Kader</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="btn btn-primary btn-full" onclick="navigateTo('admin-monitoring')"><i data-lucide="shield-alert" style="width:16px;"></i> Pantau ${waspada + berisiko} Anak Waspada & Berisiko</button>
+              <button class="btn btn-secondary btn-full" onclick="navigateTo('admin-content')"><i data-lucide="folder-cog" style="width:16px;"></i> Kelola Modul, Kuis & Menu</button>
+            </div>
+            <div class="mt-4 pt-3 text-xs text-muted" style="border-top:1px solid var(--color-border);">
+              Aktivitas terbaru: Pengukuran <strong>Nadia Putri (RW 03)</strong> tercatat dengan Z-score -2.4 SD (Berisiko).
+            </div>
+          </div>
+        </div>
+      `;
+
+      activeCharts.push(new Chart(document.getElementById('admin-chart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Normal', 'Waspada', 'Berisiko'],
+          datasets: [{ data: [normal + 48, waspada, berisiko], backgroundColor: ['#397B57', '#E9A88F', '#B44343'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      }));
+    }
+
+    // 14. CONTENT MANAGEMENT
+    function renderAdminContent(el) {
+      const tab = state.adminContentTab;
+      let rows = '';
+      if (tab === 'modul') {
+        rows = state.modules.map(m => `<tr><td><strong>${m.title}</strong></td><td><span class="badge badge-info">${m.cat}</span></td><td>${m.duration}</td><td><button class="btn btn-danger btn-sm" onclick="deleteAdminItem('modul',${m.id})">Hapus</button></td></tr>`).join('');
+      } else if (tab === 'quiz') {
+        rows = state.modules.flatMap(m => m.quiz.map((q, idx) => `<tr><td>${q.q}</td><td>${m.title}</td><td>${q.opts[q.ans]}</td><td><span class="badge badge-normal">Aktif</span></td></tr>`)).join('');
+      } else if (tab === 'menu') {
+        rows = state.meals.map(m => `<tr><td><strong>${m.name}</strong></td><td>${m.cat === 'ibu' ? 'Ibu Menyusui' : 'Balita'}</td><td>${m.time} (${m.cal} kkal)</td><td><button class="btn btn-danger btn-sm" onclick="deleteAdminItem('menu',${m.id})">Hapus</button></td></tr>`).join('');
+      } else {
+        rows = state.ingredientsDB.map(b => `<tr><td><strong>${b.name}</strong></td><td>P: ${b.protein}g • K: ${b.carb}g</td><td>Fe: ${b.fe}mg • Ca: ${b.ca}mg</td><td><button class="btn btn-danger btn-sm" onclick="deleteAdminItem('bahan',${b.id})">Hapus</button></td></tr>`).join('');
+      }
+
+      el.innerHTML = `
+        <div class="card-header">
+          <div><h2>Kelola Konten</h2><p class="text-sm text-muted">Tambah atau perbarui data edukasi, kuis, menu, dan bahan makanan.</p></div>
+          <button class="btn btn-primary btn-sm" onclick="openAdminAddModal()"><i data-lucide="plus" style="width:16px;"></i> Tambah Data</button>
+        </div>
+
+        <div class="tabs mb-4">
+          <button class="tab-btn ${tab === 'modul' ? 'active' : ''}" onclick="state.adminContentTab='modul';renderPage()">Modul Edukasi</button>
+          <button class="tab-btn ${tab === 'quiz' ? 'active' : ''}" onclick="state.adminContentTab='quiz';renderPage()">Soal Quiz</button>
+          <button class="tab-btn ${tab === 'menu' ? 'active' : ''}" onclick="state.adminContentTab='menu';renderPage()">Data Menu</button>
+          <button class="tab-btn ${tab === 'bahan' ? 'active' : ''}" onclick="state.adminContentTab='bahan';renderPage()">Bahan & Gizi</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nama / Judul</th><th>Kategori / Info</th><th>Detail</th><th>Aksi</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAdminAddModal() {
+      const tab = state.adminContentTab;
+      openModal(`Tambah ${tab.toUpperCase()}`, `
+        <div class="form-group"><label class="form-label">Judul / Nama <span class="req">*</span></label><input id="adm-title" class="input" placeholder="Masukkan nama..." /></div>
+        <div class="form-group"><label class="form-label">Keterangan / Kategori</label><input id="adm-extra" class="input" placeholder="Contoh: Nutrisi / Sarapan" /></div>
+      `, `
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary btn-sm" onclick="saveAdminItem()">Simpan</button>
+      `);
+    }
+
+    function saveAdminItem() {
+      const t = document.getElementById('adm-title').value.trim();
+      const ex = document.getElementById('adm-extra').value.trim() || 'Umum';
+      if (!t) return showToast('Nama wajib diisi.', 'danger');
+      if (state.adminContentTab === 'modul') state.modules.push({ id: Date.now(), title: t, cat: ex, duration: '4 mnt', completed: false, summary: 'Modul edukasi baru.', points: ['Materi gizi seimbang.'], quiz: [{ q: 'Apakah gizi seimbang penting?', opts: ['Ya', 'Tidak'], ans: 0, exp: 'Gizi seimbang penting untuk tumbuh kembang.' }] });
+      else if (state.adminContentTab === 'menu') state.meals.push({ id: Date.now(), name: t, cat: 'balita', time: ex, cal: 300, labels: ['Bergizi'], desc: 'Menu sehat tambahan kader.', ingredients: ['Bahan segar 100g'], bg: '#F0F5F0', icon: 'utensils' });
+      else if (state.adminContentTab === 'bahan') state.ingredientsDB.push({ id: Date.now(), name: t, protein: 10, carb: 15, fat: 3, vitA: 50, vitC: 10, ca: 40, fe: 1.5 });
+      closeModal();
+      renderPage();
+      showToast('Konten berhasil ditambahkan.', 'success');
+    }
+
+    function deleteAdminItem(tab, id) {
+      openConfirm('Hapus konten ini dari sistem?', () => {
+        if (tab === 'modul') state.modules = state.modules.filter(x => x.id !== id);
+        if (tab === 'menu') state.meals = state.meals.filter(x => x.id !== id);
+        if (tab === 'bahan') state.ingredientsDB = state.ingredientsDB.filter(x => x.id !== id);
+        renderPage();
+        showToast('Konten dihapus.');
+      });
+    }
+
+    // 15. AT-RISK CHILDREN MONITORING
+    function renderAdminMonitoring(el) {
+      const f = state.adminMonitorFilter;
+      const atRiskAll = getAllMonitoredChildren().filter(c => c.zScore < -1.0);
+      const countWaspada = atRiskAll.filter(c => c.zScore >= -2.0).length;
+      const countBerisiko = atRiskAll.filter(c => c.zScore < -2.0).length;
+
+      let list = atRiskAll.filter(c => {
+        const st = getStatusInfo(c.zScore).key;
+        if (f.status !== 'Semua' && st !== f.status) return false;
+        if (f.search && !`${c.name} ${c.parent}`.toLowerCase().includes(f.search.toLowerCase())) return false;
+        return true;
+      });
+      list.sort((a, b) => f.sortAsc ? a.zScore - b.zScore : b.zScore - a.zScore);
+
+      el.innerHTML = `
+        <div class="mb-4"><h2>Pantau Anak Berisiko</h2><p class="text-sm text-muted">Daftar anak dengan status Waspada & Berisiko untuk tindak lanjut kader.</p></div>
+        <div class="grid grid-3 mb-4">
+          <div class="card"><div class="kpi-label">Total Dipantau</div><div class="kpi-value">${atRiskAll.length} Anak</div></div>
+          <div class="card"><div class="kpi-label">Status Waspada</div><div class="kpi-value" style="color:var(--color-warning);">${countWaspada} Anak</div></div>
+          <div class="card"><div class="kpi-label">Status Berisiko</div><div class="kpi-value" style="color:var(--color-danger);">${countBerisiko} Anak</div></div>
+        </div>
+
+        <div class="card">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="chips">
+              ${['Semua','Berisiko','Waspada'].map(s => `<button class="chip ${f.status === s ? 'active' : ''}" onclick="state.adminMonitorFilter.status='${s}';renderPage()">${s}</button>`).join('')}
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <input class="input" style="width:200px;height:36px;font-size:13px;" placeholder="Cari anak / orang tua..." value="${f.search}" oninput="state.adminMonitorFilter.search=this.value;renderPage()" />
+              <button class="btn btn-outline btn-sm" onclick="state.adminMonitorFilter.sortAsc=!state.adminMonitorFilter.sortAsc;renderPage()">
+                Urut Z-Score ${f.sortAsc ? '↑ Terendah' : '↓ Tertinggi'}
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nama Anak</th><th>Usia / JK</th><th>Orang Tua</th><th>Ukur Terakhir</th><th>BB / TB</th><th>Z-Score</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody>
+                ${list.map(c => {
+                  const st = getStatusInfo(c.zScore);
+                  return `<tr>
+                    <td><strong>${c.name}</strong><div class="text-xs text-muted">${c.rw}</div></td>
+                    <td>${c.ageText}<div class="text-xs text-muted">${c.gender}</div></td>
+                    <td>${c.parent}</td>
+                    <td>${c.lastDate}</td>
+                    <td>${c.weight} kg / ${c.height} cm</td>
+                    <td><strong>${c.zScore.toFixed(1)} SD</strong></td>
+                    <td><span class="badge ${st.cls}">${st.key}</span></td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="openAtRiskDetail(${c.id})">Detail</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAtRiskDetail(id) {
+      const c = getAllMonitoredChildren().find(x => x.id === id);
+      const st = getStatusInfo(c.zScore);
+      openModal(`Detail Pantauan — ${c.name}`, `
+        <div class="flex items-center justify-between mb-4">
+          <div><div style="font-weight:700;font-size:16px;">${c.name} (${c.ageText})</div><div class="text-xs text-muted">Orang Tua: ${c.parent} • ${c.rw}</div></div>
+          <span class="badge ${st.cls}">${st.key}</span>
+        </div>
+        <div class="grid grid-3 mb-4" style="gap:10px;">
+          <div class="card" style="padding:10px;"><div class="text-xs text-muted">Berat</div><strong>${c.weight} kg</strong></div>
+          <div class="card" style="padding:10px;"><div class="text-xs text-muted">Tinggi</div><strong>${c.height} cm</strong></div>
+          <div class="card" style="padding:10px;"><div class="text-xs text-muted">Z-Score</div><strong>${c.zScore.toFixed(1)} SD</strong></div>
+        </div>
+        <div class="alert ${st.alertCls} mb-3"><div><strong>Saran Tindak Lanjut:</strong> ${st.advice}</div></div>
+      `, `
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Tutup</button>
+        <button class="btn btn-primary btn-sm" onclick="closeModal();showToast('Kunjungan tindak lanjut kader dijadwalkan.','success')">Jadwalkan Kunjungan</button>
+      `);
+    }
+
+    /* ==========================================================================
+       10. INITIALIZE APP
+       ========================================================================== */
+    document.getElementById('pub-logo-slot').innerHTML = getLogoSVG(false);
+    document.getElementById('auth-logo-slot').innerHTML = getLogoSVG(true);
+    document.getElementById('sidebar-logo-slot').innerHTML = getLogoSVG(true);
+    lucide.createIcons();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:3306/nutriku?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Jakarta}
+    username: ${DB_USER}
+    password: ${DB_PASS}
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    hibernate.ddl-auto: update
+    show-sql: false
+  thymeleaf:
+    cache: true
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+nutriku:
+  seed: false

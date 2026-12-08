@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <th:block th:replace="~{layout/fragments :: head}"></th:block>
+  <title layout:title-pattern="$CONTENT_TITLE | Nutriku">Nutriku</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <th:block layout:fragment="head-extra"></th:block>
+</head>
+<body>
+
+  <div th:replace="~{layout/fragments :: toast}"></div>
+  <div th:replace="~{layout/fragments :: modalKonfirmasi}"></div>
+
+  <div class="app-shell">
+    <div id="mobile-backdrop" class="mobile-backdrop" data-sidebar-tutup></div>
+
+    <aside th:replace="~{layout/fragments :: sidebar}"></aside>
+
+    <div class="app-main">
+      <header th:replace="~{layout/fragments :: topbar}"></header>
+
+      <main class="app-content" layout:fragment="content">
+        <!-- Isi halaman -->
+      </main>
+    </div>
+  </div>
+
+  <th:block sec:authorize="hasRole('ORANG_TUA')">
+    <div th:replace="~{layout/fragments :: chatbot}"></div>
+  </th:block>
+
+  <th:block th:replace="~{layout/fragments :: scripts}"></th:block>
+  <th:block layout:fragment="scripts"></th:block>
+</body>
+</html>

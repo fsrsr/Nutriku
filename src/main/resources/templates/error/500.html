@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/public}">
+<head>
+  <title>Terjadi Kesalahan</title>
+</head>
+<body>
+<th:block layout:fragment="content">
+  <div class="auth-shell">
+    <div class="card auth-card" style="text-align:center;">
+      <div class="flex mb-4" style="justify-content:center;">
+        <a th:href="@{/}"><div th:replace="~{layout/fragments :: logo(false)}"></div></a>
+      </div>
+      <div class="icon-box" style="margin:0 auto 12px; background:var(--color-danger-bg); color:var(--color-danger); width:56px; height:56px; border-radius:50%;">
+        <i data-lucide="alert-triangle" style="width:28px;height:28px;"></i>
+      </div>
+      <div style="font-size:40px;font-weight:800;color:var(--color-primary-700);line-height:1;">500</div>
+      <h3 class="mt-2">Terjadi Kesalahan</h3>
+      <p class="text-sm text-muted mt-2" >Maaf, terjadi kesalahan pada server. Silakan coba beberapa saat lagi.</p>
+      <div class="flex gap-2 mt-6">
+        <a href="javascript:history.back()" class="btn btn-outline" style="flex:1;">Kembali</a>
+        <a th:href="@{/}" class="btn btn-primary" style="flex:1;">Ke Beranda</a>
+      </div>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>

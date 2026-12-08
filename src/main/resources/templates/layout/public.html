@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+  <th:block th:replace="~{layout/fragments :: head}"></th:block>
+  <title layout:title-pattern="$CONTENT_TITLE | Nutriku">Nutriku</title>
+  <th:block layout:fragment="head-extra"></th:block>
+</head>
+<body>
+
+  <div th:replace="~{layout/fragments :: toast}"></div>
+
+  <th:block layout:fragment="content">
+    <!-- Isi halaman publik -->
+  </th:block>
+
+  <th:block th:replace="~{layout/fragments :: scripts}"></th:block>
+  <th:block layout:fragment="scripts"></th:block>
+</body>
+</html>

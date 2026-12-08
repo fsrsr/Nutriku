@@ -1,0 +1,9 @@
+target/
+uploads/
+.idea/
+.vscode/
+nbproject/
+.env
+*.log
+*.iml
+!.mvn/wrapper/maven-wrapper.properties

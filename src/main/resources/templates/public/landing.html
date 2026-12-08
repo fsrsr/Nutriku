@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/public}">
+<head>
+  <title>Cegah stunting, penuhi nutrisimu</title>
+</head>
+<body>
+<th:block layout:fragment="content">
+  <div id="view-landing">
+    <header class="pub-nav">
+      <div class="container pub-nav-inner">
+        <a href="#top" class="flex items-center gap-2">
+          <div th:replace="~{layout/fragments :: logo(false)}"></div>
+        </a>
+        <nav class="pub-links">
+          <a href="#top">Beranda</a>
+          <a href="#fitur">Fitur</a>
+          <a href="#cara-kerja">Cara Kerja</a>
+          <a href="#manfaat">Tentang</a>
+        </nav>
+        <div class="flex items-center gap-2">
+          <a th:href="@{/login}" class="btn btn-ghost btn-sm">Masuk</a>
+          <a th:href="@{/register}" class="btn btn-primary btn-sm">Get Started</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="badge badge-pink mb-3"><span class="badge-dot"></span> 1000 Hari Pertama Kehidupan</span>
+            <h1>Cegah stunting, penuhi nutrisimu</h1>
+            <p class="text-muted mt-3" style="font-size:16px; max-width:480px;">
+              Pantau pertumbuhan balita, hitung gizi harian, dan atur jadwal posyandu bersama keluarga serta kader Kelurahan Margasari.
+            </p>
+            <div class="flex flex-wrap gap-3 mt-6">
+              <a th:href="@{/register}" class="btn btn-primary">
+                Get Started <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+              </a>
+              <a th:href="@{/login}" class="btn btn-secondary">Masuk</a>
+            </div>
+            <div class="flex flex-wrap gap-4 mt-6 text-xs text-muted">
+              <span class="flex items-center gap-2"><i data-lucide="check-circle-2" style="width:15px;color:var(--color-success);"></i> Indikator Z-Score WHO</span>
+              <span class="flex items-center gap-2"><i data-lucide="check-circle-2" style="width:15px;color:var(--color-success);"></i> Gizi Acuan TKPI</span>
+              <span class="flex items-center gap-2"><i data-lucide="check-circle-2" style="width:15px;color:var(--color-success);"></i> Terhubung Kader</span>
+            </div>
+          </div>
+
+          <!-- Ilustrasi ibu dan balita + kartu pantauan mengambang -->
+          <div class="hero-visual">
+            <svg viewBox="0 0 420 250" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+              <rect width="420" height="250" rx="16" fill="#FAF7F3"/>
+              <circle cx="315" cy="80" r="64" fill="#F0F5F0"/>
+              <circle cx="110" cy="185" r="56" fill="#F9EEF0"/>
+              <path d="M330 190C330 160 356 142 380 144C378 172 356 190 330 190Z" fill="#C4D8C7"/>
+              <path d="M335 206C346 190 364 184 380 188C372 204 354 210 335 206Z" fill="#91AD96"/>
+              <circle cx="185" cy="88" r="24" fill="#C77F8B"/>
+              <path d="M140 198C140 148 160 120 192 120C224 120 242 148 242 198H140Z" fill="#E8BEC5"/>
+              <circle cx="228" cy="126" r="17" fill="#E9A88F"/>
+              <path d="M196 198C196 164 210 148 232 148C254 148 266 164 266 198H196Z" fill="#91AD96"/>
+              <path d="M168 156C184 172 214 172 232 158" stroke="#914A59" stroke-width="10" stroke-linecap="round"/>
+              <path d="M72 132L102 108L124 118L150 86" stroke="#526C58" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="150" cy="86" r="5" fill="#397B57"/>
+            </svg>
+            <div class="hero-float-card">
+              <div>
+                <div class="text-xs text-muted">Contoh Pantauan &bull; Aisyah (2 thn)</div>
+                <div style="font-weight:700;font-size:15px;">TB 86,5 cm &bull; Z-Score -0,4 SD</div>
+              </div>
+              <span class="badge badge-normal"><span class="badge-dot"></span> Normal</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fitur -->
+      <section id="fitur" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <span class="badge badge-sage mb-3">Fitur Utama</span>
+            <h2>Semua kebutuhan gizi anak dalam satu tempat</h2>
+          </div>
+          <div class="grid grid-3">
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-primary-50);color:var(--color-primary-700);"><i data-lucide="trending-up"></i></div>
+              <h3>Pemantauan WHO</h3>
+              <p class="text-sm text-muted mt-2">Catat tinggi &amp; berat badan untuk melihat grafik dan status Normal, Waspada, atau Berisiko.</p>
+            </div>
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-accent-50);color:#85513D;"><i data-lucide="utensils"></i></div>
+              <h3>Rekomendasi Menu</h3>
+              <p class="text-sm text-muted mt-2">Ide sarapan hingga makan malam harian sesuai usia balita dan ibu menyusui.</p>
+            </div>
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-secondary-50);color:var(--color-secondary-700);"><i data-lucide="calculator"></i></div>
+              <h3>Cek Nutrisi Makanan</h3>
+              <p class="text-sm text-muted mt-2">Hitung estimasi protein, karbohidrat, vitamin, kalsium, dan zat besi dari bahan makanan.</p>
+            </div>
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-warning-bg);color:var(--color-warning);"><i data-lucide="calendar-clock"></i></div>
+              <h3>Jadwal &amp; Pengingat</h3>
+              <p class="text-sm text-muted mt-2">Atur jadwal posyandu, imunisasi, jam makan, dan penimbangan bulanan anak.</p>
+            </div>
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-info-bg);color:var(--color-info);"><i data-lucide="book-open"></i></div>
+              <h3>Edukasi &amp; Kuis</h3>
+              <p class="text-sm text-muted mt-2">Modul ringkas seputar ASI, MPASI, dan stunting lengkap dengan kuis pemahaman.</p>
+            </div>
+            <div class="card">
+              <div class="icon-box" style="background:var(--color-primary-50);color:var(--color-primary-700);"><i data-lucide="message-circle-heart"></i></div>
+              <h3>Asisten AI &amp; Forum</h3>
+              <p class="text-sm text-muted mt-2">Tanya jawab cepat dengan deteksi tanda bahaya serta ruang diskusi antar orang tua.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cara kerja -->
+      <section id="cara-kerja" class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="badge badge-pink mb-3">Cara Kerja</span>
+            <h2>Tiga langkah sederhana</h2>
+          </div>
+          <div class="grid grid-3">
+            <div class="card">
+              <div class="step-num">1</div>
+              <h3>Daftar &amp; Data Anak</h3>
+              <p class="text-sm text-muted mt-2">Buat akun orang tua dan lengkapi profil buah hati Anda.</p>
+            </div>
+            <div class="card">
+              <div class="step-num">2</div>
+              <h3>Catat Rutin</h3>
+              <p class="text-sm text-muted mt-2">Input berat dan tinggi badan setiap bulan setelah posyandu.</p>
+            </div>
+            <div class="card">
+              <div class="step-num">3</div>
+              <h3>Pantau &amp; Cegah</h3>
+              <p class="text-sm text-muted mt-2">Lihat status Z-score, terapkan menu bergizi, dan tindak lanjuti sejak dini.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Manfaat -->
+      <section id="manfaat" class="section section-alt">
+        <div class="container">
+          <div class="grid grid-2">
+            <div class="card card-pink">
+              <span class="badge badge-pink mb-3">Orang Tua &amp; Ibu Menyusui</span>
+              <h3>Pendampingan harian di rumah</h3>
+              <p class="text-sm text-muted mt-2">Kelola data lebih dari satu anak, pantau kurva pertumbuhan, cek gizi MPASI, dan dapatkan pengingat jadwal posyandu secara praktis.</p>
+              <a th:href="@{/register}" class="btn btn-primary btn-sm mt-4">Daftar Orang Tua</a>
+            </div>
+            <div class="card card-sage">
+              <span class="badge badge-sage mb-3">Admin &amp; Kader Posyandu</span>
+              <h3>Pemantauan balita berisiko lebih cepat</h3>
+              <p class="text-sm text-muted mt-2">Kelola konten edukasi, menu, dan bahan makanan serta pantau daftar anak berstatus Waspada dan Berisiko berdasarkan Z-score terendah.</p>
+              <a th:if="${@environment.matchesProfiles('dev')}" th:href="@{/login(peran='admin')}" class="btn btn-secondary btn-sm mt-4">Coba Demo Kader</a>
+              <a th:unless="${@environment.matchesProfiles('dev')}" th:href="@{/login(peran='admin')}" class="btn btn-secondary btn-sm mt-4">Masuk sebagai Kader</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer style="background:var(--color-surface); border-top:1px solid var(--color-border); padding:32px 0;">
+      <div class="container flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div style="font-weight:800;font-size:18px;color:var(--color-primary-700);">Nutrikú</div>
+          <div class="text-xs text-muted mt-2">Cegah stunting, penuhi nutrisimu &bull; Kelurahan Margasari, Kota Bandung.</div>
+        </div>
+        <div class="text-xs text-subtle">&copy; 2026 Nutriku, Sistem Pemantauan Gizi Anak.</div>
+      </div>
+    </footer>
+  </div>
+</th:block>
+</body>
+</html>
