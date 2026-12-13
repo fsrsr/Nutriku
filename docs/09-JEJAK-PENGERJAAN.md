@@ -52,6 +52,7 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 - Kotak OTP keluar dari kartu: lebar kotak kini mengikuti kolom grid.
 - Panah dropdown mepet ke tepi: semua `.select` memakai panah ikon berjarak 14px, sejajar dengan ikon kalender.
 - Ikon lonceng tidak di tengah tombol: `.btn-icon` kini menengahkan isinya.
+- Uji di iPhone (Safari, lewat Cloudflare Tunnel): info kartu anak dipecah dua baris dan badge status turun ke bawah di layar sempit; input tanggal lahir tidak lagi melewati kotak.
 
 **Uji**
 - `mvnw.cmd clean verify`: 75 test lulus (20 baru: `AnakTest` 6, `AnakControllerTest` 14).

@@ -531,3 +531,16 @@ tr:hover td { background: #FDFBFA; }
   .topbar .gap-3 { gap: 8px; }
   .pilih-anak { min-width: 0; max-width: 130px; padding: 0 28px 0 10px; background-position: right 8px center; }
 }
+
+/* Input tanggal di Safari iOS: tanpa ini lebarnya melewati kotak */
+input[type="date"].input {
+  -webkit-appearance: none; appearance: none;
+  display: block; min-width: 0; line-height: 44px;
+}
+input[type="date"].input::-webkit-date-and-time-value { text-align: left; }
+
+/* Kartu anak di layar sempit: badge status turun ke bawah info */
+@media (max-width: 479px) {
+  .kartu-anak-atas { flex-wrap: wrap; row-gap: 8px; }
+  .kartu-anak-atas > .badge { margin-left: 58px; }
+}
