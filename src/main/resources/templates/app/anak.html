@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Data Anak</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <div class="card-header">
+    <div>
+      <h2>Data Anak</h2>
+      <p class="text-sm text-muted">Pilih anak aktif untuk menyinkronkan laporan dan jadwal.</p>
+    </div>
+    <a th:href="@{/app/anak(tambah=1)}" class="btn btn-primary btn-sm"><i data-lucide="plus" style="width:16px;"></i> Tambah Anak</a>
+  </div>
+
+  <div th:if="${#lists.isEmpty(daftarAnak)}" class="card" style="text-align:center;padding:48px;">
+    <h3>Belum ada anak terdaftar</h3>
+    <p class="text-sm text-muted mt-2">Klik tombol Tambah Anak untuk memulai pencatatan.</p>
+  </div>
+
+  <div th:unless="${#lists.isEmpty(daftarAnak)}" class="grid grid-2">
+    <div th:each="a : ${daftarAnak}"
+         th:with="aktif=${anakAktif != null and a.id == anakAktif.id},
+                  status=${a.statusTerakhir.orElse(null)},
+                  terakhir=${a.pengukuranTerakhir.orElse(null)}"
+         class="card" th:classappend="${aktif} ? 'card-pink'">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div style="width:46px;height:46px;border-radius:50%;background:var(--color-primary-700);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;"
+               th:text="${a.inisial}">AI</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 th:text="${a.nama}">Aisyah</h3>
+              <span th:if="${aktif}" class="badge badge-pink">Aktif</span>
+            </div>
+            <div class="text-xs text-muted"
+                 th:text="|${a.jenisKelamin.label} • Lahir ${@formatUtil.tanggal(a.tanggalLahir)} (${a.getUsiaTeks(hariIni)})|">Perempuan • Lahir 15 Jan 2024 (2 thn 10 bln)</div>
+          </div>
+        </div>
+        <span th:if="${status != null}" class="badge" th:classappend="${status.cssClass()}" th:text="${status.label()}">Normal</span>
+        <span th:if="${status == null}" class="badge badge-info">Belum diukur</span>
+      </div>
+      <div class="flex items-center justify-between mt-4" style="border-top:1px solid var(--color-border);padding-top:12px;">
+        <div class="text-xs text-muted">
+          BB: <strong th:text="${terakhir != null} ? |${@formatUtil.angka(terakhir.beratBadan)} kg| : '-'">9,5 kg</strong>
+          &bull; TB: <strong th:text="${terakhir != null} ? |${@formatUtil.angka(terakhir.tinggiBadan)} cm| : '-'">76,0 cm</strong>
+        </div>
+        <div class="flex gap-2">
+          <form th:unless="${aktif}" th:action="@{/app/anak/aktif}" method="post">
+            <input type="hidden" name="anakId" th:value="${a.id}" />
+            <button type="submit" class="btn btn-secondary btn-sm">Pilih</button>
+          </form>
+          <a th:href="@{/app/anak(edit=${a.id})}" class="btn btn-outline btn-sm">Edit</a>
+          <form th:action="@{/app/anak/{id}/hapus(id=${a.id})}" method="post">
+            <button type="submit" class="btn btn-danger btn-sm"
+                    data-confirm="Hapus profil anak ini beserta riwayat pengukurannya?">Hapus</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal tambah / edit (dibuka lewat ?tambah=1 atau ?edit=id, tetap terbuka jika validasi gagal) -->
+  <div id="modal-anak" class="modal-overlay" th:classappend="${modalTerbuka} ? 'show'">
+    <div class="modal">
+      <form th:action="${idEdit != null} ? @{/app/anak/{id}(id=${idEdit})} : @{/app/anak}" th:object="${anakForm}"
+            method="post" novalidate style="display:contents;">
+        <div class="modal-head">
+          <h3 th:text="${idEdit != null} ? 'Edit Data Anak' : 'Tambah Data Anak'">Tambah Data Anak</h3>
+          <a th:href="@{/app/anak}" class="btn-icon" aria-label="Tutup"><i data-lucide="x" style="width:18px;height:18px;"></i></a>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="nama">Nama Anak <span class="req">*</span></label>
+            <input th:field="*{nama}" class="input" placeholder="Contoh: Aisyah" maxlength="100" />
+            <div class="form-error show" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}">Nama wajib diisi.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tanggalLahir">Tanggal Lahir <span class="req">*</span></label>
+            <input th:field="*{tanggalLahir}" type="date" class="input" th:max="${hariIni}" />
+            <div class="form-error show" th:if="${#fields.hasErrors('tanggalLahir')}" th:errors="*{tanggalLahir}">Tanggal tidak valid.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jenisKelamin">Jenis Kelamin <span class="req">*</span></label>
+            <select th:field="*{jenisKelamin}" class="select">
+              <option th:each="jk : ${pilihanJenisKelamin}" th:value="${jk}" th:text="${jk.label}">Perempuan</option>
+            </select>
+            <div class="form-error show" th:if="${#fields.hasErrors('jenisKelamin')}" th:errors="*{jenisKelamin}">Pilih jenis kelamin.</div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <a th:href="@{/app/anak}" class="btn btn-outline btn-sm">Batal</a>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

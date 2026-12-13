@@ -1,14 +1,23 @@
 package com.nutriku.auth.entity;
 
+import com.nutriku.anak.entity.Anak;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Pengguna dengan peran orang tua / ibu menyusui. Mendaftar sendiri lewat registrasi 3 langkah.
- * Relasi ke data anak ditambahkan di Tahap 2.
+ * Memiliki data anak (komposisi): anak ikut terhapus jika dilepas dari orang tuanya.
  */
 @Entity
 @DiscriminatorValue("ORANG_TUA")
@@ -26,6 +35,10 @@ public class OrangTua extends User {
 
     @Column(name = "berat_badan_ibu")
     private Double beratBadanIbu;
+
+    @OneToMany(mappedBy = "orangTua", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
+    private List<Anak> anakList = new ArrayList<>();
 
     /** Konstruktor kosong untuk JPA. */
     protected OrangTua() {
@@ -53,6 +66,39 @@ public class OrangTua extends User {
      */
     public boolean isMenyusui() {
         return statusPengguna == StatusPengguna.IBU_MENYUSUI || statusPengguna == StatusPengguna.KEDUANYA;
+    }
+
+    /**
+     * Menambahkan anak dan memasang orang tua ini sebagai pemiliknya.
+     *
+     * @param anak anak baru
+     */
+    public void tambahAnak(Anak anak) {
+        anak.setOrangTua(this);
+        anakList.add(anak);
+    }
+
+    /**
+     * Melepas anak; karena orphanRemoval, anak dan pengukurannya ikut terhapus.
+     *
+     * @param anak anak milik orang tua ini
+     */
+    public void hapusAnak(Anak anak) {
+        anakList.remove(anak);
+    }
+
+    /**
+     * @param anak anak yang diperiksa
+     * @return true jika anak tersebut milik orang tua ini
+     */
+    public boolean memiliki(Anak anak) {
+        return anak != null && anak.getOrangTua() != null && id != null
+                && Objects.equals(anak.getOrangTua().getId(), id);
+    }
+
+    /** @return daftar anak (tidak bisa diubah langsung) */
+    public List<Anak> getAnakList() {
+        return Collections.unmodifiableList(anakList);
     }
 
     /** @return {@link Role#ORANG_TUA} */

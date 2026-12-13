@@ -101,13 +101,13 @@
     <button type="button" class="btn-icon btn-outline menu-toggle" data-sidebar-buka aria-label="Menu">
       <i data-lucide="menu" style="width:18px;"></i>
     </button>
-    <h3 th:text="${judulHalaman != null ? judulHalaman : 'Nutriku'}">Beranda</h3>
+    <h3 class="topbar-judul" th:text="${judulHalaman != null ? judulHalaman : 'Nutriku'}">Beranda</h3>
   </div>
   <div class="flex items-center gap-3">
     <!-- Pemilih anak aktif (orang tua saja, diisi GlobalControllerAdvice di Tahap 2) -->
     <form sec:authorize="hasRole('ORANG_TUA')" th:if="${daftarAnak != null and !#lists.isEmpty(daftarAnak)}"
           th:action="@{/app/anak/aktif}" method="post">
-      <select name="anakId" class="select" style="height:38px; width:auto; min-width:140px; font-size:13px; font-weight:600;"
+      <select name="anakId" class="select pilih-anak"
               data-auto-submit aria-label="Pilih anak aktif">
         <option th:each="a : ${daftarAnak}" th:value="${a.id}" th:text="${a.nama}"
                 th:selected="${anakAktif != null and a.id == anakAktif.id}">Aisyah</option>

@@ -1,10 +1,14 @@
 package com.nutriku.pengukuran.entity;
 
+import com.nutriku.anak.entity.Anak;
 import com.nutriku.common.entity.BaseEntity;
 import com.nutriku.laporan.entity.PenilaianRisiko;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
@@ -12,12 +16,16 @@ import java.time.LocalDate;
 
 /**
  * Catatan pengukuran berat dan tinggi badan anak.
- * KERANGKA MINIMAL dari kerangka bersama: relasi ke Anak, getUsiaBulanSaatUkur(),
- * dan nilai(PenghitungRisiko) dilengkapi di Tahap 3.
+ * KERANGKA MINIMAL dari kerangka bersama: getUsiaBulanSaatUkur() dan nilai(PenghitungRisiko)
+ * dilengkapi di Tahap 3. Relasi ke Anak ditambahkan di Tahap 2.
  */
 @Entity
 @Table(name = "pengukuran")
 public class Pengukuran extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "anak_id", nullable = false)
+    private Anak anak;
 
     @Column(name = "tanggal_ukur", nullable = false)
     private LocalDate tanggalUkur;
@@ -49,6 +57,20 @@ public class Pengukuran extends BaseEntity {
         this.beratBadan = beratBadan;
         this.tinggiBadan = tinggiBadan;
         this.catatan = catatan;
+    }
+
+    /** @return anak yang diukur */
+    public Anak getAnak() {
+        return anak;
+    }
+
+    /**
+     * Dipanggil oleh {@link Anak#tambahPengukuran(Pengukuran)}, jangan dipanggil langsung.
+     *
+     * @param anak anak yang diukur
+     */
+    public void setAnak(Anak anak) {
+        this.anak = anak;
     }
 
     /** @return tanggal pengukuran */
