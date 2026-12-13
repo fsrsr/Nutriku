@@ -12,6 +12,11 @@
     <h2>Halo, <span th:text="${currentUser.nama}">Siti Rahma</span>!</h2>
     <p class="text-sm text-muted mt-2">Selamat datang di Nutriku. Pantau tumbuh kembang si kecil dari sini.</p>
   </div>
+  <div th:if="${#lists.isEmpty(daftarAnak)}" class="card mt-4" style="text-align:center;padding:40px;">
+    <h3>Belum ada data anak</h3>
+    <p class="text-sm text-muted mt-2">Tambahkan data anak untuk mulai memantau pertumbuhannya.</p>
+    <a th:href="@{/app/anak(tambah=1)}" class="btn btn-primary btn-sm mt-4"><i data-lucide="plus" style="width:16px;"></i> Tambah Data Anak</a>
+  </div>
 </main>
 </body>
 </html>
