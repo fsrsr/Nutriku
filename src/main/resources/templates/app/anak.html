@@ -26,17 +26,17 @@
                   status=${a.statusTerakhir.orElse(null)},
                   terakhir=${a.pengukuranTerakhir.orElse(null)}"
          class="card" th:classappend="${aktif} ? 'card-pink'">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div style="width:46px;height:46px;border-radius:50%;background:var(--color-primary-700);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;"
+      <div class="kartu-anak-atas flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3" style="min-width:0;">
+          <div style="width:46px;height:46px;flex-shrink:0;border-radius:50%;background:var(--color-primary-700);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;"
                th:text="${a.inisial}">AI</div>
           <div>
             <div class="flex items-center gap-2">
               <h3 th:text="${a.nama}">Aisyah</h3>
               <span th:if="${aktif}" class="badge badge-pink">Aktif</span>
             </div>
-            <div class="text-xs text-muted"
-                 th:text="|${a.jenisKelamin.label} • Lahir ${@formatUtil.tanggal(a.tanggalLahir)} (${a.getUsiaTeks(hariIni)})|">Perempuan • Lahir 15 Jan 2024 (2 thn 10 bln)</div>
+            <div class="text-xs text-muted" th:text="|${a.jenisKelamin.label} • ${a.getUsiaTeks(hariIni)}|">Perempuan • 2 thn 10 bln</div>
+            <div class="text-xs text-muted" th:text="|Lahir ${@formatUtil.tanggal(a.tanggalLahir)}|">Lahir 15 Jan 2024</div>
           </div>
         </div>
         <span th:if="${status != null}" class="badge" th:classappend="${status.cssClass()}" th:text="${status.label()}">Normal</span>
