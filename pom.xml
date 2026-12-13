@@ -18,6 +18,7 @@
 
     <properties>
         <java.version>25</java.version>
+        <start-class>com.nutriku.NutrikuApplication</start-class>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
