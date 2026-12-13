@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/public}">
+<head>
+  <title>Daftar Akun</title>
+</head>
+<body>
+<th:block layout:fragment="content">
+  <div id="view-auth" class="auth-shell">
+    <div class="card auth-card">
+      <div class="flex items-center justify-between mb-4">
+        <a th:href="@{/}"><div th:replace="~{layout/fragments :: logo(true)}"></div></a>
+        <a th:href="@{/}" class="btn btn-ghost btn-sm">
+          <i data-lucide="arrow-left" style="width:15px;"></i> Beranda
+        </a>
+      </div>
+
+      <div class="tabs mb-4" style="width:100%;">
+        <a th:href="@{/login}" class="tab-btn" style="flex:1;">Masuk</a>
+        <a th:href="@{/register}" class="tab-btn active" style="flex:1;">Daftar Akun</a>
+      </div>
+
+      <div class="stepper">
+        <div class="step-pill" th:classappend="${langkah == 1} ? 'active' : (${langkah > 1} ? 'done')">1. Akun</div>
+        <div class="step-pill" th:classappend="${langkah == 2} ? 'active' : (${langkah > 2} ? 'done')">2. Profil</div>
+        <div class="step-pill" th:classappend="${langkah == 3} ? 'active' : (${langkah > 3} ? 'done')">3. OTP</div>
+      </div>
+
+      <!-- Langkah 1: Akun -->
+      <form th:if="${langkah == 1}" th:action="@{/register}" th:object="${akunForm}" method="post" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Nama Lengkap <span class="req">*</span></label>
+          <input id="reg-name" type="text" class="input" th:field="*{nama}" placeholder="Contoh: Siti Rahma" autocomplete="name" />
+          <span class="form-error show" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email <span class="req">*</span></label>
+          <input id="reg-email" type="email" class="input" th:field="*{email}" placeholder="nama@email.com" autocomplete="email" />
+          <span class="form-error show" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-pass">Kata Sandi <span class="req">*</span></label>
+          <div class="input-wrap">
+            <input id="reg-pass" type="password" class="input" th:field="*{kataSandi}" placeholder="Minimal 6 karakter" autocomplete="new-password" />
+            <button type="button" class="input-eye" data-toggle-pass="reg-pass" aria-label="Lihat kata sandi"><i data-lucide="eye" style="width:17px;"></i></button>
+          </div>
+          <span class="form-error show" th:if="${#fields.hasErrors('kataSandi')}" th:errors="*{kataSandi}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-pass2">Konfirmasi Kata Sandi <span class="req">*</span></label>
+          <input id="reg-pass2" type="password" class="input" th:field="*{konfirmasiKataSandi}" placeholder="Ulangi kata sandi" autocomplete="new-password" />
+          <span class="form-error show" th:if="${#fields.hasErrors('konfirmasiKataSandi')}" th:errors="*{konfirmasiKataSandi}"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Lanjutkan</button>
+      </form>
+
+      <!-- Langkah 2: Profil -->
+      <form th:if="${langkah == 2}" th:action="@{/register/profil}" th:object="${profilForm}" method="post" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="reg-status">Status Pengguna <span class="req">*</span></label>
+          <select id="reg-status" class="select" th:field="*{statusPengguna}">
+            <option th:each="s : ${daftarStatus}" th:value="${s}" th:text="${s.label}">Keduanya</option>
+          </select>
+          <span class="form-error show" th:if="${#fields.hasErrors('statusPengguna')}" th:errors="*{statusPengguna}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-phone">Nomor HP <span class="req">*</span></label>
+          <input id="reg-phone" type="tel" class="input" th:field="*{noHp}" placeholder="0812xxxxxxxx" autocomplete="tel" />
+          <span class="form-error show" th:if="${#fields.hasErrors('noHp')}" th:errors="*{noHp}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-addr">Alamat / RW Kelurahan Margasari <span class="req">*</span></label>
+          <input id="reg-addr" type="text" class="input" th:field="*{alamat}" placeholder="Contoh: Jl. Saturnus, RW 05 Margasari" />
+          <span class="form-error show" th:if="${#fields.hasErrors('alamat')}" th:errors="*{alamat}"></span>
+        </div>
+        <div class="flex gap-2">
+          <a th:href="@{/register}" class="btn btn-outline" style="flex:1;">Kembali</a>
+          <button type="submit" class="btn btn-primary" style="flex:2;">Kirim Kode OTP</button>
+        </div>
+      </form>
+
+      <!-- Langkah 3: OTP -->
+      <th:block th:if="${langkah == 3}">
+        <p class="text-sm text-muted">
+          Masukkan 6 digit kode verifikasi yang dikirim ke <strong th:text="${emailTujuan}">nama@email.com</strong>.
+          Kode berlaku 5 menit.
+        </p>
+        <form id="form-otp" th:action="@{/register/otp}" method="post">
+          <input type="hidden" name="kode" data-otp-gabungan />
+          <div class="otp-row" id="otp-inputs">
+            <input class="otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1" />
+            <input class="otp-input" maxlength="1" inputmode="numeric" aria-label="Digit 2" />
+            <input class="otp-input" maxlength="1" inputmode="numeric" aria-label="Digit 3" />
+            <input class="otp-input" maxlength="1" inputmode="numeric" aria-label="Digit 4" />
+            <input class="otp-input" maxlength="1" inputmode="numeric" aria-label="Digit 5" />
+            <input class="otp-input" maxlength="1" inputmode="numeric" aria-label="Digit 6" />
+          </div>
+          <span class="form-error show mb-4" th:if="${errorOtp}" th:text="${errorOtp}">Kode OTP salah.</span>
+        </form>
+        <form th:action="@{/register/otp/kirim-ulang}" method="post" class="flex items-center justify-between text-xs mb-4">
+          <span class="text-muted">Kirim ulang dalam <strong th:attr="data-hitung-mundur=${sisaDetik}" th:text="${sisaDetik}">45</strong> dtk</span>
+          <button type="submit" class="btn-ghost" style="font-weight:600;" data-kirim-ulang>Kirim Ulang OTP</button>
+        </form>
+        <div class="flex gap-2">
+          <a th:href="@{/register/profil}" class="btn btn-outline" style="flex:1;">Kembali</a>
+          <button type="submit" form="form-otp" class="btn btn-primary" style="flex:2;">Verifikasi</button>
+        </div>
+      </th:block>
+
+      <!-- Selesai -->
+      <div th:if="${langkah == 4}" style="text-align:center; padding:12px 0;">
+        <div class="icon-box" style="margin:0 auto 12px; background:var(--color-success-bg); color:var(--color-success); width:56px; height:56px; border-radius:50%;">
+          <i data-lucide="check" style="width:28px;height:28px;"></i>
+        </div>
+        <h3>Pendaftaran Berhasil!</h3>
+        <p class="text-sm text-muted mt-2">
+          Akun <strong th:text="${namaTerdaftar}">Siti Rahma</strong> telah aktif. Mari mulai pantau tumbuh kembang si kecil.
+        </p>
+        <a th:href="@{/login(peran='ORANG_TUA')}" class="btn btn-primary btn-full mt-4">Masuk ke Beranda</a>
+      </div>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>

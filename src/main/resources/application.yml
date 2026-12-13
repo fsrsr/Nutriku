@@ -21,6 +21,7 @@ server:
 
 nutriku:
   upload-dir: ${NUTRIKU_UPLOAD_DIR:uploads}
+  remember-me-key: ${NUTRIKU_REMEMBER_KEY:}
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-2.5-flash}

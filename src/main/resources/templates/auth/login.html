@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/public}">
+<head>
+  <title>Masuk</title>
+</head>
+<body>
+<th:block layout:fragment="content">
+  <div id="view-auth" class="auth-shell">
+    <div class="card auth-card">
+      <div class="flex items-center justify-between mb-4">
+        <a th:href="@{/}"><div th:replace="~{layout/fragments :: logo(true)}"></div></a>
+        <a th:href="@{/}" class="btn btn-ghost btn-sm">
+          <i data-lucide="arrow-left" style="width:15px;"></i> Beranda
+        </a>
+      </div>
+
+      <div class="tabs mb-4" style="width:100%;">
+        <a th:href="@{/login}" class="tab-btn active" style="flex:1;">Masuk</a>
+        <a th:href="@{/register}" class="tab-btn" style="flex:1;">Daftar Akun</a>
+      </div>
+
+      <div th:if="${pesanError}" class="alert alert-danger mb-4" role="alert" th:text="${pesanError}">
+        Email atau kata sandi salah.
+      </div>
+
+      <form th:action="@{/login}" method="post">
+        <div class="form-group">
+          <span class="form-label">Masuk sebagai</span>
+          <div class="tabs" style="width:100%;">
+            <label class="tab-btn tab-pilihan" style="flex:1;">
+              <input type="radio" name="peran" value="ORANG_TUA" th:checked="${peranDipilih.name() == 'ORANG_TUA'}" /> Orang Tua
+            </label>
+            <label class="tab-btn tab-pilihan" style="flex:1;">
+              <input type="radio" name="peran" value="ADMIN" th:checked="${peranDipilih.name() == 'ADMIN'}" /> Admin / Kader
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email <span class="req">*</span></label>
+          <input id="login-email" name="email" type="email" class="input" placeholder="nama@email.com" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-pass">Kata Sandi <span class="req">*</span></label>
+          <div class="input-wrap">
+            <input id="login-pass" name="kataSandi" type="password" class="input" required autocomplete="current-password" />
+            <button type="button" class="input-eye" data-toggle-pass="login-pass" aria-label="Lihat kata sandi"><i data-lucide="eye" style="width:17px;"></i></button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs mb-4">
+          <label class="flex items-center gap-2" style="cursor:pointer;">
+            <input type="checkbox" name="ingatSaya" value="true" checked /> Ingat saya
+          </label>
+          <a href="javascript:void(0)" class="text-muted" style="color:var(--color-primary-700);font-weight:600;"
+             data-toast-klik data-pesan="Simulasi: tautan atur ulang kata sandi dikirim ke email Anda.">Lupa kata sandi?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Masuk</button>
+      </form>
+
+      <div th:if="${tampilDemo}" class="mt-4 pt-3" style="border-top:1px solid var(--color-border); text-align:center;">
+        <p class="text-xs text-muted mb-3">Akses cepat (khusus profil dev):</p>
+        <div class="flex gap-2">
+          <form th:action="@{/login}" method="post" style="flex:1;">
+            <input type="hidden" name="email" value="siti.rahma@nutriku.id" />
+            <input type="hidden" name="kataSandi" value="nutriku123" />
+            <input type="hidden" name="peran" value="ORANG_TUA" />
+            <button type="submit" class="btn btn-outline btn-sm btn-full">Demo Orang Tua</button>
+          </form>
+          <form th:action="@{/login}" method="post" style="flex:1;">
+            <input type="hidden" name="email" value="kader.margasari@nutriku.id" />
+            <input type="hidden" name="kataSandi" value="nutriku123" />
+            <input type="hidden" name="peran" value="ADMIN" />
+            <button type="submit" class="btn btn-secondary btn-sm btn-full">Demo Kader</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>

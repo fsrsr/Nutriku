@@ -498,3 +498,12 @@ tr:hover td { background: #FDFBFA; }
 }
 .chart-box { position: relative; height: 260px; width: 100%; }
 .chart-box-sm { position: relative; height: 200px; width: 100%; }
+
+/* Tambahan Thymeleaf */
+.tabs a.tab-btn, .tabs label.tab-btn { text-align: center; cursor: pointer; }
+.tab-pilihan input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.tab-pilihan:has(input:checked) {
+  background: var(--color-surface); color: var(--color-primary-700);
+  box-shadow: 0 2px 6px rgba(56, 50, 52, 0.06);
+}
+.tab-pilihan:has(input:focus-visible) { outline: 2px solid var(--color-primary-700); outline-offset: 2px; }
