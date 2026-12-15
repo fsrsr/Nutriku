@@ -117,6 +117,8 @@
             th:attr="data-pesan=${jumlahPengingatHariIni != null and jumlahPengingatHariIni > 0} ? ${'Ada ' + jumlahPengingatHariIni + ' pengingat hari ini.'} : 'Tidak ada pengingat hari ini.'"
             data-toast-klik>
       <i data-lucide="bell" style="width:17px;"></i>
+      <span th:if="${jumlahPengingatHariIni != null and jumlahPengingatHariIni > 0}"
+            style="position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--color-primary-700);"></span>
     </button>
     <div class="flex items-center gap-2">
       <div style="width:36px;height:36px;border-radius:50%;background:var(--color-primary-100);color:var(--color-primary-700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;"
