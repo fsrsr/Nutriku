@@ -62,25 +62,28 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 
 **Yang dibuat**
 - Package `jadwal`:
-  - Entity `Jadwal` (abstract, SINGLE_TABLE, diskriminator `tipe`), turunan `JadwalPosyandu` (`POSYANDU`) dan `JadwalImunisasi` (`IMUNISASI`).
-  - Entity `Reminder` (abstract, SINGLE_TABLE, diskriminator `tipe`), turunan `ReminderSekali` (`SEKALI`) dan `ReminderBerulang` (`BERULANG`).
+  - Entity `Jadwal` (abstract, SINGLE_TABLE, diskriminator `tipe`), turunan `JadwalPosyandu` (`POSYANDU`, dengan atribut `namaKegiatan` tersinkron dengan `judul`) dan `JadwalImunisasi` (`IMUNISASI`, dengan `jenisImunisasi` dan `dosisKe >= 1`). Mendukung `isSudahLewat()` dan `isSudahLewat(LocalDateTime)`.
+  - Entity `Reminder` (abstract, SINGLE_TABLE, diskriminator `tipe`), turunan `ReminderSekali` (`SEKALI`) dan `ReminderBerulang` (`BERULANG`). Mendukung `isJatuhTempo(LocalDateTime)`, `isJatuhTempoPada(LocalDate)`, `hitungWaktuBerikutnya()`, `hitungWaktuBerikutnya(LocalDateTime)`, `aktifkan()`, `nonaktifkan()`, dan `waktuJatuhTempoSaat(LocalDateTime)`.
   - Enum `Pengulangan` (`HARIAN`, `MINGGUAN`, `BULANAN`) dan `KategoriReminder` (`MAKAN`, `PENGUKURAN`, `LAINNYA`).
-  - Repository `JadwalRepository` dan `ReminderRepository` dengan `join fetch` untuk menghindari query N+1.
-  - DTO `JadwalForm`, record `ItemPengingat`, dan record `HariKalender`.
-  - `JadwalService`: simpan dari satu form terpadu (Posyandu/Imunisasi ke `Jadwal`, lainnya ke `ReminderSekali`/`ReminderBerulang`), hapus dengan cek kepemilikan, `semuaPengingat(orangTua, dari)` menggabungkan keduanya secara polimorfik lewat `hitungWaktuBerikutnya()`, `pengingatHariIni(orangTua)` untuk lonceng topbar, dan `buatKalender(email, bulan)`.
-  - `JadwalController` (`/app/jadwal`): navigasi bulan `?bulan=YYYY-MM`, tambah via modal, hapus jadwal dan hapus reminder.
-- Template `app/jadwal.html` dan skrip `static/js/jadwal.js` (kalender bulanan, daftar pengingat gabungan, modal tambah dengan field dinamis sesuai kategori).
+  - Entity `LogPengingat` (tabel `log_pengingat` dengan unique constraint `(reminder_id, waktu_jatuh_tempo)`) dan `LogPengingatRepository` untuk catatan pemrosesan idempoten dan notifikasi pengingat in-app.
+  - Konfigurasi `JadwalSchedulingConfig` (`@EnableScheduling`, nonaktif di profil `test`) dan `ReminderScheduler` (`@Scheduled`) untuk memeriksa pengingat jatuh tempo secara berkala.
+  - Repository `JadwalRepository` dan `ReminderRepository` dengan `join fetch` untuk menghindari query N+1 serta query filter per anak dan daftar pengingat aktif/nonaktif.
+  - DTO `JadwalForm`, record `ItemPengingat`, record `HariKalender`, dan record `RingkasanJadwal`.
+  - `JadwalService`: validasi domain lengkap, simpan dari form terpadu, detail dengan cek kepemilikan, edit jadwal dan edit pengingat (termasuk ganti periode pengulangan dan peralihan `ReminderSekali` ke/dari `ReminderBerulang`), aktif/nonaktif pengingat (menolak pengaktifan ulang `ReminderSekali` yang sudah lewat), hapus jadwal dan hapus pengingat beserta riwayat lognya, `prosesReminderJatuhTempo()` yang idempoten, manajemen notifikasi in-app, `semuaPengingat(orangTua, dari)`, `pengingatHariIni(orangTua)`, `ringkasanHalaman(email)`, dan `buatKalender(email, bulan, anakId, tanggalDipilih)`.
+  - `JadwalController` (`/app/jadwal`): kalender bulanan interaktif, filter tab (`semua`/`jadwal`/`reminder`), filter anak (`anakId`), filter tanggal (`tanggal`), modal tambah/edit/detail, endpoint detail (`/jadwal/{id}`, `/reminder/{id}`), toggle aktif/nonaktif (`/reminder/{id}/toggle`), hapus, pemeriksaan jatuh tempo manual (`/proses-sekarang`), dan tandai notifikasi dibaca (`/notifikasi/{id}/baca`, `/notifikasi/baca-semua`).
+- Template `app/jadwal.html` dan skrip `static/js/jadwal.js`: ringkasan KPI, banner notifikasi pengingat in-app, filter tab dan anak, kalender bulanan dengan tanggal yang bisa diklik, kartu jadwal dan pengingat dengan status, modal tambah/edit dinamis, serta modal detail jadwal dan detail pengingat lengkap dengan informasi pengulangan dan riwayat pemrosesan.
 
 **File di luar package jadwal yang diubah**
-- `GlobalControllerAdvice`: menambahkan `pengingatHariIni` dan `jumlahPengingatHariIni` ke model halaman `/app/**` untuk lonceng topbar.
-- `layout/fragments.html`: menambahkan titik penanda pada ikon lonceng jika ada pengingat hari ini.
+- `GlobalControllerAdvice`: menambahkan `pengingatHariIni` dan `jumlahPengingatHariIni` ke model halaman `/app/**` untuk lonceng topbar (dari commit awal Tahap 5).
+- `layout/fragments.html`: menambahkan titik penanda pada ikon lonceng jika ada pengingat hari ini (dari commit awal Tahap 5).
 - `DataSeeder`: mengisi 4 jadwal dan pengingat contoh untuk Siti Rahma mengikuti `state.schedules` di prototype (jika tabel `jadwal` dan `reminder` masih kosong).
 
 **Keputusan desain**
 - Pemisahan penyimpanan mengikuti PRD F-07 dan ERD: kategori Posyandu dan Imunisasi masuk tabel `jadwal` (wajib memilih anak), sedangkan Makan, Pengukuran, dan Lainnya masuk tabel `reminder` (anak opsional, mendukung pengulangan).
+- Penyelarasan dengan `design/class-diagram.drawio` dan proposal: menambahkan atribut `namaKegiatan` di `JadwalPosyandu`, metode `isSudahLewat()`, `isJatuhTempo(LocalDateTime)`, `hitungWaktuBerikutnya()`, dan `aktifkan()` sambil tetap mempertahankan kompatibilitas dengan `04-CLASS-DESIGN.md` lewat method overloading.
 - `ReminderBerulang.hitungWaktuBerikutnya()` menghitung dari tanggal awal dengan `plusMonths(n)` sehingga pengingat bulanan tanggal 31 otomatis menyesuaikan ke 28/29 Februari atau 30 April lalu kembali ke tanggal 31 pada bulan 31 hari.
-- `Reminder.isJatuhTempoPada(LocalDate)` memanggil metode polimorfik `hitungWaktuBerikutnya(hari.atStartOfDay())` sehingga kalender dan lonceng bekerja konsisten untuk pengingat sekali maupun berulang.
-- Pemeriksaan kepemilikan di `JadwalService`: jadwal dicek melalui `orangTua.memiliki(jadwal.getAnak())`, sedangkan reminder dicek melalui `pemilik.getId()`. Data tidak ada menghasilkan 404, data milik orang lain menghasilkan 403.
+- Pemrosesan pengingat menggunakan Spring Scheduler (`ReminderScheduler`) dan tabel `log_pengingat` agar tidak terjadi pemrosesan ganda, `ReminderSekali` otomatis nonaktif setelah diproses, `ReminderBerulang` tetap aktif tanpa menggeser tanggal acuan, dan pengingat nonaktif dilewati. Notifikasi tampil di dalam aplikasi (in-app), bukan melalui SMS/WhatsApp/email.
+- Pemeriksaan kepemilikan di `JadwalService`: jadwal dicek melalui `orangTua.memiliki(jadwal.getAnak())`, reminder dicek melalui `pemilik.getId()`, dan notifikasi dicek melalui `log.getReminder().getPemilik().getId()`. Data tidak ada menghasilkan 404, data milik orang lain menghasilkan 403.
 
 **Uji**
-- `mvnw.cmd clean verify`: 88 test lulus (13 baru: `JadwalDanReminderTest` 5, `JadwalControllerTest` 8).
+- `mvnw.cmd clean verify`: 101 test lulus (26 test pada modul jadwal: `JadwalDanReminderTest` 9, `JadwalControllerTest` 13, `ReminderSchedulerTest` 4).

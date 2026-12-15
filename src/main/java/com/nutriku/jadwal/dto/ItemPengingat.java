@@ -15,6 +15,8 @@ import java.time.LocalDateTime;
  * @param keterangan ringkasan detail tambahan (lokasi, jenis imunisasi, atau pola pengulangan), boleh null
  * @param ikon       nama ikon Lucide
  * @param sudahLewat true jika waktu kejadian sudah berlalu
+ * @param aktif      true jika item aktif (selalu true untuk Jadwal, mengikuti status aktif untuk Reminder)
+ * @param jatuhTempo true jika pengingat sedang jatuh tempo pada waktu pemeriksaan saat ini
  */
 public record ItemPengingat(
         String judul,
@@ -25,7 +27,9 @@ public record ItemPengingat(
         String sumber,
         String keterangan,
         String ikon,
-        boolean sudahLewat
+        boolean sudahLewat,
+        boolean aktif,
+        boolean jatuhTempo
 ) {
 
     /** Penanda item berasal dari tabel jadwal. */
@@ -46,11 +50,35 @@ public record ItemPengingat(
      */
     public ItemPengingat(String judul, String kategori, LocalDateTime waktu,
                          String namaAnak, Long id, String sumber) {
-        this(judul, kategori, waktu, namaAnak, id, sumber, null, "calendar-days", false);
+        this(judul, kategori, waktu, namaAnak, id, sumber, null, "calendar-days", false, true, false);
+    }
+
+    /**
+     * Konstruktor 9 argumen untuk kompatibilitas pemanggil yang tidak membedakan status nonaktif/jatuh tempo.
+     *
+     * @param judul      nama kegiatan
+     * @param kategori   label kategori
+     * @param waktu      waktu kegiatan
+     * @param namaAnak   nama anak terkait, boleh null
+     * @param id         id entity sumber
+     * @param sumber     asal data
+     * @param keterangan ringkasan detail tambahan
+     * @param ikon       nama ikon Lucide
+     * @param sudahLewat true jika sudah lewat
+     */
+    public ItemPengingat(String judul, String kategori, LocalDateTime waktu,
+                         String namaAnak, Long id, String sumber,
+                         String keterangan, String ikon, boolean sudahLewat) {
+        this(judul, kategori, waktu, namaAnak, id, sumber, keterangan, ikon, sudahLewat, true, false);
     }
 
     /** @return true jika item berasal dari hierarki Jadwal */
     public boolean isDariJadwal() {
         return SUMBER_JADWAL.equals(sumber);
+    }
+
+    /** @return true jika item berasal dari hierarki Reminder */
+    public boolean isDariReminder() {
+        return SUMBER_REMINDER.equals(sumber);
     }
 }

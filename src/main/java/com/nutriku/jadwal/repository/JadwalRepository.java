@@ -24,6 +24,18 @@ public interface JadwalRepository extends JpaRepository<Jadwal, Long> {
     List<Jadwal> findByOrangTuaIdOrderByWaktuAsc(@Param("orangTuaId") Long orangTuaId);
 
     /**
+     * Mengambil semua jadwal milik satu anak tertentu yang berada di bawah orang tua yang login.
+     *
+     * @param orangTuaId id orang tua pemilik
+     * @param anakId     id anak yang difilter
+     * @return daftar jadwal anak tersebut berurutan tanggal dan jam
+     */
+    @Query("select j from Jadwal j join fetch j.anak a "
+            + "where a.orangTua.id = :orangTuaId and a.id = :anakId order by j.tanggal asc, j.jam asc")
+    List<Jadwal> findByOrangTuaIdAndAnakIdOrderByWaktuAsc(@Param("orangTuaId") Long orangTuaId,
+                                                          @Param("anakId") Long anakId);
+
+    /**
      * Mengambil satu jadwal lengkap dengan anak dan orang tuanya untuk pemeriksaan kepemilikan.
      *
      * @param id id jadwal

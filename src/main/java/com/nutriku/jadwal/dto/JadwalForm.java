@@ -1,5 +1,10 @@
 package com.nutriku.jadwal.dto;
 
+import com.nutriku.jadwal.entity.Jadwal;
+import com.nutriku.jadwal.entity.JadwalImunisasi;
+import com.nutriku.jadwal.entity.JadwalPosyandu;
+import com.nutriku.jadwal.entity.Reminder;
+import com.nutriku.jadwal.entity.ReminderBerulang;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -11,7 +16,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 /**
- * DTO form terpadu untuk menambah jadwal (Posyandu/Imunisasi) atau pengingat (Makan/Pengukuran/Lainnya).
+ * DTO form terpadu untuk menambah dan mengubah jadwal (Posyandu/Imunisasi)
+ * atau pengingat (Makan/Pengukuran/Lainnya).
  */
 public class JadwalForm {
 
@@ -64,10 +70,73 @@ public class JadwalForm {
      * @return form baru dengan nilai awal
      */
     public static JadwalForm bawaan(LocalDate tanggalDefault, Long anakAktifId) {
+        return bawaan(tanggalDefault, anakAktifId, KATEGORI_POSYANDU);
+    }
+
+    /**
+     * Membuat form default dengan kategori awal tertentu (misalnya POSYANDU atau MAKAN).
+     *
+     * @param tanggalDefault  tanggal bawaan
+     * @param anakAktifId     id anak aktif, boleh null
+     * @param kategoriDefault kode kategori awal
+     * @return form baru dengan nilai awal
+     */
+    public static JadwalForm bawaan(LocalDate tanggalDefault, Long anakAktifId, String kategoriDefault) {
         JadwalForm form = new JadwalForm();
         form.setTanggal(tanggalDefault);
         form.setJam(LocalTime.of(8, 30));
         form.setAnakId(anakAktifId);
+        if (kategoriDefault != null && !kategoriDefault.isBlank()) {
+            form.setKategori(kategoriDefault);
+        }
+        return form;
+    }
+
+    /**
+     * Mengisi form dari entity {@link Jadwal} untuk mode edit.
+     *
+     * @param jadwal entity jadwal yang akan diedit
+     * @return form terisi data jadwal
+     */
+    public static JadwalForm dariJadwal(Jadwal jadwal) {
+        JadwalForm form = new JadwalForm();
+        if (jadwal instanceof JadwalPosyandu posyandu) {
+            form.setKategori(KATEGORI_POSYANDU);
+            form.setJudul(posyandu.getNamaKegiatan());
+        } else if (jadwal instanceof JadwalImunisasi imun) {
+            form.setKategori(KATEGORI_IMUNISASI);
+            form.setJudul(imun.getJudul());
+            form.setJenisImunisasi(imun.getJenisImunisasi());
+            form.setDosisKe(imun.getDosisKe());
+        } else {
+            form.setJudul(jadwal.getJudul());
+        }
+        form.setTanggal(jadwal.getTanggal());
+        form.setJam(jadwal.getJam());
+        form.setAnakId(jadwal.getAnak() == null ? null : jadwal.getAnak().getId());
+        form.setLokasi(jadwal.getLokasi());
+        form.setCatatan(jadwal.getCatatan());
+        return form;
+    }
+
+    /**
+     * Mengisi form dari entity {@link Reminder} untuk mode edit.
+     *
+     * @param reminder entity pengingat yang akan diedit
+     * @return form terisi data pengingat
+     */
+    public static JadwalForm dariReminder(Reminder reminder) {
+        JadwalForm form = new JadwalForm();
+        form.setJudul(reminder.getJudul());
+        form.setKategori(reminder.getKategori().name());
+        form.setTanggal(reminder.getTanggal());
+        form.setJam(reminder.getJam());
+        form.setAnakId(reminder.getAnak() == null ? null : reminder.getAnak().getId());
+        if (reminder instanceof ReminderBerulang berulang && berulang.getPengulangan() != null) {
+            form.setPengulangan(berulang.getPengulangan().name());
+        } else {
+            form.setPengulangan(PENGULANGAN_SEKALI);
+        }
         return form;
     }
 
@@ -75,6 +144,11 @@ public class JadwalForm {
     public boolean isKategoriJadwal() {
         return KATEGORI_POSYANDU.equalsIgnoreCase(kategori)
                 || KATEGORI_IMUNISASI.equalsIgnoreCase(kategori);
+    }
+
+    /** @return true jika kategori adalah Imunisasi */
+    public boolean isKategoriImunisasi() {
+        return KATEGORI_IMUNISASI.equalsIgnoreCase(kategori);
     }
 
     /** @return nama kegiatan */

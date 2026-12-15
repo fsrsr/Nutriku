@@ -53,6 +53,20 @@ public class ReminderSekali extends Reminder {
         return Optional.of(waktu);
     }
 
+    /**
+     * Mengembalikan waktu awal pengingat jika pengingat sekali aktif dan sudah jatuh tempo pada {@code sekarang}.
+     *
+     * @param sekarang waktu pemeriksaan
+     * @return waktu awal pengingat jika jatuh tempo, atau kosong jika belum waktunya atau nonaktif
+     */
+    @Override
+    public Optional<LocalDateTime> waktuJatuhTempoSaat(LocalDateTime sekarang) {
+        if (!isJatuhTempo(sekarang)) {
+            return Optional.empty();
+        }
+        return Optional.of(getWaktuAwal());
+    }
+
     /** @return "Sekali" */
     @Override
     public String getKeteranganPola() {

@@ -40,7 +40,7 @@ public class JadwalImunisasi extends Jadwal {
                            String lokasi, String catatan, String jenisImunisasi, Integer dosisKe) {
         super(anak, judul, tanggal, jam, lokasi, catatan);
         setJenisImunisasi(jenisImunisasi);
-        this.dosisKe = dosisKe;
+        setDosisKe(dosisKe);
     }
 
     /** @return "Imunisasi" */
@@ -66,13 +66,16 @@ public class JadwalImunisasi extends Jadwal {
                 ? null : jenisImunisasi.strip();
     }
 
-    /** @return urutan dosis imunisasi, boleh null */
+    /** @return urutan dosis imunisasi, boleh null (wrapper Integer karena strategi SINGLE_TABLE) */
     public Integer getDosisKe() {
         return dosisKe;
     }
 
-    /** @param dosisKe urutan dosis imunisasi */
+    /** @param dosisKe urutan dosis imunisasi, bila diisi minimal 1 */
     public void setDosisKe(Integer dosisKe) {
+        if (dosisKe != null && dosisKe < 1) {
+            throw new IllegalArgumentException("Urutan dosis imunisasi minimal 1.");
+        }
         this.dosisKe = dosisKe;
     }
 }

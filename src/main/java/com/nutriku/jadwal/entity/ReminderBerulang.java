@@ -43,7 +43,24 @@ public class ReminderBerulang extends Reminder {
     public ReminderBerulang(OrangTua pemilik, Anak anak, String judul, KategoriReminder kategori,
                             LocalDate tanggal, LocalTime jam, Pengulangan pengulangan) {
         super(pemilik, anak, judul, kategori, tanggal, jam);
-        this.pengulangan = pengulangan;
+        setPengulangan(pengulangan);
+    }
+
+    /**
+     * Memeriksa apakah pengingat berulang ini aktif dan sudah jatuh tempo pada waktu {@code sekarang}.
+     * Jatuh tempo bernilai true jika tanggal {@code sekarang} sesuai jadwal pengulangan
+     * dan jam {@code sekarang} sudah mencapai atau melewati jam pengingat.
+     *
+     * @param sekarang waktu acuan pemeriksaan
+     * @return true jika sedang jatuh tempo pada hari dan jam {@code sekarang}
+     */
+    @Override
+    public boolean isJatuhTempo(LocalDateTime sekarang) {
+        if (!aktif || sekarang == null || pengulangan == null) {
+            return false;
+        }
+        return isJatuhTempoPada(sekarang.toLocalDate())
+                && !sekarang.toLocalTime().isBefore(jam);
     }
 
     /**
@@ -69,6 +86,20 @@ public class ReminderBerulang extends Reminder {
             case MINGGUAN -> hitungMingguan(dari);
             case BULANAN -> hitungBulanan(dari);
         });
+    }
+
+    /**
+     * Mengembalikan waktu kejadian yang sedang jatuh tempo pada tanggal {@code sekarang}.
+     *
+     * @param sekarang waktu pemeriksaan scheduler
+     * @return waktu kejadian jatuh tempo pada tanggal tersebut, atau kosong jika tidak jatuh tempo
+     */
+    @Override
+    public Optional<LocalDateTime> waktuJatuhTempoSaat(LocalDateTime sekarang) {
+        if (!isJatuhTempo(sekarang)) {
+            return Optional.empty();
+        }
+        return Optional.of(LocalDateTime.of(sekarang.toLocalDate(), jam));
     }
 
     private LocalDateTime hitungHarian(LocalDateTime dari) {
@@ -104,8 +135,11 @@ public class ReminderBerulang extends Reminder {
         return pengulangan;
     }
 
-    /** @param pengulangan pola pengulangan baru */
+    /** @param pengulangan pola pengulangan baru (wajib) */
     public void setPengulangan(Pengulangan pengulangan) {
+        if (pengulangan == null) {
+            throw new IllegalArgumentException("Pola pengulangan wajib dipilih.");
+        }
         this.pengulangan = pengulangan;
     }
 }

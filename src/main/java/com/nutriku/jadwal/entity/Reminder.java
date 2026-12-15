@@ -3,6 +3,7 @@ package com.nutriku.jadwal.entity;
 import com.nutriku.anak.entity.Anak;
 import com.nutriku.auth.entity.OrangTua;
 import com.nutriku.common.entity.BaseEntity;
+import com.nutriku.config.WaktuConfig;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
@@ -64,20 +65,35 @@ public abstract class Reminder extends BaseEntity {
     /**
      * @param pemilik  orang tua pemilik pengingat (wajib)
      * @param anak     anak yang berkaitan, boleh null
-     * @param judul    judul pengingat
-     * @param kategori kategori pengingat
-     * @param tanggal  tanggal mulai pengingat
-     * @param jam      jam pengingat
+     * @param judul    judul pengingat (wajib)
+     * @param kategori kategori pengingat (wajib)
+     * @param tanggal  tanggal mulai pengingat (wajib)
+     * @param jam      jam pengingat (wajib)
      */
     protected Reminder(OrangTua pemilik, Anak anak, String judul, KategoriReminder kategori,
                        LocalDate tanggal, LocalTime jam) {
-        this.pemilik = pemilik;
+        setPemilik(pemilik);
         this.anak = anak;
         setJudul(judul);
-        this.kategori = kategori;
-        this.tanggal = tanggal;
-        this.jam = jam;
+        setKategori(kategori);
+        setTanggal(tanggal);
+        setJam(jam);
         this.aktif = true;
+    }
+
+    /**
+     * Memeriksa apakah pengingat ini aktif dan sudah jatuh tempo pada waktu {@code sekarang}.
+     * Sesuai rancangan class diagram {@code isJatuhTempo(sekarang: LocalDateTime): boolean}.
+     * Di-override oleh {@link ReminderBerulang} untuk menyesuaikan pola pengulangan.
+     *
+     * @param sekarang waktu acuan pemeriksaan
+     * @return true jika pengingat aktif dan sudah mencapai waktu jatuh tempo
+     */
+    public boolean isJatuhTempo(LocalDateTime sekarang) {
+        if (!aktif || sekarang == null) {
+            return false;
+        }
+        return !sekarang.isBefore(getWaktuAwal());
     }
 
     /**
@@ -97,10 +113,17 @@ public abstract class Reminder extends BaseEntity {
     }
 
     /**
-     * Menonaktifkan pengingat sehingga tidak lagi muncul sebagai pengingat aktif.
+     * Menonaktifkan pengingat sehingga tidak lagi diproses atau muncul sebagai pengingat aktif.
      */
     public void nonaktifkan() {
         this.aktif = false;
+    }
+
+    /**
+     * Mengaktifkan kembali pengingat.
+     */
+    public void aktifkan() {
+        this.aktif = true;
     }
 
     /**
@@ -113,6 +136,16 @@ public abstract class Reminder extends BaseEntity {
     }
 
     /**
+     * Menghitung waktu pengingat berikutnya relatif terhadap waktu sekarang (zona Asia/Jakarta).
+     * Overload tanpa parameter sesuai rancangan class diagram {@code hitungWaktuBerikutnya(): LocalDateTime}.
+     *
+     * @return waktu pengingat berikutnya, atau {@code null} jika nonaktif atau sudah lewat
+     */
+    public LocalDateTime hitungWaktuBerikutnya() {
+        return hitungWaktuBerikutnya(LocalDateTime.now(WaktuConfig.ZONA_JAKARTA)).orElse(null);
+    }
+
+    /**
      * Menghitung waktu kejadian pengingat berikutnya mulai dari waktu acuan {@code dari}.
      * Diimplementasikan secara polimorfik oleh {@link ReminderSekali} dan {@link ReminderBerulang}.
      *
@@ -120,6 +153,15 @@ public abstract class Reminder extends BaseEntity {
      * @return waktu pengingat berikutnya, atau kosong jika sudah tidak aktif atau sudah lewat
      */
     public abstract Optional<LocalDateTime> hitungWaktuBerikutnya(LocalDateTime dari);
+
+    /**
+     * Mengembalikan waktu kejadian yang sedang jatuh tempo pada {@code sekarang},
+     * digunakan oleh scheduler untuk mencegah pemrosesan ganda pada kejadian yang sama.
+     *
+     * @param sekarang waktu pemeriksaan scheduler
+     * @return waktu kejadian jatuh tempo, atau kosong jika tidak sedang jatuh tempo
+     */
+    public abstract Optional<LocalDateTime> waktuJatuhTempoSaat(LocalDateTime sekarang);
 
     /** @return label ringkas pola pengingat, contoh "Sekali" atau "Berulang Harian" */
     public abstract String getKeteranganPola();
@@ -129,8 +171,11 @@ public abstract class Reminder extends BaseEntity {
         return pemilik;
     }
 
-    /** @param pemilik orang tua pemilik */
+    /** @param pemilik orang tua pemilik (wajib) */
     public void setPemilik(OrangTua pemilik) {
+        if (pemilik == null) {
+            throw new IllegalArgumentException("Pemilik pengingat wajib diisi.");
+        }
         this.pemilik = pemilik;
     }
 
@@ -149,9 +194,12 @@ public abstract class Reminder extends BaseEntity {
         return judul;
     }
 
-    /** @param judul judul pengingat, spasi di awal dan akhir dibuang */
+    /** @param judul judul pengingat, spasi di awal dan akhir dibuang (wajib tidak kosong) */
     public void setJudul(String judul) {
-        this.judul = judul == null ? null : judul.strip();
+        if (judul == null || judul.isBlank()) {
+            throw new IllegalArgumentException("Judul pengingat wajib diisi.");
+        }
+        this.judul = judul.strip();
     }
 
     /** @return kategori pengingat */
@@ -159,8 +207,11 @@ public abstract class Reminder extends BaseEntity {
         return kategori;
     }
 
-    /** @param kategori kategori pengingat */
+    /** @param kategori kategori pengingat (wajib) */
     public void setKategori(KategoriReminder kategori) {
+        if (kategori == null) {
+            throw new IllegalArgumentException("Kategori pengingat wajib dipilih.");
+        }
         this.kategori = kategori;
     }
 
@@ -169,8 +220,11 @@ public abstract class Reminder extends BaseEntity {
         return tanggal;
     }
 
-    /** @param tanggal tanggal mulai pengingat */
+    /** @param tanggal tanggal mulai pengingat (wajib) */
     public void setTanggal(LocalDate tanggal) {
+        if (tanggal == null) {
+            throw new IllegalArgumentException("Tanggal pengingat wajib diisi.");
+        }
         this.tanggal = tanggal;
     }
 
@@ -179,8 +233,11 @@ public abstract class Reminder extends BaseEntity {
         return jam;
     }
 
-    /** @param jam jam pengingat */
+    /** @param jam jam pengingat (wajib) */
     public void setJam(LocalTime jam) {
+        if (jam == null) {
+            throw new IllegalArgumentException("Jam pengingat wajib diisi.");
+        }
         this.jam = jam;
     }
 

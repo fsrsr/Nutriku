@@ -2,6 +2,7 @@ package com.nutriku.jadwal.entity;
 
 import com.nutriku.anak.entity.Anak;
 import com.nutriku.common.entity.BaseEntity;
+import com.nutriku.config.WaktuConfig;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
@@ -54,20 +55,30 @@ public abstract class Jadwal extends BaseEntity {
 
     /**
      * @param anak    anak yang dijadwalkan (wajib)
-     * @param judul   nama kegiatan jadwal
-     * @param tanggal tanggal pelaksanaan
-     * @param jam     jam pelaksanaan
+     * @param judul   nama kegiatan jadwal (wajib)
+     * @param tanggal tanggal pelaksanaan (wajib)
+     * @param jam     jam pelaksanaan (wajib)
      * @param lokasi  lokasi kegiatan, boleh null
      * @param catatan catatan tambahan, boleh null
      */
     protected Jadwal(Anak anak, String judul, LocalDate tanggal, LocalTime jam,
                      String lokasi, String catatan) {
-        this.anak = anak;
+        setAnak(anak);
         setJudul(judul);
-        this.tanggal = tanggal;
-        this.jam = jam;
+        setTanggal(tanggal);
+        setJam(jam);
         setLokasi(lokasi);
         setCatatan(catatan);
+    }
+
+    /**
+     * Memeriksa apakah waktu jadwal sudah melewati waktu sekarang (zona Asia/Jakarta).
+     * Overload tanpa parameter sesuai rancangan class diagram.
+     *
+     * @return true jika waktu jadwal sebelum waktu sekarang
+     */
+    public boolean isSudahLewat() {
+        return isSudahLewat(LocalDateTime.now(WaktuConfig.ZONA_JAKARTA));
     }
 
     /**
@@ -104,8 +115,11 @@ public abstract class Jadwal extends BaseEntity {
         return anak;
     }
 
-    /** @param anak anak yang terkait */
+    /** @param anak anak yang terkait (wajib) */
     public void setAnak(Anak anak) {
+        if (anak == null) {
+            throw new IllegalArgumentException("Anak wajib dipilih untuk jadwal.");
+        }
         this.anak = anak;
     }
 
@@ -114,9 +128,12 @@ public abstract class Jadwal extends BaseEntity {
         return judul;
     }
 
-    /** @param judul nama kegiatan, spasi di awal dan akhir dibuang */
+    /** @param judul nama kegiatan, spasi di awal dan akhir dibuang (wajib tidak kosong) */
     public void setJudul(String judul) {
-        this.judul = judul == null ? null : judul.strip();
+        if (judul == null || judul.isBlank()) {
+            throw new IllegalArgumentException("Nama kegiatan jadwal wajib diisi.");
+        }
+        this.judul = judul.strip();
     }
 
     /** @return tanggal pelaksanaan jadwal */
@@ -124,8 +141,11 @@ public abstract class Jadwal extends BaseEntity {
         return tanggal;
     }
 
-    /** @param tanggal tanggal pelaksanaan */
+    /** @param tanggal tanggal pelaksanaan (wajib) */
     public void setTanggal(LocalDate tanggal) {
+        if (tanggal == null) {
+            throw new IllegalArgumentException("Tanggal jadwal wajib diisi.");
+        }
         this.tanggal = tanggal;
     }
 
@@ -134,8 +154,11 @@ public abstract class Jadwal extends BaseEntity {
         return jam;
     }
 
-    /** @param jam jam pelaksanaan */
+    /** @param jam jam pelaksanaan (wajib) */
     public void setJam(LocalTime jam) {
+        if (jam == null) {
+            throw new IllegalArgumentException("Jam jadwal wajib diisi.");
+        }
         this.jam = jam;
     }
 
