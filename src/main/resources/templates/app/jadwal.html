@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Jadwal &amp; Reminder</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <div class="card-header">
+    <div>
+      <h2>Jadwal &amp; Pengingat</h2>
+      <p class="text-sm text-muted">Atur jadwal posyandu, imunisasi, dan jam makan anak.</p>
+    </div>
+    <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tambah=1)}" class="btn btn-primary btn-sm">
+      <i data-lucide="plus" style="width:16px;"></i> Tambah Jadwal
+    </a>
+  </div>
+
+  <div class="grid grid-2" style="align-items:start;">
+    <!-- Kalender bulanan -->
+    <div class="card">
+      <div class="card-header">
+        <a th:href="@{/app/jadwal(bulan=${bulanSebelumnya})}" class="btn-icon btn-outline" aria-label="Bulan sebelumnya">
+          <i data-lucide="chevron-left" style="width:16px;"></i>
+        </a>
+        <h3 th:text="${labelBulan}">November 2026</h3>
+        <a th:href="@{/app/jadwal(bulan=${bulanBerikutnya})}" class="btn-icon btn-outline" aria-label="Bulan berikutnya">
+          <i data-lucide="chevron-right" style="width:16px;"></i>
+        </a>
+      </div>
+      <div class="cal-grid">
+        <div th:each="hari : ${namaHari}" class="cal-day-name" th:text="${hari}">Min</div>
+        <th:block th:each="sel : ${kalender}">
+          <div th:if="${sel.tanggal == null}"></div>
+          <div th:if="${sel.tanggal != null}" class="cal-cell"
+               th:classappend="${(sel.hariIni ? 'today ' : '') + (sel.adaJadwal ? 'has-event' : '')}">
+            <span th:text="${sel.tanggal}">1</span>
+            <span th:if="${sel.adaJadwal}" class="cal-dot"></span>
+          </div>
+        </th:block>
+      </div>
+    </div>
+
+    <!-- Daftar pengingat gabungan Jadwal + Reminder -->
+    <div class="card">
+      <h3 class="mb-3">Daftar Pengingat</h3>
+
+      <div th:if="${#lists.isEmpty(daftarPengingat)}" style="text-align:center;padding:32px 16px;">
+        <p class="text-sm text-muted">Belum ada jadwal atau pengingat tersimpan.</p>
+        <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tambah=1)}" class="btn btn-secondary btn-sm mt-3">
+          <i data-lucide="plus" style="width:15px;"></i> Buat Jadwal Pertama
+        </a>
+      </div>
+
+      <div th:unless="${#lists.isEmpty(daftarPengingat)}" style="display:flex;flex-direction:column;gap:10px;">
+        <div th:each="item : ${daftarPengingat}"
+             class="flex items-center justify-between gap-2"
+             style="padding:12px;border-radius:12px;border:1px solid var(--color-border);">
+          <div style="min-width:0;">
+            <div class="flex items-center gap-2" style="flex-wrap:wrap;">
+              <strong th:text="${item.judul}">Kunjungan Posyandu RW 05</strong>
+              <span class="badge badge-sage" th:text="${item.kategori}">Posyandu</span>
+              <span th:if="${item.sudahLewat}" class="badge badge-info">Lewat</span>
+            </div>
+            <div class="text-xs text-muted mt-2">
+              <span th:text="|${@formatUtil.tanggal(item.waktu.toLocalDate())} • Pukul ${@formatUtil.jam(item.waktu)}|">30 Nov 2026 • Pukul 08.30</span>
+              <span th:if="${item.namaAnak != null}" th:text="| • ${item.namaAnak}|"> • Aisyah</span>
+            </div>
+            <div th:if="${item.keterangan != null}" class="text-xs text-muted mt-1" th:text="${item.keterangan}">
+              Posyandu Melati RW 05
+            </div>
+          </div>
+
+          <form th:if="${item.dariJadwal}"
+                th:action="@{/app/jadwal/jadwal/{id}/hapus(id=${item.id})}" method="post" style="flex-shrink:0;">
+            <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+            <button type="submit" class="btn btn-danger btn-sm"
+                    data-confirm="Hapus jadwal ini?">Hapus</button>
+          </form>
+          <form th:unless="${item.dariJadwal}"
+                th:action="@{/app/jadwal/reminder/{id}/hapus(id=${item.id})}" method="post" style="flex-shrink:0;">
+            <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+            <button type="submit" class="btn btn-danger btn-sm"
+                    data-confirm="Hapus pengingat ini?">Hapus</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal tambah jadwal & pengingat -->
+  <div id="modal-jadwal" class="modal-overlay" th:classappend="${modalTerbuka} ? 'show'">
+    <div class="modal">
+      <form th:action="@{/app/jadwal}" th:object="${jadwalForm}" method="post" novalidate style="display:contents;">
+        <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+        <div class="modal-head">
+          <h3>Tambah Jadwal &amp; Pengingat</h3>
+          <a th:href="@{/app/jadwal(bulan=${bulanAktif})}" class="btn-icon" aria-label="Tutup">
+            <i data-lucide="x" style="width:18px;height:18px;"></i>
+          </a>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="judul">Nama Kegiatan <span class="req">*</span></label>
+            <input th:field="*{judul}" class="input" placeholder="Contoh: Posyandu Bulanan" maxlength="150" />
+            <div class="form-error show" th:if="${#fields.hasErrors('judul')}" th:errors="*{judul}">Nama kegiatan wajib diisi.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="kategori">Kategori</label>
+            <select th:field="*{kategori}" class="select" data-kategori-jadwal>
+              <option value="POSYANDU">Posyandu</option>
+              <option value="IMUNISASI">Imunisasi</option>
+              <option value="MAKAN">Makan</option>
+              <option value="PENGUKURAN">Pengukuran</option>
+              <option value="LAINNYA">Lainnya</option>
+            </select>
+            <div class="form-error show" th:if="${#fields.hasErrors('kategori')}" th:errors="*{kategori}">Kategori tidak valid.</div>
+          </div>
+
+          <div class="grid grid-2" style="gap:10px;">
+            <div class="form-group">
+              <label class="form-label" for="tanggal">Tanggal <span class="req">*</span></label>
+              <input th:field="*{tanggal}" type="date" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('tanggal')}" th:errors="*{tanggal}">Tanggal wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="jam">Jam <span class="req">*</span></label>
+              <input th:field="*{jam}" type="time" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('jam')}" th:errors="*{jam}">Jam wajib diisi.</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="anakId">
+              Anak <span class="req" data-tanda-anak-wajib>*</span>
+            </label>
+            <select th:field="*{anakId}" class="select">
+              <option value="">-- Pilih Anak (opsional untuk pengingat) --</option>
+              <option th:each="a : ${daftarAnak}" th:value="${a.id}" th:text="${a.nama}">Aisyah</option>
+            </select>
+            <div class="form-error show" th:if="${#fields.hasErrors('anakId')}" th:errors="*{anakId}">Pilih anak terlebih dahulu.</div>
+          </div>
+
+          <!-- Field khusus Imunisasi -->
+          <div data-khusus-imunisasi class="grid grid-2" style="gap:10px;">
+            <div class="form-group">
+              <label class="form-label" for="jenisImunisasi">Jenis Imunisasi</label>
+              <input th:field="*{jenisImunisasi}" class="input" placeholder="Contoh: Campak, DPT" maxlength="100" />
+              <div class="form-error show" th:if="${#fields.hasErrors('jenisImunisasi')}" th:errors="*{jenisImunisasi}">Jenis imunisasi tidak valid.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dosisKe">Dosis Ke-</label>
+              <input th:field="*{dosisKe}" type="number" min="1" max="20" class="input" placeholder="Contoh: 1" />
+              <div class="form-error show" th:if="${#fields.hasErrors('dosisKe')}" th:errors="*{dosisKe}">Dosis tidak valid.</div>
+            </div>
+          </div>
+
+          <!-- Field khusus Jadwal (Posyandu & Imunisasi) -->
+          <div data-khusus-jadwal>
+            <div class="form-group">
+              <label class="form-label" for="lokasi">Lokasi</label>
+              <input th:field="*{lokasi}" class="input" placeholder="Contoh: Posyandu Melati RW 05" maxlength="150" />
+              <div class="form-error show" th:if="${#fields.hasErrors('lokasi')}" th:errors="*{lokasi}">Lokasi maksimal 150 karakter.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="catatan">Catatan</label>
+              <input th:field="*{catatan}" class="input" placeholder="Contoh: Bawa buku KIA" maxlength="300" />
+              <div class="form-error show" th:if="${#fields.hasErrors('catatan')}" th:errors="*{catatan}">Catatan maksimal 300 karakter.</div>
+            </div>
+          </div>
+
+          <!-- Field khusus Reminder (Makan, Pengukuran, Lainnya) -->
+          <div data-khusus-reminder class="form-group">
+            <label class="form-label" for="pengulangan">Pengulangan</label>
+            <select th:field="*{pengulangan}" class="select">
+              <option value="SEKALI">Sekali</option>
+              <option th:each="p : ${pilihanPengulangan}" th:value="${p.name()}" th:text="${p.label}">Harian</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <a th:href="@{/app/jadwal(bulan=${bulanAktif})}" class="btn btn-outline btn-sm">Batal</a>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<th:block layout:fragment="scripts">
+  <script th:src="@{/js/jadwal.js}"></script>
+</th:block>
+</body>
+</html>

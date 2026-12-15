@@ -57,3 +57,30 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 **Uji**
 - `mvnw.cmd clean verify`: 75 test lulus (20 baru: `AnakTest` 6, `AnakControllerTest` 14).
 - Uji manual oleh pengguna: tambah, edit, hapus, validasi tanggal, ganti anak aktif, akses anak milik orang lain (403), admin ditolak, tabel di phpMyAdmin, tampilan layar sempit.
+
+## Tahap 5, Jadwal dan reminder (branch `fitur/jadwal`)
+
+**Yang dibuat**
+- Package `jadwal`:
+  - Entity `Jadwal` (abstract, SINGLE_TABLE, diskriminator `tipe`), turunan `JadwalPosyandu` (`POSYANDU`) dan `JadwalImunisasi` (`IMUNISASI`).
+  - Entity `Reminder` (abstract, SINGLE_TABLE, diskriminator `tipe`), turunan `ReminderSekali` (`SEKALI`) dan `ReminderBerulang` (`BERULANG`).
+  - Enum `Pengulangan` (`HARIAN`, `MINGGUAN`, `BULANAN`) dan `KategoriReminder` (`MAKAN`, `PENGUKURAN`, `LAINNYA`).
+  - Repository `JadwalRepository` dan `ReminderRepository` dengan `join fetch` untuk menghindari query N+1.
+  - DTO `JadwalForm`, record `ItemPengingat`, dan record `HariKalender`.
+  - `JadwalService`: simpan dari satu form terpadu (Posyandu/Imunisasi ke `Jadwal`, lainnya ke `ReminderSekali`/`ReminderBerulang`), hapus dengan cek kepemilikan, `semuaPengingat(orangTua, dari)` menggabungkan keduanya secara polimorfik lewat `hitungWaktuBerikutnya()`, `pengingatHariIni(orangTua)` untuk lonceng topbar, dan `buatKalender(email, bulan)`.
+  - `JadwalController` (`/app/jadwal`): navigasi bulan `?bulan=YYYY-MM`, tambah via modal, hapus jadwal dan hapus reminder.
+- Template `app/jadwal.html` dan skrip `static/js/jadwal.js` (kalender bulanan, daftar pengingat gabungan, modal tambah dengan field dinamis sesuai kategori).
+
+**File di luar package jadwal yang diubah**
+- `GlobalControllerAdvice`: menambahkan `pengingatHariIni` dan `jumlahPengingatHariIni` ke model halaman `/app/**` untuk lonceng topbar.
+- `layout/fragments.html`: menambahkan titik penanda pada ikon lonceng jika ada pengingat hari ini.
+- `DataSeeder`: mengisi 4 jadwal dan pengingat contoh untuk Siti Rahma mengikuti `state.schedules` di prototype (jika tabel `jadwal` dan `reminder` masih kosong).
+
+**Keputusan desain**
+- Pemisahan penyimpanan mengikuti PRD F-07 dan ERD: kategori Posyandu dan Imunisasi masuk tabel `jadwal` (wajib memilih anak), sedangkan Makan, Pengukuran, dan Lainnya masuk tabel `reminder` (anak opsional, mendukung pengulangan).
+- `ReminderBerulang.hitungWaktuBerikutnya()` menghitung dari tanggal awal dengan `plusMonths(n)` sehingga pengingat bulanan tanggal 31 otomatis menyesuaikan ke 28/29 Februari atau 30 April lalu kembali ke tanggal 31 pada bulan 31 hari.
+- `Reminder.isJatuhTempoPada(LocalDate)` memanggil metode polimorfik `hitungWaktuBerikutnya(hari.atStartOfDay())` sehingga kalender dan lonceng bekerja konsisten untuk pengingat sekali maupun berulang.
+- Pemeriksaan kepemilikan di `JadwalService`: jadwal dicek melalui `orangTua.memiliki(jadwal.getAnak())`, sedangkan reminder dicek melalui `pemilik.getId()`. Data tidak ada menghasilkan 404, data milik orang lain menghasilkan 403.
+
+**Uji**
+- `mvnw.cmd clean verify`: 88 test lulus (13 baru: `JadwalDanReminderTest` 5, `JadwalControllerTest` 8).

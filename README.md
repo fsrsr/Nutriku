@@ -6,7 +6,7 @@ Proyek ini adalah Tugas Besar mata kuliah Pemrograman Berorientasi Objek (PBO), 
 
 ## Status pengerjaan
 
-Terakhir diperbarui: 14 Des 2026. Acuan progres yang paling akurat adalah branch `main` di GitHub dan [`docs/09-JEJAK-PENGERJAAN.md`](docs/09-JEJAK-PENGERJAAN.md).
+Terakhir diperbarui: 15 Des 2026. Acuan progres yang paling akurat adalah branch `main` di GitHub dan [`docs/09-JEJAK-PENGERJAAN.md`](docs/09-JEJAK-PENGERJAAN.md).
 
 | Tahap | Isi | Branch | Status |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Terakhir diperbarui: 14 Des 2026. Acuan progres yang paling akurat adalah branch
 | 2 | Data anak dan anak aktif | `fitur/anak` | Selesai |
 | 3 | Catatan pengukuran | `fitur/pengukuran` | Sedang dikerjakan |
 | 4 | Z-score WHO, laporan, pantau anak berisiko | `fitur/laporan` | Belum |
-| 5 | Jadwal dan reminder | `fitur/jadwal` | Belum |
+| 5 | Jadwal dan reminder | `fitur/jadwal` | Selesai |
 | 6 | Rekomendasi menu + kelola menu | `fitur/menu` | Belum |
 | 7 | Cek nutrisi + kelola bahan | `fitur/nutrisi` | Belum |
 | 8 | Edukasi dan quiz | `fitur/edukasi` | Belum |
