@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Edukasi &amp; Quiz</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <div class="card-header">
+    <div>
+      <h2>Edukasi &amp; Kuis</h2>
+      <p class="text-sm text-muted">Progres belajar:
+        <strong th:text="|${daftar.jumlahSelesai}/${daftar.jumlahModul}|">1/6</strong> topik selesai.</p>
+    </div>
+    <div class="tabs">
+      <a th:href="@{/app/edukasi(cari=${cari})}" class="tab-btn" th:classappend="${!tabSelesai} ? 'active'">Topik</a>
+      <a th:href="@{/app/edukasi(tab='selesai',cari=${cari})}" class="tab-btn" th:classappend="${tabSelesai} ? 'active'">Topik Selesai</a>
+    </div>
+  </div>
+
+  <form th:action="@{/app/edukasi}" method="get" class="mb-4 flex gap-2" style="max-width:420px;">
+    <input type="hidden" name="tab" th:if="${tabSelesai}" value="selesai" />
+    <input type="search" name="cari" class="input" th:value="${cari}" placeholder="Cari topik edukasi..."
+           aria-label="Cari topik edukasi" />
+    <button type="submit" class="btn btn-outline btn-sm" aria-label="Cari"><i data-lucide="search" style="width:16px;"></i></button>
+  </form>
+
+  <div th:if="${#lists.isEmpty(daftar.kartu)}" class="card" style="text-align:center;padding:48px;">
+    <h3 th:text="${tabSelesai} ? 'Belum ada topik yang selesai' : 'Topik tidak ditemukan'">Topik tidak ditemukan</h3>
+    <p class="text-sm text-muted mt-2"
+       th:text="${tabSelesai} ? 'Selesaikan quiz di akhir modul untuk menandai topik selesai.' : 'Coba kata kunci lain.'">Coba kata kunci lain.</p>
+  </div>
+
+  <div th:unless="${#lists.isEmpty(daftar.kartu)}" class="grid grid-3">
+    <div th:each="k : ${daftar.kartu}" th:with="m=${k.modul}" class="card kartu-modul">
+      <div>
+        <img th:if="${m.gambarPath != null}" th:src="@{/uploads/{p}(p=${m.gambarPath})}" th:alt="${m.judul}"
+             class="gambar-modul mb-3" />
+        <div class="flex items-center justify-between mb-3">
+          <span class="badge badge-info" th:text="${m.kategori}">Stunting</span>
+          <span th:if="${k.selesai}" class="badge badge-normal">&#10003; Selesai</span>
+          <span th:unless="${k.selesai}" class="text-xs text-muted" th:text="|${m.durasiMenit} mnt|">4 mnt</span>
+        </div>
+        <h3 th:text="${m.judul}">Mengenal Stunting</h3>
+        <p class="text-xs text-muted mt-2" th:text="${m.ringkasan}">Ringkasan modul.</p>
+      </div>
+      <a th:href="@{/app/edukasi/{id}(id=${m.id})}" class="btn btn-secondary btn-sm btn-full mt-4">Buka Materi</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

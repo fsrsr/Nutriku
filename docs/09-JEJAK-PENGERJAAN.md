@@ -57,3 +57,30 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 **Uji**
 - `mvnw.cmd clean verify`: 75 test lulus (20 baru: `AnakTest` 6, `AnakControllerTest` 14).
 - Uji manual oleh pengguna: tambah, edit, hapus, validasi tanggal, ganti anak aktif, akses anak milik orang lain (403), admin ditolak, tabel di phpMyAdmin, tampilan layar sempit.
+
+## Tahap 8, Edukasi dan quiz (branch `fitur/edukasi`)
+
+**Yang dibuat**
+- Package `edukasi/entity`: `Modul`, abstract `Materi` (SINGLE_TABLE, kolom `tipe` VIDEO/TEKS) dengan turunan `MateriVideo` dan `MateriTeks`, `Quiz`, `Soal`, `HasilQuiz`, `ProgresBelajar`, dan checked exception `JawabanTidakValidException`.
+- `edukasi/repository`: `ModulRepository`, `SoalRepository`, `HasilQuizRepository`, `ProgresBelajarRepository`.
+- `edukasi/service`: `EdukasiService` (daftar modul + status selesai, quiz, hasil, kelola modul/soal) dan `SeederEdukasi`.
+- `edukasi/controller`: `EdukasiController` (`/app/edukasi/**`) dan `KontenEdukasiController` (`/admin/konten`, `/admin/konten/modul`, `/admin/konten/soal`).
+- `edukasi/dto`: `QuizSesi` (status quiz di session), `KartuModul`, `DaftarModul`, `ModulForm`, `SoalForm`.
+- Template `app/edukasi/` (daftar, modul, quiz, hasil, fragmen-materi) dan `admin/konten-modul.html`, `admin/konten-soal.html`, `admin/fragmen-konten.html`.
+
+**File di luar package edukasi yang diubah**
+- `static/css/nutriku.css`: tambahan bagian "Edukasi dan quiz" di akhir file (kartu modul, video, pilihan quiz berbentuk radio).
+
+**Keputusan desain**
+- Komposisi: konstruktor `Modul` langsung membuat `Quiz`-nya, jadi setiap modul pasti punya tepat satu quiz. Materi dan soal ikut terhapus bersama modul (cascade + orphanRemoval).
+- Polymorphism `Materi.tampilkan()`: mengembalikan nama fragment Thymeleaf (`materiVideo` atau `materiTeks`), halaman modul merender setiap materi lewat fragment tersebut tanpa `if` per jenis.
+- Form admin modul memakai satu link YouTube (opsional) dan satu kotak poin penting (satu poin per baris). `Modul.perbaruiMateri()` mengubahnya menjadi `MateriVideo` urutan 1 dan `MateriTeks` "Poin Penting".
+- Quiz satu soal per layar. Jawaban disimpan di session (`QuizSesi`) dan baru dinilai `Quiz.periksa()` setelah soal terakhir. Soal yang tidak dijawab dihitung salah. Batas lulus 70 (`HasilQuiz.NILAI_LULUS`).
+- Modul ditandai selesai setelah quiz diselesaikan (PRD F-10), berapa pun skornya. Tanggal selesai pertama tidak berubah saat quiz diulang.
+- Hapus modul oleh admin ikut menghapus hasil quiz dan progres belajar pengguna untuk modul itu.
+- `SeederEdukasi` berjalan saat `ApplicationReadyEvent` (setelah `DataSeeder` membuat akun), jadi `DataSeeder` tidak perlu diubah. 6 modul dari prototype, "Mengenal Stunting" selesai untuk Siti Rahma. Video belum diisi karena prototype hanya memakai placeholder; admin bisa menambahkan link YouTube lewat Kelola Konten.
+- Tab "Data Menu" dan "Bahan & Gizi" di `admin/fragmen-konten.html` sudah mengarah ke `/admin/konten/menu` dan `/admin/konten/bahan`. Pemilik fitur menu dan nutrisi tinggal membuat halaman di URL itu dan memakai fragment `tab(aktif)` yang sama.
+
+**Uji**
+- Unit test: `QuizTest` (7), `SoalTest` (5), `MateriTest` (7), `QuizSesiTest` (3).
+- Test MVC: `EdukasiControllerTest` (10), `KontenEdukasiControllerTest` (8).

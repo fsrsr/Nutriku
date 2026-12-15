@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Kelola Konten - Modul</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <div class="card-header">
+    <div>
+      <h2>Kelola Konten</h2>
+      <p class="text-sm text-muted">Tambah atau perbarui data edukasi, kuis, menu, dan bahan makanan.</p>
+    </div>
+    <a th:href="@{/admin/konten/modul(tambah=1)}" class="btn btn-primary btn-sm"><i data-lucide="plus" style="width:16px;"></i> Tambah Modul</a>
+  </div>
+
+  <div th:replace="~{admin/fragmen-konten :: tab(${tabKonten})}"></div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr><th>Judul</th><th>Kategori</th><th>Durasi</th><th>Materi</th><th>Soal</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(daftarModul)}">
+          <td colspan="6" class="text-sm text-muted" style="text-align:center;">Belum ada modul.</td>
+        </tr>
+        <tr th:each="m : ${daftarModul}">
+          <td><strong th:text="${m.judul}">Mengenal Stunting</strong></td>
+          <td><span class="badge badge-info" th:text="${m.kategori}">Stunting</span></td>
+          <td th:text="|${m.durasiMenit} mnt|">4 mnt</td>
+          <td class="text-xs">
+            <span th:text="${m.video.isPresent()} ? 'Video + ' : ''">Video + </span>
+            <span th:text="|${m.teks.isPresent() ? m.teks.get().poin.size() : 0} poin|">3 poin</span>
+          </td>
+          <td th:text="${m.quiz.jumlahSoal}">2</td>
+          <td>
+            <div class="flex gap-2">
+              <a th:href="@{/admin/konten/modul(edit=${m.id})}" class="btn btn-outline btn-sm">Edit</a>
+              <form th:action="@{/admin/konten/modul/{id}/hapus(id=${m.id})}" method="post">
+                <button type="submit" class="btn btn-danger btn-sm"
+                        data-confirm="Hapus modul ini beserta soal quiz, hasil quiz, dan progres belajar pengguna?">Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal tambah / edit (dibuka lewat ?tambah=1 atau ?edit=id, tetap terbuka jika validasi gagal) -->
+  <div id="modal-modul" class="modal-overlay" th:classappend="${modalTerbuka} ? 'show'">
+    <div class="modal">
+      <form th:action="${idEdit != null} ? @{/admin/konten/modul/{id}(id=${idEdit})} : @{/admin/konten/modul}"
+            th:object="${modulForm}" method="post" enctype="multipart/form-data" novalidate style="display:contents;">
+        <div class="modal-head">
+          <h3 th:text="${idEdit != null} ? 'Edit Modul' : 'Tambah Modul'">Tambah Modul</h3>
+          <a th:href="@{/admin/konten/modul}" class="btn-icon" aria-label="Tutup"><i data-lucide="x" style="width:18px;height:18px;"></i></a>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger mb-3" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Berkas tidak valid.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="judul">Judul <span class="req">*</span></label>
+            <input th:field="*{judul}" class="input" maxlength="150" placeholder="Contoh: Mengenal Stunting" />
+            <div class="form-error show" th:if="${#fields.hasErrors('judul')}" th:errors="*{judul}">Judul wajib diisi.</div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="kategori">Kategori <span class="req">*</span></label>
+              <input th:field="*{kategori}" class="input" list="pilihan-kategori" maxlength="50" placeholder="Contoh: MPASI" />
+              <datalist id="pilihan-kategori">
+                <option value="Stunting"></option><option value="ASI"></option><option value="MPASI"></option>
+                <option value="Nutrisi"></option><option value="Pertumbuhan"></option>
+              </datalist>
+              <div class="form-error show" th:if="${#fields.hasErrors('kategori')}" th:errors="*{kategori}">Kategori wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="durasiMenit">Durasi (menit) <span class="req">*</span></label>
+              <input th:field="*{durasiMenit}" type="number" min="1" max="120" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('durasiMenit')}" th:errors="*{durasiMenit}">Durasi tidak valid.</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ringkasan">Ringkasan <span class="req">*</span></label>
+            <textarea th:field="*{ringkasan}" class="textarea" maxlength="300" rows="2" placeholder="Satu atau dua kalimat untuk kartu modul"></textarea>
+            <div class="form-error show" th:if="${#fields.hasErrors('ringkasan')}" th:errors="*{ringkasan}">Ringkasan wajib diisi.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="urlYoutube">Link Video YouTube</label>
+            <input th:field="*{urlYoutube}" class="input" placeholder="https://www.youtube.com/watch?v=..." />
+            <div class="form-error show" th:if="${#fields.hasErrors('urlYoutubeValid')}" th:errors="*{urlYoutubeValid}">Link tidak valid.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="poin">Poin Penting <span class="req">*</span></label>
+            <textarea th:field="*{poin}" class="textarea" rows="4" placeholder="Tulis satu poin per baris"></textarea>
+            <div class="form-error show" th:if="${#fields.hasErrors('poin')}" th:errors="*{poin}">Poin wajib diisi.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gambar">Gambar (JPG/PNG/WEBP, maks. 2 MB)</label>
+            <input id="gambar" name="gambar" type="file" class="input" accept="image/jpeg,image/png,image/webp" style="padding-top:10px;" />
+            <p class="text-xs text-muted mt-2" th:if="${idEdit != null}">Kosongkan jika gambar tidak diganti.</p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <a th:href="@{/admin/konten/modul}" class="btn btn-outline btn-sm">Batal</a>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

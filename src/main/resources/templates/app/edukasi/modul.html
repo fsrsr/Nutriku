@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title th:text="${modul.judul}">Modul</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <a th:href="@{/app/edukasi}" class="btn btn-ghost btn-sm mb-3"><i data-lucide="arrow-left" style="width:15px;"></i> Kembali ke Topik</a>
+
+  <div class="card">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="badge badge-info" th:text="${modul.kategori}">Stunting</span>
+      <span th:if="${selesai}" class="badge badge-normal">&#10003; Selesai</span>
+      <span class="text-xs text-muted" th:text="|${modul.durasiMenit} mnt baca|">4 mnt baca</span>
+    </div>
+    <h2 th:text="${modul.judul}">Mengenal Stunting</h2>
+    <p class="text-sm text-muted mt-2" th:text="${modul.ringkasan}">Ringkasan modul.</p>
+
+    <!-- Tanpa video: tampilkan kotak keterangan seperti prototype -->
+    <div th:if="${modul.video.isEmpty()}" class="video-kosong">
+      <div class="video-kosong-ikon"><i data-lucide="play" style="width:22px;"></i></div>
+      <span class="text-xs text-muted">Video edukasi belum tersedia untuk modul ini.</span>
+    </div>
+
+    <!-- Polymorphism: setiap materi memilih fragment-nya sendiri lewat tampilkan() -->
+    <th:block th:each="materi : ${modul.materiList}">
+      <div th:replace="~{app/edukasi/fragmen-materi :: __${materi.tampilkan()}__(${materi})}"></div>
+    </th:block>
+
+    <div class="mt-6">
+      <form th:if="${modul.quiz.jumlahSoal > 0}" th:action="@{/app/edukasi/{id}/quiz(id=${modul.id})}" method="post">
+        <button type="submit" class="btn btn-primary"
+                th:text="${selesai} ? |Ulangi Quiz (${modul.quiz.jumlahSoal} Soal)| : |Mulai Quiz Singkat (${modul.quiz.jumlahSoal} Soal)|">Mulai Quiz Singkat (2 Soal)</button>
+      </form>
+      <p th:if="${modul.quiz.jumlahSoal == 0}" class="text-sm text-muted">Quiz untuk modul ini belum tersedia.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>
