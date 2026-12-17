@@ -7,3 +7,5 @@ nbproject/
 *.log
 *.iml
 !.mvn/wrapper/maven-wrapper.properties
+nb-configuration.xml
+nbactions.xml

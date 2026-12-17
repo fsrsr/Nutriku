@@ -99,7 +99,10 @@ h4 { font-size: 15px; font-weight: 600; line-height: 1.4; }
   font-size: 14px; font-weight: 600; transition: all 0.16s ease; white-space: nowrap;
 }
 .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
-.btn-icon { width: 38px; height: 38px; padding: 0; border-radius: 10px; }
+.btn-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 38px; height: 38px; padding: 0; border-radius: 10px;
+}
 .btn-primary { background: var(--color-primary-700); color: #FFFFFF; }
 .btn-primary:hover { background: #7A3B49; transform: translateY(-1px); }
 .btn-primary:focus-visible { outline: 3px solid var(--color-primary-100); }
@@ -498,3 +501,46 @@ tr:hover td { background: #FDFBFA; }
 }
 .chart-box { position: relative; height: 260px; width: 100%; }
 .chart-box-sm { position: relative; height: 200px; width: 100%; }
+
+/* Tambahan Thymeleaf */
+.tabs a.tab-btn, .tabs label.tab-btn { text-align: center; cursor: pointer; }
+.tab-pilihan input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.tab-pilihan:has(input:checked) {
+  background: var(--color-surface); color: var(--color-primary-700);
+  box-shadow: 0 2px 6px rgba(56, 50, 52, 0.06);
+}
+.tab-pilihan:has(input:focus-visible) { outline: 2px solid var(--color-primary-700); outline-offset: 2px; }
+
+/* Perbaikan tampilan: topbar sempit, badge Aktif di kartu pink, kotak OTP */
+.topbar > div { min-width: 0; }
+.topbar-judul { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.select {
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23756B6D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 16px;
+}
+.pilih-anak {
+  height: 38px; width: auto; min-width: 140px; max-width: 220px; font-size: 13px; font-weight: 600;
+  padding: 0 34px 0 12px; background-position: right 12px center;
+}
+.topbar .btn-icon { border-radius: var(--radius-input); }
+.card-pink .badge-pink { background: var(--color-surface); border: 1px solid var(--color-primary-200); }
+.otp-input { width: 100%; min-width: 0; padding: 0; }
+@media (max-width: 639px) {
+  .topbar .gap-3 { gap: 8px; }
+  .pilih-anak { min-width: 0; max-width: 130px; padding: 0 28px 0 10px; background-position: right 8px center; }
+}
+
+/* Input tanggal di Safari iOS: tanpa ini lebarnya melewati kotak */
+input[type="date"].input {
+  -webkit-appearance: none; appearance: none;
+  display: block; min-width: 0; line-height: 44px;
+}
+input[type="date"].input::-webkit-date-and-time-value { text-align: left; }
+
+/* Kartu anak di layar sempit: badge status turun ke bawah info */
+@media (max-width: 479px) {
+  .kartu-anak-atas { flex-wrap: wrap; row-gap: 8px; }
+  .kartu-anak-atas > .badge { margin-left: 58px; }
+}
