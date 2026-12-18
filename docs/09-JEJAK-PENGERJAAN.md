@@ -57,3 +57,28 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 **Uji**
 - `mvnw.cmd clean verify`: 75 test lulus (20 baru: `AnakTest` 6, `AnakControllerTest` 14).
 - Uji manual oleh pengguna: tambah, edit, hapus, validasi tanggal, ganti anak aktif, akses anak milik orang lain (403), admin ditolak, tabel di phpMyAdmin, tampilan layar sempit.
+
+## Tahap 7, Cek nutrisi (branch `fitur/nutrisi`)
+
+**Yang dibuat**
+- Package `nutrisi`: entity `Makanan` dan `KomposisiBahan`, kelas `AkgBalita`, `MakananRepository`, `KomposisiBahanRepository`, `NutrisiService`, `NutrisiController` (`/app/nutrisi`), `NutrisiApiController` (`GET /api/nutrisi/cari`), `KontenNutrisiController` (`/admin/konten/bahan`), `SeederNutrisi`.
+- DTO: `HitungNutrisiForm`, `BarisBahanForm`, `HasilNutrisi`, `RincianBahan`, `PresetMakanan`, `BahanForm`.
+- Template `app/nutrisi.html`, `admin/konten-bahan.html`, skrip `static/js/nutrisi.js`. `admin/fragmen-konten.html` isinya sama persis dengan di `fitur/edukasi` (tab bersama Kelola Konten).
+- `SecurityConfig`: satu baris, `/api/nutrisi/**` hanya ORANG_TUA.
+- Seeder: 9 bahan dan 4 preset makanan sesuai prototype (hanya jika tabel kosong).
+
+**Keputusan desain**
+- Perhitungan gizi selalu di server (`NutrisiService.hitung` membuat `Makanan` sementara lalu memanggil `hitungTotalGizi()`). `nutrisi.js` hanya mengirim ulang form dan mengganti hasil, jadi tidak ada logika gizi di JavaScript.
+- Keadaan kalkulator ada di form (tidak disimpan di server). Input tidak valid dikoreksi di DTO (gram kosong atau negatif menjadi 0, porsi dibatasi 1 sampai 50), seperti perilaku prototype.
+- Kolom angka yang dikosongkan pengguna (gram atau porsi) tidak boleh menyebabkan HTTP 400. `NutrisiController.aturPengikat` (`@InitBinder("form")`) memasang `PenyuntingAngkaLonggar` untuk tipe `double` dan `int`: kosong atau bukan angka menjadi 0, koma desimal ("12,5") dibaca, lalu setter DTO mengoreksi ke batas wajar.
+- Gramasi di komposisi adalah gramasi satu porsi. Total gizi dan total berat dikali jumlah porsi (PRD F-09).
+- `Makanan.ubahGramasi` dan `hapusBahan` tersedia dengan indeks (class design) dan dengan objek `BahanMakanan` (class diagram proposal).
+- Persentase progress bar memakai `AkgBalita` (AKG balita 1 sampai 3 tahun). Prototype memakai pembagi kasar, jadi angkanya sedikit berbeda.
+- Bahan yang masih dipakai preset (atau menu, lewat `DataIntegrityViolationException`) tidak bisa dihapus dan tampil sebagai pesan gagal.
+
+**Catatan untuk tahap lain**
+- Tahap 6 (menu): `BahanMakanan` sudah ada di `main` sejak kerangka bersama. Seeder menu harus berjalan setelah `SeederNutrisi` jika membutuhkan bahan.
+- Tahap 8 dan 6 memakai file tab bersama `admin/fragmen-konten.html`. Jika berbeda isi, samakan sebelum merge.
+
+**Uji**
+- Test baru: `MakananTest`, `AkgBalitaTest`, `HitungNutrisiFormTest`, `PenyuntingAngkaLonggarTest`, `NutrisiControllerTest`, `KontenNutrisiControllerTest`. Jalankan `mvnw.cmd clean verify`.
