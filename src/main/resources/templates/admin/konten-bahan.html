@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Kelola Konten - Bahan &amp; Gizi</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <div class="card-header">
+    <div>
+      <h2>Kelola Konten</h2>
+      <p class="text-sm text-muted">Tambah atau perbarui data edukasi, kuis, menu, dan bahan makanan.</p>
+    </div>
+    <a th:href="@{/admin/konten/bahan(tambah=1)}" class="btn btn-primary btn-sm"><i data-lucide="plus" style="width:16px;"></i> Tambah Bahan</a>
+  </div>
+
+  <div th:replace="~{admin/fragmen-konten :: tab(${tabKonten})}"></div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr><th>Nama Bahan</th><th>Makro per 100 g</th><th>Vitamin A / C</th><th>Kalsium / Zat Besi</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(daftarBahan)}">
+          <td colspan="5" class="text-sm text-muted" style="text-align:center;">Belum ada bahan makanan.</td>
+        </tr>
+        <tr th:each="b : ${daftarBahan}" th:with="g=${b.giziPer100g}">
+          <td><strong th:text="${b.nama}">Telur Ayam</strong></td>
+          <td class="text-xs"
+              th:text="|P: ${@formatUtil.angka(g.protein)} g • K: ${@formatUtil.angka(g.karbohidrat)} g • L: ${@formatUtil.angka(g.lemak)} g|">P: 12,6 g</td>
+          <td class="text-xs"
+              th:text="|A: ${@formatUtil.angka(g.vitaminA, 0)} mcg • C: ${@formatUtil.angka(g.vitaminC)} mg|">A: 160 mcg</td>
+          <td class="text-xs"
+              th:text="|Ca: ${@formatUtil.angka(g.kalsium, 0)} mg • Fe: ${@formatUtil.angka(g.zatBesi)} mg|">Ca: 54 mg</td>
+          <td>
+            <div class="flex gap-2">
+              <a th:href="@{/admin/konten/bahan(edit=${b.id})}" class="btn btn-outline btn-sm">Edit</a>
+              <form th:action="@{/admin/konten/bahan/{id}/hapus(id=${b.id})}" method="post">
+                <button type="submit" class="btn btn-danger btn-sm"
+                        data-confirm="Hapus bahan ini? Bahan yang masih dipakai makanan atau menu tidak bisa dihapus.">Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal tambah / edit (dibuka lewat ?tambah=1 atau ?edit=id, tetap terbuka jika validasi gagal) -->
+  <div id="modal-bahan" class="modal-overlay" th:classappend="${modalTerbuka} ? 'show'">
+    <div class="modal">
+      <form th:action="${idEdit != null} ? @{/admin/konten/bahan/{id}(id=${idEdit})} : @{/admin/konten/bahan}"
+            th:object="${bahanForm}" method="post" novalidate style="display:contents;">
+        <div class="modal-head">
+          <h3 th:text="${idEdit != null} ? 'Edit Bahan' : 'Tambah Bahan'">Tambah Bahan</h3>
+          <a th:href="@{/admin/konten/bahan}" class="btn-icon" aria-label="Tutup"><i data-lucide="x" style="width:18px;height:18px;"></i></a>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger mb-3" th:if="${#fields.hasErrors('makroWajar')}">
+            <div th:each="e : ${#fields.errors('makroWajar')}" th:text="${e}">Jumlah makro terlalu besar.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="nama">Nama Bahan <span class="req">*</span></label>
+            <input th:field="*{nama}" class="input" maxlength="100" placeholder="Contoh: Telur Ayam" />
+            <div class="form-error show" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}">Nama wajib diisi.</div>
+          </div>
+          <p class="text-xs text-muted mb-3">Isi kandungan gizi untuk <strong>100 gram</strong> bahan (acuan TKPI).</p>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="protein">Protein (g) <span class="req">*</span></label>
+              <input th:field="*{protein}" type="number" step="any" min="0" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('protein')}" th:errors="*{protein}">Wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="karbohidrat">Karbohidrat (g) <span class="req">*</span></label>
+              <input th:field="*{karbohidrat}" type="number" step="any" min="0" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('karbohidrat')}" th:errors="*{karbohidrat}">Wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lemak">Lemak (g) <span class="req">*</span></label>
+              <input th:field="*{lemak}" type="number" step="any" min="0" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('lemak')}" th:errors="*{lemak}">Wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="vitaminA">Vitamin A (mcg) <span class="req">*</span></label>
+              <input th:field="*{vitaminA}" type="number" step="any" min="0" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('vitaminA')}" th:errors="*{vitaminA}">Wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="vitaminC">Vitamin C (mg) <span class="req">*</span></label>
+              <input th:field="*{vitaminC}" type="number" step="any" min="0" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('vitaminC')}" th:errors="*{vitaminC}">Wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="kalsium">Kalsium (mg) <span class="req">*</span></label>
+              <input th:field="*{kalsium}" type="number" step="any" min="0" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('kalsium')}" th:errors="*{kalsium}">Wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="zatBesi">Zat Besi (mg) <span class="req">*</span></label>
+              <input th:field="*{zatBesi}" type="number" step="any" min="0" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('zatBesi')}" th:errors="*{zatBesi}">Wajib diisi.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <a th:href="@{/admin/konten/bahan}" class="btn btn-outline btn-sm">Batal</a>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>
