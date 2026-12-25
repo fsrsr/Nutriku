@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Kelola Konten - Soal Quiz</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <div class="card-header">
+    <div>
+      <h2>Kelola Konten</h2>
+      <p class="text-sm text-muted">Tambah atau perbarui data edukasi, kuis, menu, dan bahan makanan.</p>
+    </div>
+    <a th:if="${!#lists.isEmpty(daftarModul)}" th:href="@{/admin/konten/soal(tambah=1)}" class="btn btn-primary btn-sm"><i data-lucide="plus" style="width:16px;"></i> Tambah Soal</a>
+  </div>
+
+  <div th:replace="~{admin/fragmen-konten :: tab(${tabKonten})}"></div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+        <tr><th>Pertanyaan</th><th>Modul</th><th>Jawaban Benar</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(daftarSoal)}">
+          <td colspan="4" class="text-sm text-muted" style="text-align:center;"
+              th:text="${#lists.isEmpty(daftarModul)} ? 'Buat modul terlebih dahulu, lalu tambahkan soal.' : 'Belum ada soal.'">Belum ada soal.</td>
+        </tr>
+        <tr th:each="s : ${daftarSoal}">
+          <td th:text="${s.pertanyaan}">Pertanyaan</td>
+          <td><span class="badge badge-info" th:text="${s.quiz.modul.judul}">Mengenal Stunting</span></td>
+          <td class="text-sm" th:text="|${s.kunci}. ${s.teksKunci}|">A. Di bawah -2 SD</td>
+          <td>
+            <div class="flex gap-2">
+              <a th:href="@{/admin/konten/soal(edit=${s.id})}" class="btn btn-outline btn-sm">Edit</a>
+              <form th:action="@{/admin/konten/soal/{id}/hapus(id=${s.id})}" method="post">
+                <button type="submit" class="btn btn-danger btn-sm" data-confirm="Hapus soal ini?">Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal tambah / edit soal -->
+  <div id="modal-soal" class="modal-overlay" th:classappend="${modalTerbuka} ? 'show'">
+    <div class="modal">
+      <form th:action="${idEdit != null} ? @{/admin/konten/soal/{id}(id=${idEdit})} : @{/admin/konten/soal}"
+            th:object="${soalForm}" method="post" novalidate style="display:contents;">
+        <div class="modal-head">
+          <h3 th:text="${idEdit != null} ? 'Edit Soal' : 'Tambah Soal'">Tambah Soal</h3>
+          <a th:href="@{/admin/konten/soal}" class="btn-icon" aria-label="Tutup"><i data-lucide="x" style="width:18px;height:18px;"></i></a>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="modulId">Modul <span class="req">*</span></label>
+            <select th:field="*{modulId}" class="select">
+              <option th:each="m : ${daftarModul}" th:value="${m.id}" th:text="${m.judul}">Mengenal Stunting</option>
+            </select>
+            <div class="form-error show" th:if="${#fields.hasErrors('modulId')}" th:errors="*{modulId}">Pilih modul.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pertanyaan">Pertanyaan <span class="req">*</span></label>
+            <textarea th:field="*{pertanyaan}" class="textarea" rows="2" maxlength="300"></textarea>
+            <div class="form-error show" th:if="${#fields.hasErrors('pertanyaan')}" th:errors="*{pertanyaan}">Pertanyaan wajib diisi.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pilihanA">Pilihan A <span class="req">*</span></label>
+            <input th:field="*{pilihanA}" class="input" maxlength="200" />
+            <div class="form-error show" th:if="${#fields.hasErrors('pilihanA')}" th:errors="*{pilihanA}">Wajib diisi.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pilihanB">Pilihan B <span class="req">*</span></label>
+            <input th:field="*{pilihanB}" class="input" maxlength="200" />
+            <div class="form-error show" th:if="${#fields.hasErrors('pilihanB')}" th:errors="*{pilihanB}">Wajib diisi.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pilihanC">Pilihan C <span class="req">*</span></label>
+            <input th:field="*{pilihanC}" class="input" maxlength="200" />
+            <div class="form-error show" th:if="${#fields.hasErrors('pilihanC')}" th:errors="*{pilihanC}">Wajib diisi.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pilihanD">Pilihan D (opsional)</label>
+            <input th:field="*{pilihanD}" class="input" maxlength="200" />
+            <div class="form-error show" th:if="${#fields.hasErrors('pilihanD')}" th:errors="*{pilihanD}">Terlalu panjang.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="kunci">Kunci Jawaban <span class="req">*</span></label>
+            <select th:field="*{kunci}" class="select">
+              <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+            </select>
+            <div class="form-error show" th:if="${#fields.hasErrors('kunci')}" th:errors="*{kunci}">Pilih kunci.</div>
+            <div class="form-error show" th:if="${#fields.hasErrors('kunciSesuaiPilihan')}" th:errors="*{kunciSesuaiPilihan}">Kunci tidak sesuai.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pembahasan">Pembahasan <span class="req">*</span></label>
+            <textarea th:field="*{pembahasan}" class="textarea" rows="3" maxlength="500"></textarea>
+            <div class="form-error show" th:if="${#fields.hasErrors('pembahasan')}" th:errors="*{pembahasan}">Pembahasan wajib diisi.</div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <a th:href="@{/admin/konten/soal}" class="btn btn-outline btn-sm">Batal</a>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

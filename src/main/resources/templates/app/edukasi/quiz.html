@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Quiz</title>
+</head>
+<body>
+<main layout:fragment="content"
+      th:with="dijawab=${sesi.sudahDijawab}, jawaban=${sesi.jawabanSekarang}">
+  <div class="card" style="max-width:600px;margin:0 auto;">
+    <div class="flex justify-between text-xs text-muted mb-2">
+      <span th:text="${sesi.judulModul}">Mengenal Stunting</span>
+      <span th:text="|Soal ${sesi.nomorSoal} dari ${sesi.jumlahSoal}|">Soal 1 dari 2</span>
+    </div>
+    <div class="prog-track mb-4"><div class="prog-fill" th:style="|width:${sesi.persenProgres}%;|"></div></div>
+    <h3 class="mb-4" th:text="${soal.pertanyaan}">Pertanyaan</h3>
+
+    <!-- Belum dijawab: pilihan berupa radio, dikirim ke /periksa -->
+    <form th:unless="${dijawab}" th:action="@{/app/edukasi/quiz/periksa}" method="post" id="form-jawab">
+      <label th:each="p, i : ${soal.pilihan}" class="quiz-opt pilihan-radio"
+             th:with="huruf=${soal.hurufKe(i.index)}">
+        <input type="radio" name="jawaban" th:value="${huruf}" />
+        <span th:text="${p}">Pilihan</span>
+      </label>
+    </form>
+
+    <!-- Sudah dijawab: tandai benar/salah dan tampilkan pembahasan -->
+    <div th:if="${dijawab}">
+      <div th:each="p, i : ${soal.pilihan}"
+           th:with="huruf=${soal.hurufKe(i.index)}"
+           class="quiz-opt" style="cursor:default;"
+           th:classappend="${huruf == soal.kunci} ? 'correct' : (${huruf == jawaban} ? 'wrong' : '')"
+           th:text="${p}">Pilihan</div>
+      <div class="alert mt-3" th:classappend="${soal.isBenar(jawaban)} ? 'alert-normal' : 'alert-danger'">
+        <div>
+          <strong th:text="${soal.isBenar(jawaban)} ? 'Jawaban benar!' : 'Jawaban kurang tepat.'">Jawaban benar!</strong>
+          <span th:text="|Pembahasan: ${soal.pembahasan}|">Pembahasan</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-between mt-4">
+      <form th:action="@{/app/edukasi/quiz/batal}" method="post">
+        <button type="submit" class="btn btn-ghost btn-sm">Batal</button>
+      </form>
+      <button th:unless="${dijawab}" type="submit" form="form-jawab" class="btn btn-primary btn-sm">Periksa Jawaban</button>
+      <form th:if="${dijawab}" th:action="@{/app/edukasi/quiz/lanjut}" method="post">
+        <button type="submit" class="btn btn-primary btn-sm"
+                th:text="${sesi.soalTerakhir} ? 'Lihat Hasil' : 'Soal Berikutnya →'">Soal Berikutnya</button>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>
