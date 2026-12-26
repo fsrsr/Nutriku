@@ -10,9 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Menguji aturan kecocokan {@link MenuIbuMenyusui}.
- */
 class MenuIbuMenyusuiTest {
 
     /** Menu uji untuk usia bayi 0 sampai 24 bulan dan berat badan ibu 40 sampai 90 kg. */
