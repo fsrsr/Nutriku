@@ -5,78 +5,76 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
-/**
- * Menu untuk balita. Cocok jika usia anak berada di antara usia minimal dan maksimal menu.
- */
 @Entity
 @DiscriminatorValue("BALITA")
 public class MenuBalita extends Menu {
 
-    /*
-     * Memakai Integer (bukan int) agar kolom di tabel menu boleh kosong
-     * untuk menu jenis lain (SINGLE_TABLE).
-     */
+    public static final int USIA_MIN_BULAN = 12;
+    public static final int USIA_MAKS_BULAN = 59;
+
     @Column(name = "usia_min_bulan")
     private Integer usiaMinBulan;
 
     @Column(name = "usia_maks_bulan")
     private Integer usiaMaksBulan;
 
-    /** Konstruktor kosong untuk JPA. */
+    @Column(name = "foto_path")
+    private String fotoPath;
+
     protected MenuBalita() {
     }
 
-    /**
-     * @param nama          nama menu
-     * @param deskripsi     deskripsi singkat
-     * @param waktuMakan    waktu makan
-     * @param kalori        jumlah kalori
-     * @param labelGizi     label gizi dipisah koma
-     * @param usiaMinBulan  usia anak minimal (bulan)
-     * @param usiaMaksBulan usia anak maksimal (bulan)
-     */
-    public MenuBalita(String nama, String deskripsi, WaktuMakan waktuMakan, double kalori,
-                      String labelGizi, int usiaMinBulan, int usiaMaksBulan) {
+    public MenuBalita(String nama, String deskripsi, WaktuMakan waktuMakan,
+                      double kalori, String labelGizi,
+                      int usiaMinBulan, int usiaMaksBulan) {
         super(nama, deskripsi, waktuMakan, kalori, labelGizi);
+
+        if (usiaMinBulan < USIA_MIN_BULAN
+                || usiaMaksBulan > USIA_MAKS_BULAN
+                || usiaMinBulan > usiaMaksBulan) {
+            throw new IllegalArgumentException("Rentang usia menu balita tidak valid.");
+        }
+
         this.usiaMinBulan = usiaMinBulan;
         this.usiaMaksBulan = usiaMaksBulan;
     }
 
-    /**
-     * @param k kriteria pengguna
-     * @return true jika kriteria untuk balita dan usia anak dalam rentang menu ini
-     */
     @Override
     public boolean cocokUntuk(KriteriaMenu k) {
         if (k == null || k.untukIbu()) {
             return false;
         }
-        return k.usiaBulan() >= usiaMinBulan && k.usiaBulan() <= usiaMaksBulan;
+
+        return k.usiaBulan() >= usiaMinBulan
+                && k.usiaBulan() <= usiaMaksBulan;
     }
 
-    /** @return "Balita" */
     @Override
     public String getSasaran() {
         return "Balita";
     }
 
-    /** @return usia anak minimal (bulan) */
     public int getUsiaMinBulan() {
         return usiaMinBulan;
     }
 
-    /** @param usiaMinBulan usia anak minimal baru (bulan) */
     public void setUsiaMinBulan(int usiaMinBulan) {
         this.usiaMinBulan = usiaMinBulan;
     }
 
-    /** @return usia anak maksimal (bulan) */
     public int getUsiaMaksBulan() {
         return usiaMaksBulan;
     }
 
-    /** @param usiaMaksBulan usia anak maksimal baru (bulan) */
     public void setUsiaMaksBulan(int usiaMaksBulan) {
         this.usiaMaksBulan = usiaMaksBulan;
+    }
+
+    public String getFotoPath() {
+        return fotoPath;
+    }
+
+    public void setFotoPath(String fotoPath) {
+        this.fotoPath = fotoPath;
     }
 }
