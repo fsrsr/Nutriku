@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+    <title>Kelola Konten - Data Menu</title>
+</head>
+<body>
+<main layout:fragment="content">
+
+    <div class="card-header">
+        <div>
+            <h2>Kelola Konten</h2>
+            <p class="text-sm text-muted">
+                Kelola data menu untuk balita dan ibu menyusui.
+            </p>
+        </div>
+        <a th:href="@{/admin/konten/menu}" class="btn btn-primary btn-sm">
+            Data Menu
+        </a>
+    </div>
+
+    <div th:replace="~{admin/fragmen-konten :: tab(${tabKonten})}"></div>
+
+    <div th:if="${pesanSukses}" class="alert alert-success mb-3"
+         th:text="${pesanSukses}"></div>
+    <div th:if="${pesanGagal}" class="alert alert-danger mb-3"
+         th:text="${pesanGagal}"></div>
+
+    <div class="card mb-4">
+        <h3 class="mb-3"
+            th:text="${menuEdit != null} ? 'Edit Menu' : 'Tambah Menu'">
+            Tambah Menu
+        </h3>
+
+        <form method="post"
+              enctype="multipart/form-data"
+              th:action="${menuEdit != null}
+                  ? @{/admin/konten/menu/{id}(id=${menuEdit.id})}
+                  : @{/admin/konten/menu}">
+
+            <div class="form-group">
+                <label class="form-label">Nama Menu</label>
+                <input type="text" name="nama" class="input"
+                       required maxlength="120"
+                       th:value="${menuEdit != null ? menuEdit.nama : ''}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Deskripsi</label>
+                <textarea name="deskripsi" class="input" rows="3"
+                          th:text="${menuEdit != null ? menuEdit.deskripsi : ''}"></textarea>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Sasaran Menu</label>
+                    <select name="sasaran" class="input" required
+                            th:disabled="${menuEdit != null}">
+                        <option value="">Pilih Sasaran</option>
+                        <option value="Balita"
+                                th:selected="${menuEdit != null and menuEdit.sasaran == 'Balita'}">
+                            Balita
+                        </option>
+                        <option value="Ibu Menyusui"
+                                th:selected="${menuEdit != null and menuEdit.sasaran == 'Ibu Menyusui'}">
+                            Ibu Menyusui
+                        </option>
+                    </select>
+                    <input th:if="${menuEdit != null}"
+                           type="hidden" name="sasaran"
+                           th:value="${menuEdit.sasaran}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Waktu Makan</label>
+                    <select name="waktuMakan" class="input" required>
+                        <option value="">Pilih Waktu Makan</option>
+                        <option th:each="waktu : ${waktuMakanList}"
+                                th:value="${waktu}"
+                                th:text="${waktu.label}"
+                                th:selected="${menuEdit != null and menuEdit.waktuMakan == waktu}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kalori (kkal)</label>
+                    <input type="number" name="kalori" class="input"
+                           min="0" step="0.1" required
+                           th:value="${menuEdit != null ? menuEdit.kalori : ''}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Label Gizi</label>
+                    <input type="text" name="labelGizi" class="input"
+                           placeholder="Protein, Zat Besi"
+                           th:value="${menuEdit != null ? menuEdit.labelGizi : ''}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Usia Minimal Bayi/Anak (bulan)</label>
+                    <input type="number" name="usiaMinBulan" class="input"
+                           min="0" value="12"
+                           th:value="${menuEdit instanceof T(com.nutriku.menu.entity.MenuBalita)}
+                               ? ${menuEdit.usiaMinBulan}
+                               : (${menuEdit instanceof T(com.nutriku.menu.entity.MenuIbuMenyusui)}
+                                   ? ${menuEdit.usiaBayiMinBulan} : 12)">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Usia Maksimal Bayi/Anak (bulan)</label>
+                    <input type="number" name="usiaMaksBulan" class="input"
+                           min="0" value="59"
+                           th:value="${menuEdit instanceof T(com.nutriku.menu.entity.MenuBalita)}
+                               ? ${menuEdit.usiaMaksBulan}
+                               : (${menuEdit instanceof T(com.nutriku.menu.entity.MenuIbuMenyusui)}
+                                   ? ${menuEdit.usiaBayiMaksBulan} : 59)">
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Berat Badan Ibu Minimal (kg)</label>
+                    <input type="number" name="bbIbuMin" class="input"
+                           min="0" step="0.1" value="40"
+                           th:value="${menuEdit instanceof T(com.nutriku.menu.entity.MenuIbuMenyusui)}
+                               ? ${menuEdit.bbIbuMin} : 40">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Berat Badan Ibu Maksimal (kg)</label>
+                    <input type="number" name="bbIbuMaks" class="input"
+                           min="0" step="0.1" value="90"
+                           th:value="${menuEdit instanceof T(com.nutriku.menu.entity.MenuIbuMenyusui)}
+                               ? ${menuEdit.bbIbuMaks} : 90">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Foto Menu</label>
+                <input type="file" name="foto" class="input"
+                       accept="image/jpeg,image/png,image/webp">
+                <p class="text-xs text-muted mt-2">
+                    Format JPG, PNG, atau WEBP. Maksimal 2 MB.
+                </p>
+
+                <img th:if="${menuEdit != null and menuEdit.fotoPath != null}"
+                     th:src="${'/uploads/' + menuEdit.fotoPath}"
+                     alt="Foto menu"
+                     style="width:150px;height:110px;object-fit:cover;border-radius:10px;margin-top:10px;">
+            </div>
+
+            <div class="flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    Simpan Menu
+                </button>
+                <a th:href="@{/admin/konten/menu}"
+                   class="btn btn-outline btn-sm">
+                    Batal
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 class="mb-3">Daftar Menu</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Foto</th>
+                    <th>Nama Menu</th>
+                    <th>Sasaran</th>
+                    <th>Waktu Makan</th>
+                    <th>Kalori</th>
+                    <th>Aksi</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:if="${#lists.isEmpty(daftarMenu)}">
+                    <td colspan="6" class="text-sm text-muted"
+                        style="text-align:center;">
+                        Belum ada data menu.
+                    </td>
+                </tr>
+
+                <tr th:each="menu : ${daftarMenu}">
+                    <td>
+                        <img th:if="${menu.fotoPath != null}"
+                             th:src="${'/uploads/' + menu.fotoPath}"
+                             th:alt="${menu.nama}"
+                             style="width:65px;height:55px;object-fit:cover;border-radius:8px;">
+                        <span th:if="${menu.fotoPath == null}"
+                              class="text-xs text-muted">
+                            Belum ada foto
+                        </span>
+                    </td>
+                    <td>
+                        <strong th:text="${menu.nama}">Nama Menu</strong>
+                    </td>
+                    <td th:text="${menu.sasaran}">Balita</td>
+                    <td th:text="${menu.waktuMakan.label}">Sarapan</td>
+                    <td th:text="|${menu.kalori} kkal|">300 kkal</td>
+                    <td>
+                        <div class="flex gap-2">
+                            <a th:href="@{/admin/konten/menu(idEdit=${menu.id})}"
+                               class="btn btn-outline btn-sm">
+                                Edit
+                            </a>
+
+                            <form th:action="@{/admin/konten/menu/{id}/hapus(id=${menu.id})}"
+                                  method="post">
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm"
+                                        data-confirm="Hapus menu ini?">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

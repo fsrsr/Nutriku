@@ -18,9 +18,6 @@ public class MenuBalita extends Menu {
     @Column(name = "usia_maks_bulan")
     private Integer usiaMaksBulan;
 
-    @Column(name = "foto_path")
-    private String fotoPath;
-
     protected MenuBalita() {
     }
 
@@ -32,7 +29,8 @@ public class MenuBalita extends Menu {
         if (usiaMinBulan < USIA_MIN_BULAN
                 || usiaMaksBulan > USIA_MAKS_BULAN
                 || usiaMinBulan > usiaMaksBulan) {
-            throw new IllegalArgumentException("Rentang usia menu balita tidak valid.");
+            throw new IllegalArgumentException(
+                    "Rentang usia menu balita tidak valid.");
         }
 
         this.usiaMinBulan = usiaMinBulan;
@@ -68,13 +66,5 @@ public class MenuBalita extends Menu {
 
     public void setUsiaMaksBulan(int usiaMaksBulan) {
         this.usiaMaksBulan = usiaMaksBulan;
-    }
-
-    public String getFotoPath() {
-        return fotoPath;
-    }
-
-    public void setFotoPath(String fotoPath) {
-        this.fotoPath = fotoPath;
     }
 }
