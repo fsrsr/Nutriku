@@ -38,4 +38,13 @@ public interface PengukuranRepository extends JpaRepository<Pengukuran, Long> {
             @Param("tanggal") LocalDate tanggal,
             @Param("kataKunci") String kataKunci
     );
+
+    /**
+     * Memeriksa apakah anak sudah memiliki pengukuran pada tanggal tertentu.
+     *
+     * @param anakId ID anak
+     * @param tanggalUkur tanggal pengukuran
+     * @return true jika kombinasi anak dan tanggal sudah tersimpan
+     */
+    boolean existsByAnak_IdAndTanggalUkur(Long anakId, LocalDate tanggalUkur);
 }
