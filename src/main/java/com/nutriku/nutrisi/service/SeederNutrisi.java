@@ -7,55 +7,46 @@ import com.nutriku.nutrisi.repository.BahanMakananRepository;
 import com.nutriku.nutrisi.repository.MakananRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Profile;
-import org.springframework.context.event.EventListener;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Data awal fitur Cek Nutrisi untuk profil dev: 9 bahan makanan dan 4 preset makanan sesuai prototype
- * (acuan TKPI). Bahan diisi jika tabel bahan kosong, preset diisi jika tabel makanan kosong.
- */
 @Component
 @Profile("dev")
 @ConditionalOnProperty(name = "nutriku.seed", havingValue = "true")
-public class SeederNutrisi {
+@Order(Ordered.HIGHEST_PRECEDENCE)
+public class SeederNutrisi implements ApplicationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(SeederNutrisi.class);
 
     private final BahanMakananRepository bahanRepository;
     private final MakananRepository makananRepository;
 
-    /**
-     * @param bahanRepository   repository bahan makanan
-     * @param makananRepository repository preset makanan
-     */
-    public SeederNutrisi(BahanMakananRepository bahanRepository, MakananRepository makananRepository) {
+    public SeederNutrisi(BahanMakananRepository bahanRepository,
+                         MakananRepository makananRepository) {
         this.bahanRepository = bahanRepository;
         this.makananRepository = makananRepository;
     }
 
-    /**
-     * Mengisi bahan dan preset makanan jika tabelnya masih kosong.
-     */
-    @EventListener(ApplicationReadyEvent.class)
+    @Override
     @Transactional
-    public void isi() {
-        if (bahanRepository.count() == 0) {
-            isiBahan();
-        }
-        if (makananRepository.count() == 0) {
-            isiPreset();
-        }
+    public void run(ApplicationArguments args) {
+        isiBahanJikaBelumAda();
+        isiPresetJikaBelumAda();
+        LOG.info("Seeder Nutrisi selesai. Total bahan: {}, total preset: {}",
+                bahanRepository.count(), makananRepository.count());
     }
 
-    /** Urutan sama dengan state.ingredientsDB di prototype. Parameter: protein, karbo, lemak, vit A, vit C, Ca, Fe. */
-    private void isiBahan() {
+    /** Kandungan gizi per 100 gram: protein, karbohidrat, lemak, vitamin A, vitamin C, kalsium, zat besi. */
+    private void isiBahanJikaBelumAda() {
         bahan("Beras Putih", 6.8, 78.9, 0.7, 0, 0, 6, 0.8);
         bahan("Daging Ayam", 27.0, 0, 3.6, 24, 0, 14, 1.5);
         bahan("Ikan Kembung", 21.4, 0, 2.3, 30, 0, 20, 1.0);
@@ -65,27 +56,40 @@ public class SeederNutrisi {
         bahan("Kacang Hijau", 22.2, 62.9, 1.2, 15, 4.8, 125, 6.7);
         bahan("Tahu Putih", 8.1, 1.9, 4.8, 0, 0, 105, 1.6);
         bahan("Kentang", 2.0, 17.5, 0.1, 0, 19.7, 12, 0.8);
-        LOG.info("SeederNutrisi: {} bahan makanan dibuat.", bahanRepository.count());
     }
 
-    /** Sama dengan state.foodPresets di prototype. */
-    private void isiPreset() {
-        preset("Nasi Tim Ayam", urut("Beras Putih", 50, "Daging Ayam", 40, "Wortel", 25));
-        preset("Bubur Kacang Hijau", urut("Kacang Hijau", 60, "Beras Putih", 20));
-        preset("Sup Ayam Wortel", urut("Daging Ayam", 50, "Wortel", 40, "Kentang", 60));
-        preset("Pepes Ikan", urut("Ikan Kembung", 80, "Tahu Putih", 40, "Bayam", 30));
-        LOG.info("SeederNutrisi: {} preset makanan dibuat.", makananRepository.count());
+    private void bahan(String nama, double protein, double karbo, double lemak,
+                       double vitaminA, double vitaminC, double kalsium, double zatBesi) {
+        if (bahanRepository.findByNamaIgnoreCase(nama).isPresent()) {
+            return;
+        }
+        KandunganGizi gizi = new KandunganGizi(
+                protein, karbo, lemak, vitaminA, vitaminC, kalsium, zatBesi);
+        bahanRepository.save(new BahanMakanan(nama, gizi));
     }
 
-    private void bahan(String nama, double protein, double karbo, double lemak, double vitA, double vitC,
-                       double kalsium, double zatBesi) {
-        bahanRepository.save(new BahanMakanan(nama, new KandunganGizi(protein, karbo, lemak, vitA, vitC, kalsium, zatBesi)));
+    private void isiPresetJikaBelumAda() {
+        preset("Nasi Tim Ayam", urut(
+                "Beras Putih", 50, "Daging Ayam", 40, "Wortel", 25));
+        preset("Bubur Kacang Hijau", urut(
+                "Kacang Hijau", 60, "Beras Putih", 20));
+        preset("Sup Ayam Wortel", urut(
+                "Daging Ayam", 50, "Wortel", 40, "Kentang", 60));
+        preset("Pepes Ikan", urut(
+                "Ikan Kembung", 80, "Tahu Putih", 40, "Bayam", 30));
     }
 
     private void preset(String nama, Map<String, Double> komposisi) {
+        if (makananRepository.findByNamaIgnoreCase(nama).isPresent()) {
+            return;
+        }
         Makanan makanan = new Makanan(nama, 1);
-        komposisi.forEach((namaBahan, gram) -> makanan.tambahBahan(
-                bahanRepository.findByNamaIgnoreCase(namaBahan).orElseThrow(), gram));
+        komposisi.forEach((namaBahan, gram) -> {
+            BahanMakanan bahan = bahanRepository.findByNamaIgnoreCase(namaBahan)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "SeederNutrisi gagal: bahan '" + namaBahan + "' tidak ditemukan."));
+            makanan.tambahBahan(bahan, gram);
+        });
         makananRepository.save(makanan);
     }
 
