@@ -1,12 +1,14 @@
 package com.nutriku.menu.controller;
 
 import com.nutriku.anak.entity.Anak;
+import com.nutriku.anak.entity.JenisKelamin;
 import com.nutriku.anak.service.AnakAktifResolver;
 import com.nutriku.auth.entity.OrangTua;
 import com.nutriku.auth.entity.User;
 import com.nutriku.auth.repository.UserRepository;
 import com.nutriku.menu.dto.KriteriaMenu;
 import com.nutriku.menu.entity.Menu;
+import com.nutriku.menu.entity.MenuBalita;
 import com.nutriku.menu.entity.WaktuMakan;
 import com.nutriku.menu.service.RekomendasiMenuService;
 import jakarta.servlet.http.HttpSession;
@@ -49,7 +51,10 @@ public class MenuController {
             Authentication auth,
             HttpSession session,
             Model model,
-            @RequestParam(required = false) String sasaran) {
+            @RequestParam(required = false) String sasaran,
+            @RequestParam(required = false) JenisKelamin jk,
+            @RequestParam(required = false) Integer usia,
+            @RequestParam(required = false) Integer usiaBayi) {
 
         LocalDate hariIni = LocalDate.now(clock);
 
@@ -68,37 +73,34 @@ public class MenuController {
         Map<WaktuMakan, List<Menu>> rekomendasiIbu =
                 buatKelompokKosong();
 
-        Integer usiaAnakBulan = null;
-        Double beratBadanIbu = null;
+        // Nilai default form diambil dari anak aktif
+        Integer usiaAnakBulan = anakAktif != null
+                ? anakAktif.hitungUsiaBulan(hariIni)
+                : null;
 
-        if (anakAktif != null) {
-            usiaAnakBulan = anakAktif.hitungUsiaBulan(hariIni);
+        // Isian form menggantikan nilai default
+        JenisKelamin jkDipakai = jk != null || anakAktif == null
+                ? jk
+                : anakAktif.getJenisKelamin();
+        Integer usiaBalita = usia != null ? usia : usiaAnakBulan;
+        Integer usiaBayiDipakai = usiaBayi != null ? usiaBayi : usiaAnakBulan;
 
-            KriteriaMenu kriteriaBalita = KriteriaMenu.untukBalita(
-                    anakAktif.getJenisKelamin(),
-                    usiaAnakBulan
-            );
-
-            rekomendasiBalita =
-                    rekomendasiMenuService.rekomendasikan(kriteriaBalita);
+        if (usiaBalita != null) {
+            rekomendasiBalita = rekomendasiMenuService.rekomendasikan(
+                    KriteriaMenu.untukBalita(jkDipakai, usiaBalita));
         }
 
         boolean tampilkanMenuIbu =
                 orangTua != null && orangTua.isMenyusui();
 
-        if (tampilkanMenuIbu && anakAktif != null) {
-            beratBadanIbu = orangTua.getBeratBadanIbu();
+        // Berat badan ibu hanya diambil dari profil (diubah lewat Edit Profil)
+        Double beratBadanIbu = tampilkanMenuIbu
+                ? orangTua.getBeratBadanIbu()
+                : null;
 
-            if (beratBadanIbu != null) {
-                KriteriaMenu kriteriaIbu =
-                        KriteriaMenu.untukIbuMenyusui(
-                                usiaAnakBulan,
-                                beratBadanIbu
-                        );
-
-                rekomendasiIbu =
-                        rekomendasiMenuService.rekomendasikan(kriteriaIbu);
-            }
+        if (beratBadanIbu != null && usiaBayiDipakai != null) {
+            rekomendasiIbu = rekomendasiMenuService.rekomendasikan(
+                    KriteriaMenu.untukIbuMenyusui(usiaBayiDipakai, beratBadanIbu));
         }
 
         model.addAttribute("activePage", "menu");
@@ -108,6 +110,12 @@ public class MenuController {
 
         model.addAttribute("anakAktif", anakAktif);
         model.addAttribute("usiaAnakBulan", usiaAnakBulan);
+        model.addAttribute("daftarJk", JenisKelamin.values());
+        model.addAttribute("jkDipakai", jkDipakai);
+        model.addAttribute("usiaBalita", usiaBalita);
+        model.addAttribute("usiaBayi", usiaBayiDipakai);
+        model.addAttribute("usiaMinBalita", MenuBalita.USIA_MIN_BULAN);
+        model.addAttribute("usiaMaksBalita", MenuBalita.USIA_MAKS_BULAN);
         model.addAttribute("usiaAnakTeks",
                 anakAktif != null
                         ? anakAktif.getUsiaTeks(hariIni)
