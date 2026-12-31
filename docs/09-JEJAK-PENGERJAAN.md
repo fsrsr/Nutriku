@@ -58,7 +58,6 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 - `mvnw.cmd clean verify`: 75 test lulus (20 baru: `AnakTest` 6, `AnakControllerTest` 14).
 - Uji manual oleh pengguna: tambah, edit, hapus, validasi tanggal, ganti anak aktif, akses anak milik orang lain (403), admin ditolak, tabel di phpMyAdmin, tampilan layar sempit.
 
-fitur/edukasi
 ## Tahap 8, Edukasi dan quiz (branch `fitur/edukasi`)
 
 **Yang dibuat**
@@ -141,6 +140,55 @@ fitur/edukasi
 **Uji**
 - Test baru: `MakananTest`, `AkgBalitaTest`, `HitungNutrisiFormTest`, `PenyuntingAngkaLonggarTest`, `NutrisiControllerTest`, `KontenNutrisiControllerTest`. Jalankan `mvnw.cmd clean verify`.
 
+## Tahap 4: Z-score WHO, laporan pertumbuhan, pantau anak berisiko (branch `fitur/laporan`)
+
+Tahap ini awalnya tidak punya pemilik; dikerjakan oleh PIC Arsitektur. Branch dibuat dari gabungan semua branch fitur (`integrasi`) karena memakai data pengukuran.
+
+**Yang dibuat**
+- Data WHO resmi di `src/main/resources/who/` (8 file CSV). Sumber dan cara konversi di `docs/08-ZSCORE-WHO.md` bagian 3.
+- `laporan/entity`: `IndikatorWho` (TB_U, BB_U, BB_PB, BB_TB), `StandarWho` (rumus LMS, `zScore`, `nilaiPadaSd`, koreksi WHO di luar +/-3 SD untuk indikator berat), `KunjunganKader`.
+- `laporan/service`: `TabelWho`, `PenghitungZScoreWho implements PenghitungRisiko` (aktif kecuali profil `stub`), `DiLuarRentangWhoException`, `LaporanService` (laporan, pantau, kunjungan).
+- `laporan/repository`: `PemantauanRepository` (pengukuran terakhir tiap anak, satu query dengan `JOIN FETCH`), `KunjunganKaderRepository`.
+- `laporan/dto`: `JenisGrafik`, `LaporanPertumbuhan`, `RingkasanAnakDipantau`, `KunjunganForm`.
+- `LaporanController` (`/app/laporan`) + `app/laporan.html` + `static/js/chart-laporan.js`.
+- `PantauController` (`/admin/pantau`, `/admin/pantau/{anakId}/kunjungan`) + `admin/pantau.html`.
+
+**Keputusan desain**
+- Profil `stub` tidak wajib lagi. `PenghitungRisikoDummy` hanya untuk uji manual.
+- `median` dan `batasMinus2Sd` ada di `TabelWho`, bukan di `PenghitungZScoreWho` seperti class design, supaya grafik laporan tidak bergantung pada implementasi penghitung yang aktif.
+- `LaporanPertumbuhan` memisah `dataTinggi` dan `dataBerat` (class design: satu `dataAnak`) karena pilihan "Keduanya" butuh dua garis.
+- Rentang laporan: pengukuran di tahun terpilih yang tanggalnya kurang dari 6 atau 12 bulan sebelum pengukuran terakhir tahun itu. Tahun bawaan adalah tahun terbaru yang punya data.
+- Pantau hanya menampilkan anak Waspada dan Berisiko dari pengukuran terakhir. Modal detail dibuka lewat `?detail=idAnak` (pola sama dengan modal Data Anak).
+- `KunjunganKader` memakai `@OnDelete(CASCADE)` agar data anak tetap bisa dihapus orang tua.
+- Tanggal lahir anak contoh di `DataSeeder` disesuaikan agar Z-score WHO asli mendekati contoh prototype (Aisyah Normal; Bima, Zahra, Rafa Waspada; Nadia, Fajar Berisiko). Sebelumnya, dengan tanggal lama, semua anak contoh menjadi Berisiko.
+
+**Uji**
+- `mvnw.cmd clean verify`: 278 test lulus (baru: `StandarWhoTest` 6, `PenghitungZScoreWhoTest` 5, `LaporanServiceTest` 3, `LaporanPantauControllerTest` 9).
+- Uji browser (H2, profil `dev` tanpa `stub`): grafik tinggi dengan median dan -2 SD WHO, mode Keduanya dengan dua sumbu, Pantau dengan filter, modal detail, dan simpan kunjungan.
+
+## Tahap 11: Beranda, dashboard admin, lonceng (branch `fitur/beranda`, lanjutan `fitur/laporan`)
+
+**Yang dibuat**
+- `beranda`: `BerandaController` (`/app/beranda`, `/app/pengingat-hari-ini`), `BerandaService`, `RingkasanBeranda`. `HalamanAwalSementaraController` dihapus.
+- `admin`: `AdminDashboardController` (`/admin/dashboard`), `DashboardService`, `DashboardRepository`, `RingkasanDashboard`.
+- Template `app/beranda.html`, `admin/dashboard.html`, script `chart-beranda.js` dan `chart-admin.js`.
+- Lonceng topbar (orang tua) menjadi dropdown "Pengingat Hari Ini" memakai `<details>`; isinya dimuat saat dibuka lewat fragment `layout/fragments :: lonceng-isi`.
+
+**File di luar package sendiri yang diubah**
+- `GlobalControllerAdvice`: `currentUser` juga diisi untuk halaman `/admin/**`, jadi topbar admin menampilkan nama, bukan email.
+- `layout/fragments.html`, `nutriku.css`, `app.js`: dropdown lonceng dan topbar di layar 375px tidak lagi meluber.
+- `AuthControllerTest`: teks sapaan beranda menyesuaikan template baru.
+
+**Keputusan desain**
+- Beranda memakai data asli: pengukuran dan penilaian terakhir, grafik tinggi 6 bulan dengan garis -2 SD WHO (dari `LaporanService`), 3 pengingat terdekat (`JadwalService.semuaPengingat`), dan satu menu balita yang cocok (`RekomendasiMenuService`) yang bergiliran per hari.
+- Dashboard: KPI orang tua, total anak (plus jumlah yang belum diukur), Normal, Waspada, Berisiko dari pengukuran terakhir tiap anak (query yang sama dengan Pantau), donat, aksi cepat, 5 pengukuran terbaru. Tidak ada angka contoh.
+- Isi lonceng dimuat terpisah agar judul pengingat tidak ikut tercetak di setiap halaman. Ini juga menjaga `JadwalControllerTest` (milik fitur jadwal) tetap lulus tanpa diubah.
+- `/admin/konten` tidak diubah: sudah mengarah ke tab Modul dan fragmen 4 tab. Tab Data Menu menyusul revisi fitur menu.
+
+**Uji**
+- `mvnw.cmd clean verify`: 286 test lulus (baru: `BerandaDashboardControllerTest` 6, `DashboardServiceTest` 1, `BerandaServiceTest` 1).
+- Uji browser (H2, profil `dev`): beranda Siti (KPI, alert, grafik, pengingat, menu), lonceng di 1280px dan 375px, dashboard kader.
+
 ## Tambahan: Profil orang tua (branch `fitur/profil`)
 
 **Latar belakang**
@@ -168,5 +216,4 @@ fitur/edukasi
 **Uji**
 - `mvnw.cmd clean verify`: 89 test lulus (14 baru: `ProfilControllerTest` 10, `UserTest` +2, `OtpVerifikasiTest` +2).
 - Uji browser (H2, profil `dev,stub`): buka profil dari avatar, ganti email dengan OTP dari log lalu halaman Data Anak tetap terbuka dengan email baru, tampilan 1280px dan 375px rapi.
-main 
 

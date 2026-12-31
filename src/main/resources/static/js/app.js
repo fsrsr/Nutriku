@@ -189,6 +189,25 @@
     bukaKonfirmasi(tombol.getAttribute('data-confirm'), tombol.form);
   });
 
+  // Dropdown lonceng: isi dimuat dari server setiap kali dibuka
+  document.querySelectorAll('details.lonceng[data-isi-url]').forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (!d.open) return;
+      const wadah = d.querySelector('.lonceng-isi');
+      fetch(d.getAttribute('data-isi-url'), { headers: { 'Accept': 'text/html' } })
+        .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
+        .then(function (html) { wadah.innerHTML = html; })
+        .catch(function () { wadah.innerHTML = '<p class="text-sm text-muted">Gagal memuat pengingat.</p>'; });
+    });
+  });
+
+  // Dropdown lonceng tertutup saat klik di luar panel
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.lonceng[open]').forEach(function (d) {
+      if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+  });
+
   // Select dengan data-auto-submit langsung mengirim form (misalnya ganti anak aktif)
   document.addEventListener('change', function (e) {
     if (e.target.matches('[data-auto-submit]') && e.target.form) e.target.form.submit();

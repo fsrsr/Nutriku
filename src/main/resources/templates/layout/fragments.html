@@ -113,13 +113,18 @@
                 th:selected="${anakAktif != null and a.id == anakAktif.id}">Aisyah</option>
       </select>
     </form>
-    <button type="button" class="btn-icon btn-outline" aria-label="Notifikasi" style="position:relative;"
-            th:attr="data-pesan=${jumlahPengingatHariIni != null and jumlahPengingatHariIni > 0} ? ${'Ada ' + jumlahPengingatHariIni + ' pengingat hari ini.'} : 'Tidak ada pengingat hari ini.'"
-            data-toast-klik>
-      <i data-lucide="bell" style="width:17px;"></i>
-      <span th:if="${jumlahPengingatHariIni != null and jumlahPengingatHariIni > 0}"
-            style="position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--color-primary-700);"></span>
-    </button>
+    <!-- Lonceng: dropdown pengingat hari ini (orang tua). Isi dimuat saat dibuka (app.js). -->
+    <details class="lonceng" sec:authorize="hasRole('ORANG_TUA')" th:attr="data-isi-url=@{/app/pengingat-hari-ini}">
+      <summary class="btn-icon btn-outline" aria-label="Pengingat hari ini">
+        <i data-lucide="bell" style="width:17px;"></i>
+        <span class="lonceng-titik" th:if="${jumlahPengingatHariIni != null and jumlahPengingatHariIni > 0}"></span>
+      </summary>
+      <div class="lonceng-panel">
+        <div class="lonceng-judul">Pengingat Hari Ini</div>
+        <div class="lonceng-isi"><p class="text-sm text-muted">Memuat...</p></div>
+        <a th:href="@{/app/jadwal}" class="btn btn-outline btn-sm btn-full mt-3">Lihat Jadwal</a>
+      </div>
+    </details>
     <a class="flex items-center gap-2" style="color:inherit;text-decoration:none;"
        th:href="${#authorization.expression('hasRole(''ORANG_TUA'')')} ? @{/app/profil} : null"
        th:attr="aria-label=${#authorization.expression('hasRole(''ORANG_TUA'')')} ? 'Profil saya' : null">
@@ -135,6 +140,18 @@
     </a>
   </div>
 </header>
+
+<!-- Isi dropdown lonceng, dikirim oleh GET /app/pengingat-hari-ini -->
+<div th:fragment="lonceng-isi">
+  <p class="text-sm text-muted" th:if="${pengingatHariIni == null or #lists.isEmpty(pengingatHariIni)}">Tidak ada pengingat hari ini.</p>
+  <div th:each="p : ${pengingatHariIni}" class="lonceng-item">
+    <div style="min-width:0;">
+      <div style="font-size:13px;font-weight:600;" th:text="${p.judul}">Makan siang</div>
+      <div class="text-xs text-muted" th:text="|${#temporals.format(p.waktu, 'HH:mm')} &middot; ${p.kategori}|">12:00 · Makan</div>
+    </div>
+    <span class="badge" th:classappend="${p.sudahLewat} ? 'badge-sage' : 'badge-pink'" th:text="${p.sudahLewat} ? 'Lewat' : 'Nanti'">Nanti</span>
+  </div>
+</div>
 
 <!-- ==================== CHATBOT (slot, logika di Tahap 10) ==================== -->
 <div th:fragment="chatbot" id="chatbot-wrapper">

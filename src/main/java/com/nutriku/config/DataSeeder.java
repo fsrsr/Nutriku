@@ -7,9 +7,6 @@ import com.nutriku.auth.entity.Admin;
 import com.nutriku.auth.entity.OrangTua;
 import com.nutriku.auth.entity.StatusPengguna;
 import com.nutriku.auth.repository.UserRepository;
-import com.nutriku.laporan.service.PenghitungRisiko;
-import com.nutriku.pengukuran.entity.Pengukuran;
-import com.nutriku.pengukuran.repository.PengukuranRepository;
 import com.nutriku.jadwal.entity.JadwalImunisasi;
 import com.nutriku.jadwal.entity.JadwalPosyandu;
 import com.nutriku.jadwal.entity.KategoriReminder;
@@ -17,6 +14,9 @@ import com.nutriku.jadwal.entity.Pengulangan;
 import com.nutriku.jadwal.entity.ReminderBerulang;
 import com.nutriku.jadwal.repository.JadwalRepository;
 import com.nutriku.jadwal.repository.ReminderRepository;
+import com.nutriku.laporan.service.PenghitungRisiko;
+import com.nutriku.pengukuran.entity.Pengukuran;
+import com.nutriku.pengukuran.repository.PengukuranRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -120,14 +120,14 @@ public class DataSeeder implements ApplicationRunner {
         LOG.info("DataSeeder: 1 admin dan 5 orang tua dibuat (kata sandi {}).", KATA_SANDI_DEMO);
     }
 
-    /** Tanggal lahir mengikuti usia di prototype (acuan 29 Nov 2026). */
+    /** Tanggal lahir dipilih agar Z-score WHO asli mendekati contoh di prototype (Aisyah Normal, Bima dan Zahra Waspada, dst). */
     private void buatAnak() {
-        tambahAnak(SITI, "Aisyah", LocalDate.of(2024, 1, 15), JenisKelamin.PEREMPUAN);
-        tambahAnak(SITI, "Bima", LocalDate.of(2023, 5, 10), JenisKelamin.LAKI_LAKI);
-        tambahAnak("ibu.lilis@nutriku.id", "Nadia Putri", LocalDate.of(2025, 5, 12), JenisKelamin.PEREMPUAN);
-        tambahAnak("ibu.dewi@nutriku.id", "Fajar Pratama", LocalDate.of(2025, 1, 8), JenisKelamin.LAKI_LAKI);
+        tambahAnak(SITI, "Aisyah", LocalDate.of(2024, 9, 10), JenisKelamin.PEREMPUAN);
+        tambahAnak(SITI, "Bima", LocalDate.of(2024, 3, 10), JenisKelamin.LAKI_LAKI);
+        tambahAnak("ibu.lilis@nutriku.id", "Nadia Putri", LocalDate.of(2025, 6, 5), JenisKelamin.PEREMPUAN);
+        tambahAnak("ibu.dewi@nutriku.id", "Fajar Pratama", LocalDate.of(2025, 4, 5), JenisKelamin.LAKI_LAKI);
         tambahAnak("ibu.rina@nutriku.id", "Zahra Aulia", LocalDate.of(2025, 8, 5), JenisKelamin.PEREMPUAN);
-        tambahAnak("ibu.maya@nutriku.id", "Rafa Alfarizi", LocalDate.of(2024, 7, 20), JenisKelamin.LAKI_LAKI);
+        tambahAnak("ibu.maya@nutriku.id", "Rafa Alfarizi", LocalDate.of(2024, 9, 1), JenisKelamin.LAKI_LAKI);
         LOG.info("DataSeeder: data anak contoh dibuat.");
     }
 
@@ -140,6 +140,39 @@ public class DataSeeder implements ApplicationRunner {
                     ortu.tambahAnak(anak);
                     anakRepository.save(anak);
                 });
+    }
+
+    /** 4 jadwal dan pengingat contoh mengikuti state.schedules di prototype. */
+    private void buatJadwalDanReminder() {
+        OrangTua siti = userRepository.findByEmail("siti.rahma@nutriku.id")
+                .filter(OrangTua.class::isInstance)
+                .map(OrangTua.class::cast)
+                .orElse(null);
+        if (siti == null) {
+            return;
+        }
+        List<Anak> anakSiti = anakRepository.findByOrangTuaEmailOrderByIdAsc("siti.rahma@nutriku.id");
+        if (anakSiti.isEmpty()) {
+            return;
+        }
+        Anak aisyah = anakSiti.get(0);
+        Anak bima = anakSiti.size() > 1 ? anakSiti.get(1) : aisyah;
+
+        jadwalRepository.saveAll(List.of(
+                new JadwalPosyandu(aisyah, "Kunjungan Posyandu RW 05",
+                        LocalDate.of(2026, 11, 30), LocalTime.of(8, 30),
+                        "Posyandu Melati RW 05", "Penimbangan rutin dan vitamin A"),
+                new JadwalImunisasi(aisyah, "Imunisasi Campak Lanjutan",
+                        LocalDate.of(2026, 12, 5), LocalTime.of(9, 0),
+                        "Puskesmas Margasari", "Bawa buku KIA", "Campak", 2)));
+        reminderRepository.saveAll(List.of(
+                new ReminderBerulang(siti, bima, "Pengukuran Tinggi Bulanan",
+                        KategoriReminder.PENGUKURAN, LocalDate.of(2026, 12, 15),
+                        LocalTime.of(10, 0), Pengulangan.BULANAN),
+                new ReminderBerulang(siti, aisyah, "Jadwal Makan Siang Tinggi Protein",
+                        KategoriReminder.MAKAN, LocalDate.of(2026, 11, 29),
+                        LocalTime.of(12, 0), Pengulangan.HARIAN)));
+        LOG.info("DataSeeder: 4 jadwal dan pengingat contoh dibuat.");
     }
 
     /**
@@ -210,38 +243,5 @@ public class DataSeeder implements ApplicationRunner {
         }
 
         pengukuranRepository.save(pengukuran);
-    }
-
-    /** 4 jadwal dan pengingat contoh mengikuti state.schedules di prototype. */
-    private void buatJadwalDanReminder() {
-        OrangTua siti = userRepository.findByEmail("siti.rahma@nutriku.id")
-                .filter(OrangTua.class::isInstance)
-                .map(OrangTua.class::cast)
-                .orElse(null);
-        if (siti == null) {
-            return;
-        }
-        List<Anak> anakSiti = anakRepository.findByOrangTuaEmailOrderByIdAsc("siti.rahma@nutriku.id");
-        if (anakSiti.isEmpty()) {
-            return;
-        }
-        Anak aisyah = anakSiti.get(0);
-        Anak bima = anakSiti.size() > 1 ? anakSiti.get(1) : aisyah;
-
-        jadwalRepository.saveAll(List.of(
-                new JadwalPosyandu(aisyah, "Kunjungan Posyandu RW 05",
-                        LocalDate.of(2026, 11, 30), LocalTime.of(8, 30),
-                        "Posyandu Melati RW 05", "Penimbangan rutin dan vitamin A"),
-                new JadwalImunisasi(aisyah, "Imunisasi Campak Lanjutan",
-                        LocalDate.of(2026, 12, 5), LocalTime.of(9, 0),
-                        "Puskesmas Margasari", "Bawa buku KIA", "Campak", 2)));
-        reminderRepository.saveAll(List.of(
-                new ReminderBerulang(siti, bima, "Pengukuran Tinggi Bulanan",
-                        KategoriReminder.PENGUKURAN, LocalDate.of(2026, 12, 15),
-                        LocalTime.of(10, 0), Pengulangan.BULANAN),
-                new ReminderBerulang(siti, aisyah, "Jadwal Makan Siang Tinggi Protein",
-                        KategoriReminder.MAKAN, LocalDate.of(2026, 11, 29),
-                        LocalTime.of(12, 0), Pengulangan.HARIAN)));
-        LOG.info("DataSeeder: 4 jadwal dan pengingat contoh dibuat.");
     }
 }

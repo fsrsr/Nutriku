@@ -49,9 +49,18 @@ Nama file: `tb_u_laki.csv`, `tb_u_perempuan.csv`, `bb_u_laki.csv`, `bb_u_perempu
 
 3. **Penting:** angka di contoh di atas hanya ilustrasi format. Agent tidak boleh mengarang nilai LMS. Kalau file belum tersedia, agent membuat loader + test dengan data sintetis di `src/test/resources`, lalu meminta tim mengisi file asli.
 
+### Sumber file yang dipakai (Tahap 4)
+
+File di `src/main/resources/who/` dibuat dari tabel resmi WHO di repository WorldHealthOrganization/anthro (`data-raw/growthstandards`: `lenanthro.txt`, `weianthro.txt`, `wflanthro.txt`, `wfhanthro.txt`, dasar paket R `anthro` dan WHO Anthro).
+
+- TB/U dan BB/U: tabel harian WHO diinterpolasi linear pada usia bulan tepat (bulan x 30,4375 hari), cara yang sama dengan tabel bulanan WHO. Hasilnya cocok dengan tabel bulanan resmi (contoh laki-laki 1 bulan: L 1, M 54,7244, S 0,03557). Pada usia 24 bulan dipakai baris tinggi badan berdiri (beda dengan tabel resmi kurang dari 0,02 cm).
+- BB/PB (`bb_pb_*.csv`, panjang 45 sampai 110 cm, untuk usia di bawah 24 bulan) dan BB/TB (`bb_tb_*.csv`, tinggi 65 sampai 120 cm, untuk usia 24 bulan ke atas): baris kelipatan 0,5 cm.
+- Kode 1 = laki-laki, 2 = perempuan di file sumber.
+
 ## 4. Implementasi
 
-- `PenghitungZScoreWho` memuat semua CSV saat startup (`@PostConstruct`), menyimpan `Map<IndikatorWho, Map<JenisKelamin, NavigableMap<Double, StandarWho>>>`.
+- `TabelWho` memuat semua CSV saat startup, menyimpan `Map<IndikatorWho, Map<JenisKelamin, NavigableMap<Double, StandarWho>>>`. `PenghitungZScoreWho` memakai tabel ini (agregasi), begitu juga `LaporanService` untuk garis median dan -2 SD. Tabel dipisah agar grafik laporan tetap jalan saat profil `stub` aktif.
+- Untuk indikator berat (BB/U, BB/PB, BB/TB), Z-score di luar +/-3 SD memakai koreksi WHO (jarak antar-SD tetap).
 - Usia bulan dibulatkan ke bawah. Untuk BB/TB, tinggi dibulatkan ke 0,5 cm terdekat.
 - Jika usia di luar 0 sampai 60 bulan, lempar `DiLuarRentangWhoException` dan tampilkan pesan "Nutriku hanya untuk anak usia 0 sampai 5 tahun".
 - Status: `StatusGizi.dariZScore(zTbU)`, aturan Normal ≥ -1, Waspada -2 sampai < -1, Berisiko < -2 (sesuai prototype tim). Di laporan, jelaskan bahwa kategori "Waspada" adalah peringatan dini buatan tim, sedangkan definisi stunting WHO adalah z < -2.
