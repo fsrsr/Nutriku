@@ -1,0 +1,173 @@
+<!doctype html>
+<html
+    lang="id"
+    xmlns:th="http://www.thymeleaf.org"
+    xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/app}"
+>
+    <head>
+        <title>Catatan Pengukuran</title>
+    </head>
+    <body>
+        <main layout:fragment="content">
+            <div class="card-header">
+                <div>
+                    <h2>Catatan Pengukuran</h2>
+                    <p class="text-sm text-muted">Pantau riwayat berat dan tinggi badan anak.</p>
+                </div>
+                <a th:href="@{/app/pengukuran/tambah}" class="btn btn-primary btn-sm">
+                    <i data-lucide="plus" style="width: 16px"></i>
+                    Tambah Pengukuran
+                </a>
+            </div>
+
+            <!-- Jika belum ada anak -->
+            <div th:if="${#lists.isEmpty(daftarAnak)}" class="card" style="text-align: center; padding: 48px">
+                <h3>Belum ada data anak</h3>
+                <p class="text-sm text-muted mt-2">Tambahkan data anak terlebih dahulu sebelum mencatat pengukuran.</p>
+                <a th:href="@{/app/anak?tambah=1}" class="btn btn-primary btn-sm mt-4"> Tambah Data Anak </a>
+            </div>
+
+            <!-- Filter dan riwayat pengukuran -->
+            <div th:unless="${#lists.isEmpty(daftarAnak)}">
+                <div class="card mb-4">
+                    <h3 class="mb-3">Filter Riwayat</h3>
+
+                    <form th:action="@{/app/pengukuran}" method="get">
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="anakId">Nama Anak</label>
+                                <select name="anakId" id="anakId" class="select" required>
+                                    <option
+                                        th:each="a : ${daftarAnak}"
+                                        th:value="${a.id}"
+                                        th:text="${a.nama}"
+                                        th:selected="${anakTerpilih != null and a.id == anakTerpilih.id}"
+                                    >
+                                        Aisyah
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="tanggal">Tanggal Pengukuran</label>
+                                <input type="date" id="tanggal" name="tanggal" class="input" th:value="${tanggal}" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="kataKunci">Cari Catatan</label>
+                                <input
+                                    type="text"
+                                    id="kataKunci"
+                                    name="kataKunci"
+                                    class="input"
+                                    placeholder="Masukkan kata kunci..."
+                                    th:value="${kataKunci}"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i data-lucide="search" style="width: 15px"></i>
+                                Cari
+                            </button>
+                            <a th:href="@{/app/pengukuran}" class="btn btn-outline btn-sm"> Reset </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Jika anak terpilih -->
+                <div th:if="${anakTerpilih != null}">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 th:text="|Riwayat ${anakTerpilih.nama}|">Riwayat Aisyah</h3>
+                            <p class="text-xs text-muted">Daftar hasil pengukuran berdasarkan filter yang dipilih.</p>
+                        </div>
+                    </div>
+
+                    <!-- Jika belum ada catatan -->
+                    <div
+                        th:if="${#lists.isEmpty(daftarPengukuran)}"
+                        class="card"
+                        style="text-align: center; padding: 40px"
+                    >
+                        <i
+                            data-lucide="clipboard-list"
+                            style="width: 32px; height: 32px; margin: 0 auto 12px; color: var(--color-text-muted)"
+                        >
+                        </i>
+                        <h3>Belum ada catatan pengukuran</h3>
+                        <p class="text-sm text-muted mt-2">
+                            Mulai catat berat dan tinggi badan anak untuk melihat riwayat pertumbuhannya.
+                        </p>
+                        <a th:href="@{/app/pengukuran/tambah}" class="btn btn-primary btn-sm mt-4">
+                            Tambah Pengukuran
+                        </a>
+                    </div>
+
+                    <!-- Daftar catatan pengukuran -->
+                    <div th:each="p : ${daftarPengukuran}" th:with="hasil=${p.penilaian}" class="card mb-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <h3 th:text="${@formatUtil.tanggal(p.tanggalUkur)}">15 Des 2026</h3>
+                                <p class="text-xs text-muted mt-1" th:text="|Usia anak: ${p.usiaBulanSaatUkur} bulan|">
+                                    Usia anak: 24 bulan
+                                </p>
+                            </div>
+
+                            <span
+                                th:if="${hasil != null}"
+                                class="badge"
+                                th:classappend="${hasil.status.cssClass()}"
+                                th:text="${hasil.status.label()}"
+                            >
+                                Normal
+                            </span>
+
+                            <span th:unless="${hasil != null}" class="badge badge-info"> Belum dinilai </span>
+                        </div>
+
+                        <div class="grid grid-2 mt-4">
+                            <div>
+                                <p class="text-xs text-muted">Berat Badan</p>
+                                <h3 th:text="|${@formatUtil.angka(p.beratBadan)} kg|">10,5 kg</h3>
+                            </div>
+
+                            <div>
+                                <p class="text-xs text-muted">Tinggi Badan</p>
+                                <h3 th:text="|${@formatUtil.angka(p.tinggiBadan)} cm|">80,0 cm</h3>
+                            </div>
+                        </div>
+
+                        <div th:if="${p.catatan != null and !p.catatan.isBlank()}" class="mt-3">
+                            <p class="text-xs text-muted">Catatan</p>
+                            <p class="text-sm" th:text="${p.catatan}">Pengukuran rutin.</p>
+                        </div>
+
+                        <div th:if="${hasil != null}" class="mt-3">
+                            <p class="text-xs text-muted">Saran</p>
+                            <p class="text-sm" th:text="${hasil.saran}">Pertahankan pemantauan pertumbuhan anak.</p>
+                        </div>
+
+                        <div
+                            class="flex justify-end mt-3"
+                            style="border-top: 1px solid var(--color-border); padding-top: 12px"
+                        >
+                            <form th:action="@{/app/pengukuran/{id}/hapus(id=${p.id})}" method="post">
+                                <button
+                                    type="submit"
+                                    class="btn btn-danger btn-sm"
+                                    data-confirm="Hapus catatan pengukuran ini?"
+                                >
+                                    <i data-lucide="trash-2" style="width: 14px"></i>
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </body>
+</html>

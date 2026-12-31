@@ -3,6 +3,7 @@ package com.nutriku.pengukuran.entity;
 import com.nutriku.anak.entity.Anak;
 import com.nutriku.common.entity.BaseEntity;
 import com.nutriku.laporan.entity.PenilaianRisiko;
+import com.nutriku.laporan.service.PenghitungRisiko;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -101,5 +102,24 @@ public class Pengukuran extends BaseEntity {
     /** @param penilaian penilaian risiko untuk pengukuran ini */
     public void setPenilaian(PenilaianRisiko penilaian) {
         this.penilaian = penilaian;
+    }
+    
+    /**
+     * Menghitung usia anak dalam bulan saat pengukuran dilakukan.
+     *
+     * @return usia anak dalam bulan
+     */
+    
+    public int getUsiaBulanSaatUkur() {
+        return anak.hitungUsiaBulan(tanggalUkur);
+    }
+    
+    /**
+     * Melakukan penilaian risiko berdasarkan data pengukuran.
+     *
+     * @param penghitungRisiko layanan penghitung risiko
+     */
+    public void nilai(PenghitungRisiko penghitungRisiko) {
+        this.penilaian = penghitungRisiko.hitung(this);
     }
 }
