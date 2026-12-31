@@ -120,7 +120,9 @@
       <span th:if="${jumlahPengingatHariIni != null and jumlahPengingatHariIni > 0}"
             style="position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--color-primary-700);"></span>
     </button>
-    <div class="flex items-center gap-2">
+    <a class="flex items-center gap-2" style="color:inherit;text-decoration:none;"
+       th:href="${#authorization.expression('hasRole(''ORANG_TUA'')')} ? @{/app/profil} : null"
+       th:attr="aria-label=${#authorization.expression('hasRole(''ORANG_TUA'')')} ? 'Profil saya' : null">
       <div style="width:36px;height:36px;border-radius:50%;background:var(--color-primary-100);color:var(--color-primary-700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;"
            th:text="${currentUser != null ? currentUser.inisial : #strings.toUpperCase(#strings.substring(#authentication.name, 0, 1))}">SR</div>
       <div class="hidden" id="user-meta-desktop" style="line-height:1.2;">
@@ -130,7 +132,7 @@
           <span sec:authorize="hasRole('ADMIN')">Admin / Kader</span>
         </div>
       </div>
-    </div>
+    </a>
   </div>
 </header>
 
