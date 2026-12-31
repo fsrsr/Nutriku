@@ -16,8 +16,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Registrasi orang tua 3 langkah: akun, profil, lalu verifikasi OTP.
@@ -32,8 +30,6 @@ public class RegistrasiService {
 
     /** Jeda minimal sebelum kode boleh dikirim ulang, dalam detik. */
     public static final int DETIK_KIRIM_ULANG = 45;
-
-    private static final Pattern POLA_RW = Pattern.compile("RW\\s*\\.?\\s*0*(\\d{1,3})", Pattern.CASE_INSENSITIVE);
 
     private final UserRepository userRepository;
     private final OtpVerifikasiRepository otpRepository;
@@ -135,23 +131,12 @@ public class RegistrasiService {
         OtpVerifikasi otp = otpRepository.findFirstByEmailOrderByIdDesc(data.getEmail())
                 .filter(o -> !o.isTerpakai())
                 .orElseThrow(() -> new RegistrasiGagalException(null, "Kode OTP belum dikirim. Silakan kirim ulang kode."));
-        if (otp.isTerkunci()) {
-            throw new RegistrasiGagalException(null, "Kode salah 5 kali. Silakan kirim ulang kode OTP.");
-        }
-        if (otp.isKedaluwarsa(LocalDateTime.now(clock))) {
-            throw new RegistrasiGagalException(null, "Kode OTP sudah kedaluwarsa. Silakan kirim ulang kode.");
-        }
-        if (!otp.cocok(kode, passwordEncoder)) {
-            if (otp.isTerkunci()) {
-                throw new RegistrasiGagalException(null, "Kode salah 5 kali. Silakan kirim ulang kode OTP.");
-            }
-            throw new RegistrasiGagalException(null,
-                    "Kode OTP salah. Sisa percobaan: " + otp.getSisaPercobaan() + ".");
-        }
-        otp.tandaiTerpakai();
+        otp.periksa(kode, LocalDateTime.now(clock), passwordEncoder).ifPresent(pesan -> {
+            throw new RegistrasiGagalException(null, pesan);
+        });
         pastikanEmailBelumTerdaftar(data.getEmail());
         OrangTua orangTua = new OrangTua(data.getNama(), data.getEmail(), data.getPasswordHash(), data.getNoHp(),
-                data.getStatusPengguna(), data.getAlamat(), ambilRw(data.getAlamat()));
+                data.getStatusPengguna(), data.getAlamat(), OrangTua.rwDariAlamat(data.getAlamat()));
         return userRepository.save(orangTua);
     }
 
@@ -159,11 +144,5 @@ public class RegistrasiService {
         if (userRepository.existsByEmail(email)) {
             throw new RegistrasiGagalException("email", "Email sudah terdaftar. Silakan masuk.");
         }
-    }
-
-    /** Mengambil nomor RW dari teks alamat, contoh "Jl. Saturnus, RW 05" menjadi "05". */
-    private String ambilRw(String alamat) {
-        Matcher m = POLA_RW.matcher(alamat);
-        return m.find() ? String.format("%02d", Integer.parseInt(m.group(1))) : null;
     }
 }

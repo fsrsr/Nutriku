@@ -58,6 +58,7 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 - `mvnw.cmd clean verify`: 75 test lulus (20 baru: `AnakTest` 6, `AnakControllerTest` 14).
 - Uji manual oleh pengguna: tambah, edit, hapus, validasi tanggal, ganti anak aktif, akses anak milik orang lain (403), admin ditolak, tabel di phpMyAdmin, tampilan layar sempit.
 
+fitur/edukasi
 ## Tahap 8, Edukasi dan quiz (branch `fitur/edukasi`)
 
 **Yang dibuat**
@@ -84,3 +85,88 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 **Uji**
 - Unit test: `QuizTest` (7), `SoalTest` (5), `MateriTest` (7), `QuizSesiTest` (3).
 - Test MVC: `EdukasiControllerTest` (10), `KontenEdukasiControllerTest` (8).
+
+## Tahap 5, Jadwal dan reminder (branch `fitur/jadwal`)
+
+**Yang dibuat**
+- Package `jadwal`:
+  - Entity `Jadwal` (abstract, SINGLE_TABLE, diskriminator `tipe`), turunan `JadwalPosyandu` (`POSYANDU`, dengan atribut `namaKegiatan` tersinkron dengan `judul`) dan `JadwalImunisasi` (`IMUNISASI`, dengan `jenisImunisasi` dan `dosisKe >= 1`). Mendukung `isSudahLewat()` dan `isSudahLewat(LocalDateTime)`.
+  - Entity `Reminder` (abstract, SINGLE_TABLE, diskriminator `tipe`), turunan `ReminderSekali` (`SEKALI`) dan `ReminderBerulang` (`BERULANG`). Mendukung `isJatuhTempo(LocalDateTime)`, `isJatuhTempoPada(LocalDate)`, `hitungWaktuBerikutnya()`, `hitungWaktuBerikutnya(LocalDateTime)`, `aktifkan()`, `nonaktifkan()`, dan `waktuJatuhTempoSaat(LocalDateTime)`.
+  - Enum `Pengulangan` (`HARIAN`, `MINGGUAN`, `BULANAN`) dan `KategoriReminder` (`MAKAN`, `PENGUKURAN`, `LAINNYA`).
+  - Entity `LogPengingat` (tabel `log_pengingat` dengan unique constraint `(reminder_id, waktu_jatuh_tempo)`) dan `LogPengingatRepository` untuk catatan pemrosesan idempoten dan notifikasi pengingat in-app.
+  - Konfigurasi `JadwalSchedulingConfig` (`@EnableScheduling`, nonaktif di profil `test`) dan `ReminderScheduler` (`@Scheduled`) untuk memeriksa pengingat jatuh tempo secara berkala.
+  - Repository `JadwalRepository` dan `ReminderRepository` dengan `join fetch` untuk menghindari query N+1 serta query filter per anak dan daftar pengingat aktif/nonaktif.
+  - DTO `JadwalForm`, record `ItemPengingat`, record `HariKalender`, dan record `RingkasanJadwal`.
+  - `JadwalService`: validasi domain lengkap, simpan dari form terpadu, detail dengan cek kepemilikan, edit jadwal dan edit pengingat (termasuk ganti periode pengulangan dan peralihan `ReminderSekali` ke/dari `ReminderBerulang`), aktif/nonaktif pengingat (menolak pengaktifan ulang `ReminderSekali` yang sudah lewat), hapus jadwal dan hapus pengingat beserta riwayat lognya, `prosesReminderJatuhTempo()` yang idempoten, manajemen notifikasi in-app, `semuaPengingat(orangTua, dari)`, `pengingatHariIni(orangTua)`, `ringkasanHalaman(email)`, dan `buatKalender(email, bulan, anakId, tanggalDipilih)`.
+  - `JadwalController` (`/app/jadwal`): kalender bulanan interaktif, filter tab (`semua`/`jadwal`/`reminder`), filter anak (`anakId`), filter tanggal (`tanggal`), modal tambah/edit/detail, endpoint detail (`/jadwal/{id}`, `/reminder/{id}`), toggle aktif/nonaktif (`/reminder/{id}/toggle`), hapus, pemeriksaan jatuh tempo manual (`/proses-sekarang`), dan tandai notifikasi dibaca (`/notifikasi/{id}/baca`, `/notifikasi/baca-semua`).
+- Template `app/jadwal.html` dan skrip `static/js/jadwal.js`: ringkasan KPI, banner notifikasi pengingat in-app, filter tab dan anak, kalender bulanan dengan tanggal yang bisa diklik, kartu jadwal dan pengingat dengan status, modal tambah/edit dinamis, serta modal detail jadwal dan detail pengingat lengkap dengan informasi pengulangan dan riwayat pemrosesan.
+
+**File di luar package jadwal yang diubah**
+- `GlobalControllerAdvice`: menambahkan `pengingatHariIni` dan `jumlahPengingatHariIni` ke model halaman `/app/**` untuk lonceng topbar (dari commit awal Tahap 5).
+- `layout/fragments.html`: menambahkan titik penanda pada ikon lonceng jika ada pengingat hari ini (dari commit awal Tahap 5).
+- `DataSeeder`: mengisi 4 jadwal dan pengingat contoh untuk Siti Rahma mengikuti `state.schedules` di prototype (jika tabel `jadwal` dan `reminder` masih kosong).
+
+**Keputusan desain**
+- Pemisahan penyimpanan mengikuti PRD F-07 dan ERD: kategori Posyandu dan Imunisasi masuk tabel `jadwal` (wajib memilih anak), sedangkan Makan, Pengukuran, dan Lainnya masuk tabel `reminder` (anak opsional, mendukung pengulangan).
+- Penyelarasan dengan `design/class-diagram.drawio` dan proposal: menambahkan atribut `namaKegiatan` di `JadwalPosyandu`, metode `isSudahLewat()`, `isJatuhTempo(LocalDateTime)`, `hitungWaktuBerikutnya()`, dan `aktifkan()` sambil tetap mempertahankan kompatibilitas dengan `04-CLASS-DESIGN.md` lewat method overloading.
+- `ReminderBerulang.hitungWaktuBerikutnya()` menghitung dari tanggal awal dengan `plusMonths(n)` sehingga pengingat bulanan tanggal 31 otomatis menyesuaikan ke 28/29 Februari atau 30 April lalu kembali ke tanggal 31 pada bulan 31 hari.
+- Pemrosesan pengingat menggunakan Spring Scheduler (`ReminderScheduler`) dan tabel `log_pengingat` agar tidak terjadi pemrosesan ganda, `ReminderSekali` otomatis nonaktif setelah diproses, `ReminderBerulang` tetap aktif tanpa menggeser tanggal acuan, dan pengingat nonaktif dilewati. Notifikasi tampil di dalam aplikasi (in-app), bukan melalui SMS/WhatsApp/email.
+- Pemeriksaan kepemilikan di `JadwalService`: jadwal dicek melalui `orangTua.memiliki(jadwal.getAnak())`, reminder dicek melalui `pemilik.getId()`, dan notifikasi dicek melalui `log.getReminder().getPemilik().getId()`. Data tidak ada menghasilkan 404, data milik orang lain menghasilkan 403.
+
+**Uji**
+- `mvnw.cmd clean verify`: 101 test lulus (26 test pada modul jadwal: `JadwalDanReminderTest` 9, `JadwalControllerTest` 13, `ReminderSchedulerTest` 4).
+
+## Tahap 7, Cek nutrisi (branch `fitur/nutrisi`)
+
+**Yang dibuat**
+- Package `nutrisi`: entity `Makanan` dan `KomposisiBahan`, kelas `AkgBalita`, `MakananRepository`, `KomposisiBahanRepository`, `NutrisiService`, `NutrisiController` (`/app/nutrisi`), `NutrisiApiController` (`GET /api/nutrisi/cari`), `KontenNutrisiController` (`/admin/konten/bahan`), `SeederNutrisi`.
+- DTO: `HitungNutrisiForm`, `BarisBahanForm`, `HasilNutrisi`, `RincianBahan`, `PresetMakanan`, `BahanForm`.
+- Template `app/nutrisi.html`, `admin/konten-bahan.html`, skrip `static/js/nutrisi.js`. `admin/fragmen-konten.html` isinya sama persis dengan di `fitur/edukasi` (tab bersama Kelola Konten).
+- `SecurityConfig`: satu baris, `/api/nutrisi/**` hanya ORANG_TUA.
+- Seeder: 9 bahan dan 4 preset makanan sesuai prototype (hanya jika tabel kosong).
+
+**Keputusan desain**
+- Perhitungan gizi selalu di server (`NutrisiService.hitung` membuat `Makanan` sementara lalu memanggil `hitungTotalGizi()`). `nutrisi.js` hanya mengirim ulang form dan mengganti hasil, jadi tidak ada logika gizi di JavaScript.
+- Keadaan kalkulator ada di form (tidak disimpan di server). Input tidak valid dikoreksi di DTO (gram kosong atau negatif menjadi 0, porsi dibatasi 1 sampai 50), seperti perilaku prototype.
+- Kolom angka yang dikosongkan pengguna (gram atau porsi) tidak boleh menyebabkan HTTP 400. `NutrisiController.aturPengikat` (`@InitBinder("form")`) memasang `PenyuntingAngkaLonggar` untuk tipe `double` dan `int`: kosong atau bukan angka menjadi 0, koma desimal ("12,5") dibaca, lalu setter DTO mengoreksi ke batas wajar.
+- Gramasi di komposisi adalah gramasi satu porsi. Total gizi dan total berat dikali jumlah porsi (PRD F-09).
+- `Makanan.ubahGramasi` dan `hapusBahan` tersedia dengan indeks (class design) dan dengan objek `BahanMakanan` (class diagram proposal).
+- Persentase progress bar memakai `AkgBalita` (AKG balita 1 sampai 3 tahun). Prototype memakai pembagi kasar, jadi angkanya sedikit berbeda.
+- Bahan yang masih dipakai preset (atau menu, lewat `DataIntegrityViolationException`) tidak bisa dihapus dan tampil sebagai pesan gagal.
+
+**Catatan untuk tahap lain**
+- Tahap 6 (menu): `BahanMakanan` sudah ada di `main` sejak kerangka bersama. Seeder menu harus berjalan setelah `SeederNutrisi` jika membutuhkan bahan.
+- Tahap 8 dan 6 memakai file tab bersama `admin/fragmen-konten.html`. Jika berbeda isi, samakan sebelum merge.
+
+**Uji**
+- Test baru: `MakananTest`, `AkgBalitaTest`, `HitungNutrisiFormTest`, `PenyuntingAngkaLonggarTest`, `NutrisiControllerTest`, `KontenNutrisiControllerTest`. Jalankan `mvnw.cmd clean verify`.
+
+## Tambahan: Profil orang tua (branch `fitur/profil`)
+
+**Latar belakang**
+- Saat uji integrasi, tab Ibu Menyusui di Rekomendasi Menu meminta berat badan ibu, tetapi tidak ada halaman untuk mengisinya. Kolom `berat_badan_ibu` selalu kosong.
+- Tim setuju menambah halaman profil (dicatat sebagai F-02a di `docs/01-PRD.md`). Fitur lain tidak perlu diubah karena semua relasi data memakai id pengguna, bukan email.
+
+**Yang dibuat**
+- `auth/controller/ProfilController`: `GET/POST /app/profil`, `POST /app/profil/sandi`, `POST /app/profil/email`, `POST /app/profil/email/verifikasi`, `POST /app/profil/email/batal`.
+- `auth/dto`: `ProfilEditForm`, `GantiSandiForm`, `GantiEmailForm`. `auth/service/ProfilGagalException`.
+- Template `app/profil.html` (kartu Data Diri, Ganti Kata Sandi, Ganti Email).
+
+**File yang diubah**
+- `PenggunaService`: `cariOrangTua`, `ubahProfil`, `gantiSandi`, `mintaGantiEmail`, `verifikasiGantiEmail`.
+- `OrangTua`: method domain `perbaruiProfil` (RW dihitung ulang, BB ibu dikosongkan jika bukan ibu menyusui) dan `rwDariAlamat` (dipindah dari `RegistrasiService`).
+- `OtpVerifikasi`: method `periksa` (terkunci, kedaluwarsa, cocok) dipakai bersama oleh registrasi dan ganti email, jadi aturan OTP hanya ditulis sekali.
+- `RegistrasiService`: memakai `OtpVerifikasi.periksa` dan `OrangTua.rwDariAlamat`.
+- `layout/fragments.html`: avatar dan nama di topbar menjadi tautan ke `/app/profil` untuk orang tua.
+- `DataSeeder`: berat badan ibu contoh untuk Siti (55 kg) dan Lilis (52 kg). Hanya berlaku untuk database baru; database lama bisa diisi lewat halaman profil.
+
+**Keputusan desain**
+- Ganti kata sandi dan ganti email wajib memasukkan kata sandi saat ini.
+- Email baru diverifikasi OTP agar tidak bisa diganti ke alamat milik orang lain atau salah ketik. Setelah kode benar, sesi login diganti ke email baru (`HttpSessionSecurityContextRepository`), jadi pengguna tidak perlu login ulang. Cookie "Ingat saya" lama otomatis tidak berlaku.
+- Field berat badan ibu selalu tampil dengan keterangan "isi jika Anda ibu menyusui", tanpa JavaScript tambahan. Aturan pengosongan ada di entity.
+
+**Uji**
+- `mvnw.cmd clean verify`: 89 test lulus (14 baru: `ProfilControllerTest` 10, `UserTest` +2, `OtpVerifikasiTest` +2).
+- Uji browser (H2, profil `dev,stub`): buka profil dari avatar, ganti email dengan OTP dari log lalu halaman Data Anak tetap terbuka dengan email baru, tampilan 1280px dan 375px rapi.
+main 
+

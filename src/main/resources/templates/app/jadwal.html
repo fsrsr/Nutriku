@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Jadwal &amp; Reminder</title>
+  <style>
+      .jadwal-kpi-card { padding: 16px; }
+      .jadwal-kpi-card .kpi-value { font-size: 26px; font-weight: 800; line-height: 1.2; margin: 4px 0 2px; color: var(--color-text-primary); }
+      .jadwal-kpi-card .kpi-label { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+      .jadwal-kpi-card .kpi-sub { font-size: 11.5px; color: var(--color-text-muted); }
+
+      .jadwal-filter-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap; padding: 14px 18px;
+      }
+
+      a.cal-cell {
+        color: inherit; text-decoration: none; cursor: pointer;
+        transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+      }
+      a.cal-cell:hover {
+        border-color: var(--color-primary-400, var(--color-primary-500));
+        background: var(--color-primary-50);
+      }
+      a.cal-cell.cal-selected {
+        border-color: var(--color-primary-700);
+        box-shadow: 0 0 0 2px var(--color-primary-100);
+        font-weight: 700;
+      }
+
+      .cal-legend {
+        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+        margin-top: 14px; padding-top: 12px;
+        border-top: 1px solid var(--color-border);
+        font-size: 12px; color: var(--color-text-secondary);
+      }
+      .cal-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+      .cal-swatch {
+        width: 12px; height: 12px; border-radius: 4px; display: inline-block;
+        border: 1px solid var(--color-border);
+      }
+
+      .jadwal-item {
+        padding: 14px; border-radius: 14px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        display: flex; flex-direction: column; gap: 10px;
+        transition: border-color 0.15s;
+      }
+      .jadwal-item:hover { border-color: var(--color-primary-200); }
+      .jadwal-item.is-nonaktif { opacity: 0.72; background: var(--color-background); }
+      .jadwal-item-head {
+        display: flex; align-items: flex-start; gap: 12px;
+      }
+      .jadwal-item-icon {
+        width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .jadwal-item-icon.icon-jadwal { background: var(--color-secondary-50); color: var(--color-secondary-700); }
+      .jadwal-item-icon.icon-imunisasi { background: var(--color-primary-50); color: var(--color-primary-700); }
+      .jadwal-item-icon.icon-reminder { background: var(--color-accent-50); color: #85513D; }
+
+      .jadwal-item-actions {
+        display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        padding-top: 8px; border-top: 1px dashed var(--color-border);
+      }
+      .jadwal-item-actions form { display: inline-flex; }
+
+      .detail-grid {
+        display: grid; grid-template-columns: 1fr; gap: 10px;
+      }
+      @media (min-width: 480px) {
+        .detail-grid { grid-template-columns: 1fr 1fr; }
+      }
+      .detail-box {
+        padding: 10px 12px; border-radius: 10px;
+        background: var(--color-background);
+        border: 1px solid var(--color-border);
+      }
+      .detail-box-label {
+        font-size: 11.5px; font-weight: 600; color: var(--color-text-muted);
+        margin-bottom: 3px;
+      }
+      .detail-box-val {
+        font-size: 13.5px; font-weight: 600; color: var(--color-text-primary);
+      }
+      .notif-row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px;
+        background: var(--color-surface); border: 1px solid var(--color-primary-100);
+      }
+    </style>
+</head>
+<body>
+<main layout:fragment="content">
+  <!-- Header halaman -->
+  <div class="card-header">
+    <div>
+      <h2>Jadwal &amp; Pengingat</h2>
+      <p class="text-sm text-muted">Kelola jadwal posyandu, imunisasi, dan pengingat rutin tumbuh kembang anak.</p>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter}, tambah='jadwal')}"
+         class="btn btn-primary btn-sm">
+        <i data-lucide="calendar-plus" style="width:15px;"></i> Tambah Jadwal
+      </a>
+      <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter}, tambah='reminder')}"
+         class="btn btn-secondary btn-sm">
+        <i data-lucide="bell-plus" style="width:15px;"></i> Tambah Reminder
+      </a>
+      <form th:action="@{/app/jadwal/proses-sekarang}" method="post" style="display:inline-flex;">
+        <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+        <input type="hidden" name="tab" th:value="${tabAktif}" />
+        <input type="hidden" name="anakIdFilter" th:if="${anakIdFilter != null}" th:value="${anakIdFilter}" />
+        <input type="hidden" name="tanggalFilter" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+        <button type="submit" class="btn btn-outline btn-sm" title="Periksa pengingat yang sudah jatuh tempo sekarang">
+          <i data-lucide="refresh-cw" style="width:14px;"></i> Periksa Jatuh Tempo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ringkasan KPI -->
+  <div class="grid grid-4 mb-4">
+    <div class="card jadwal-kpi-card">
+      <div class="kpi-label">Total Jadwal Anak</div>
+      <div class="kpi-value" th:text="${ringkasan.totalJadwal}">0</div>
+      <div class="kpi-sub">Posyandu &amp; Imunisasi</div>
+    </div>
+    <div class="card jadwal-kpi-card">
+      <div class="kpi-label">Reminder Aktif</div>
+      <div class="kpi-value" th:text="${ringkasan.reminderAktif}">0</div>
+      <div class="kpi-sub">Sekali &amp; Berulang</div>
+    </div>
+    <div class="card card-pink jadwal-kpi-card">
+      <div class="kpi-label">Jatuh Tempo Hari Ini</div>
+      <div class="kpi-value" th:text="${ringkasan.jatuhTempoHariIni}">0</div>
+      <div class="kpi-sub">Jadwal &amp; Pengingat</div>
+    </div>
+    <div class="card jadwal-kpi-card">
+      <div class="kpi-label">Lewat / Nonaktif</div>
+      <div class="kpi-value" th:text="${ringkasan.sudahLewatAtauNonaktif}">0</div>
+      <div class="kpi-sub">Sudah berlalu atau dimatikan</div>
+    </div>
+  </div>
+
+  <!-- Banner notifikasi in-app dari scheduler -->
+  <div th:if="${!#lists.isEmpty(notifikasiBelumDibaca)}" class="card card-pink mb-4">
+    <div class="card-header" style="margin-bottom:10px;">
+      <div class="flex items-center gap-2">
+        <i data-lucide="bell-ring" style="width:18px;color:var(--color-primary-700);"></i>
+        <div>
+          <h3 style="font-size:15px;">Notifikasi Pengingat Jatuh Tempo</h3>
+          <p class="text-xs text-muted">Pengingat yang waktunya telah tiba dicatat otomatis di dalam aplikasi.</p>
+        </div>
+      </div>
+      <form th:action="@{/app/jadwal/notifikasi/baca-semua}" method="post">
+        <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+        <input type="hidden" name="tab" th:value="${tabAktif}" />
+        <input type="hidden" name="anakIdFilter" th:if="${anakIdFilter != null}" th:value="${anakIdFilter}" />
+        <input type="hidden" name="tanggalFilter" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+        <button type="submit" class="btn btn-outline btn-sm">Tandai Semua Dibaca</button>
+      </form>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div th:each="notif : ${notifikasiBelumDibaca}" class="notif-row">
+        <div style="min-width:0;">
+          <div class="text-sm" style="font-weight:600;" th:text="${notif.pesan}">Pengingat Makan: Makan Siang</div>
+          <div class="text-xs text-muted" th:text="|Jatuh tempo: ${@formatUtil.tanggalWaktu(notif.waktuJatuhTempo)}|">Jatuh tempo: 15 Jan 2026, 12.00</div>
+        </div>
+        <form th:action="@{/app/jadwal/notifikasi/{id}/baca(id=${notif.id})}" method="post" style="flex-shrink:0;">
+          <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+          <input type="hidden" name="tab" th:value="${tabAktif}" />
+          <input type="hidden" name="anakIdFilter" th:if="${anakIdFilter != null}" th:value="${anakIdFilter}" />
+          <input type="hidden" name="tanggalFilter" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+          <button type="submit" class="btn btn-ghost btn-sm">Tandai Dibaca</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bar filter tab, anak, dan tanggal -->
+  <div class="card jadwal-filter-bar mb-4">
+    <div class="tabs" role="tablist" aria-label="Filter jenis tampilan">
+      <a th:href="@{/app/jadwal(bulan=${bulanAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter})}"
+         class="tab-btn" th:classappend="${tabAktif == 'semua'} ? 'active'">Semua</a>
+      <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab='jadwal', anakId=${anakIdFilter}, tanggal=${tanggalFilter})}"
+         class="tab-btn" th:classappend="${tabAktif == 'jadwal'} ? 'active'">Jadwal Anak</a>
+      <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab='reminder', anakId=${anakIdFilter}, tanggal=${tanggalFilter})}"
+         class="tab-btn" th:classappend="${tabAktif == 'reminder'} ? 'active'">Reminder</a>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <form th:action="@{/app/jadwal}" method="get" class="flex items-center gap-2">
+        <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+        <input type="hidden" name="tab" th:if="${tabAktif != 'semua'}" th:value="${tabAktif}" />
+        <input type="hidden" name="tanggal" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+        <label for="filter-anak" class="text-xs text-muted" style="font-weight:600;">Filter Anak:</label>
+        <select id="filter-anak" name="anakId" class="select pilih-anak" data-auto-submit>
+          <option value="">Semua Anak</option>
+          <option th:each="a : ${daftarAnak}" th:value="${a.id}" th:text="${a.nama}"
+                  th:selected="${anakIdFilter != null and anakIdFilter == a.id}">Aisyah</option>
+        </select>
+      </form>
+
+      <a th:if="${tanggalFilter != null}"
+         th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter})}"
+         class="chip active" title="Klik untuk hapus filter tanggal">
+        <span th:text="|Tanggal: ${@formatUtil.tanggal(tanggalFilter)}|">Tanggal: 15 Jan 2026</span> &times;
+      </a>
+    </div>
+  </div>
+
+  <!-- Grid utama: Kalender + Daftar -->
+  <div class="grid grid-2" style="align-items:start;">
+    <!-- Kalender bulanan -->
+    <div class="card">
+      <div class="card-header">
+        <a th:href="@{/app/jadwal(bulan=${bulanSebelumnya}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter})}"
+           class="btn-icon btn-outline" aria-label="Bulan sebelumnya">
+          <i data-lucide="chevron-left" style="width:16px;"></i>
+        </a>
+        <h3 th:text="${labelBulan}">November 2026</h3>
+        <a th:href="@{/app/jadwal(bulan=${bulanBerikutnya}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter})}"
+           class="btn-icon btn-outline" aria-label="Bulan berikutnya">
+          <i data-lucide="chevron-right" style="width:16px;"></i>
+        </a>
+      </div>
+      <div class="cal-grid">
+        <div th:each="hari : ${namaHari}" class="cal-day-name" th:text="${hari}">Min</div>
+        <th:block th:each="sel : ${kalender}">
+          <div th:if="${sel.tanggal == null}"></div>
+          <a th:if="${sel.tanggal != null}"
+             th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${sel.dipilih ? null : sel.tanggalPenuh})}"
+             class="cal-cell"
+             th:classappend="${(sel.hariIni ? 'today ' : '') + (sel.adaJadwal ? 'has-event ' : '') + (sel.dipilih ? 'cal-selected' : '')}">
+            <span th:text="${sel.tanggal}">1</span>
+            <span th:if="${sel.adaJadwal}" class="cal-dot"></span>
+          </a>
+        </th:block>
+      </div>
+      <div class="cal-legend">
+        <span class="cal-legend-item">
+          <span class="cal-swatch" style="background:var(--color-primary-50);border-color:var(--color-primary-200);"></span> Hari ini
+        </span>
+        <span class="cal-legend-item">
+          <span class="cal-swatch" style="background:var(--color-secondary-50);"></span> Ada jadwal/pengingat
+        </span>
+        <span class="cal-legend-item">
+          <span class="cal-swatch" style="border-color:var(--color-primary-700);background:#fff;"></span> Klik tanggal untuk filter
+        </span>
+      </div>
+    </div>
+
+    <!-- Daftar jadwal & pengingat -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 th:text="${tabAktif == 'jadwal' ? 'Daftar Jadwal Anak' : (tabAktif == 'reminder' ? 'Daftar Pengingat (Reminder)' : 'Daftar Jadwal &amp; Pengingat')}">Daftar Pengingat</h3>
+          <p th:if="${tanggalFilter != null}" class="text-xs text-muted"
+             th:text="|Menampilkan kegiatan pada ${@formatUtil.tanggalPanjang(tanggalFilter)}|">Menampilkan kegiatan pada 15 Januari 2026</p>
+        </div>
+        <span class="badge badge-info" th:text="|${#lists.size(daftarPengingat)} item|">0 item</span>
+      </div>
+
+      <div th:if="${#lists.isEmpty(daftarPengingat)}" style="text-align:center;padding:32px 16px;">
+        <p class="text-sm text-muted"
+           th:text="${tanggalFilter != null or anakIdFilter != null or tabAktif != 'semua'
+               ? 'Tidak ada jadwal atau pengingat yang sesuai dengan filter saat ini.'
+               : 'Belum ada jadwal atau pengingat tersimpan.'}">Belum ada jadwal atau pengingat tersimpan.</p>
+        <div class="flex items-center justify-between gap-2 mt-3" style="justify-content:center;flex-wrap:wrap;">
+          <a th:if="${tanggalFilter != null or anakIdFilter != null or tabAktif != 'semua'}"
+             th:href="@{/app/jadwal(bulan=${bulanAktif})}" class="btn btn-outline btn-sm">Tampilkan Semua</a>
+          <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tambah='jadwal')}" class="btn btn-primary btn-sm">
+            <i data-lucide="plus" style="width:15px;"></i> Buat Jadwal
+          </a>
+          <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tambah='reminder')}" class="btn btn-secondary btn-sm">
+            <i data-lucide="bell-plus" style="width:15px;"></i> Buat Reminder
+          </a>
+        </div>
+      </div>
+
+      <div th:unless="${#lists.isEmpty(daftarPengingat)}" style="display:flex;flex-direction:column;gap:12px;">
+        <div th:each="item : ${daftarPengingat}" class="jadwal-item"
+             th:classappend="${!item.aktif} ? 'is-nonaktif'">
+          <div class="jadwal-item-head">
+            <div class="jadwal-item-icon"
+                 th:classappend="${item.dariJadwal ? (item.kategori == 'Imunisasi' ? 'icon-imunisasi' : 'icon-jadwal') : 'icon-reminder'}">
+              <i th:attr="data-lucide=${item.ikon}" style="width:18px;height:18px;"></i>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div class="flex items-center gap-2 flex-wrap">
+                <strong th:text="${item.judul}" style="font-size:14.5px;">Kunjungan Posyandu RW 05</strong>
+                <span class="badge"
+                      th:classappend="${item.dariJadwal ? (item.kategori == 'Imunisasi' ? 'badge-pink' : 'badge-sage') : 'badge-peach'}"
+                      th:text="${item.kategori}">Posyandu</span>
+
+                <!-- Status badge untuk Jadwal -->
+                <th:block th:if="${item.dariJadwal}">
+                  <span th:if="${item.sudahLewat}" class="badge badge-berisiko">Sudah Lewat</span>
+                  <span th:if="${!item.sudahLewat and item.jatuhTempo}" class="badge badge-waspada">Hari Ini</span>
+                  <span th:if="${!item.sudahLewat and !item.jatuhTempo}" class="badge badge-normal">Akan Datang</span>
+                </th:block>
+
+                <!-- Status badge untuk Reminder -->
+                <th:block th:unless="${item.dariJadwal}">
+                  <span th:if="${!item.aktif}" class="badge badge-info">Nonaktif</span>
+                  <span th:if="${item.aktif and item.jatuhTempo}" class="badge badge-waspada">Jatuh Tempo</span>
+                  <span th:if="${item.aktif and !item.jatuhTempo and item.sudahLewat}" class="badge badge-berisiko">Sudah Lewat</span>
+                  <span th:if="${item.aktif and !item.jatuhTempo and !item.sudahLewat}" class="badge badge-normal">Aktif</span>
+                </th:block>
+              </div>
+
+              <div class="text-xs text-muted mt-2">
+                <span th:if="${item.dariReminder and item.aktif and !item.sudahLewat}"
+                      th:text="|Berikutnya: ${@formatUtil.tanggal(item.waktu.toLocalDate())} • Pukul ${@formatUtil.jam(item.waktu)}|">Berikutnya: 30 Nov 2026 • Pukul 08.30</span>
+                <span th:unless="${item.dariReminder and item.aktif and !item.sudahLewat}"
+                      th:text="|${@formatUtil.tanggal(item.waktu.toLocalDate())} • Pukul ${@formatUtil.jam(item.waktu)}|">30 Nov 2026 • Pukul 08.30</span>
+                <span th:if="${item.namaAnak != null}" th:text="| • ${item.namaAnak}|"> • Aisyah</span>
+                <span th:if="${item.namaAnak == null and item.dariReminder}"> • Umum</span>
+              </div>
+
+              <div th:if="${item.keterangan != null}" class="text-xs text-muted" style="margin-top:4px;" th:text="${item.keterangan}">
+                Posyandu Melati RW 05
+              </div>
+            </div>
+          </div>
+
+          <div class="jadwal-item-actions">
+            <!-- Aksi untuk Jadwal -->
+            <th:block th:if="${item.dariJadwal}">
+              <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter}, detailJadwal=${item.id})}"
+                 class="btn btn-outline btn-sm">Detail</a>
+              <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter}, editJadwal=${item.id})}"
+                 class="btn btn-ghost btn-sm">Edit</a>
+              <form th:action="@{/app/jadwal/jadwal/{id}/hapus(id=${item.id})}" method="post">
+                <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+                <input type="hidden" name="tab" th:if="${tabAktif != 'semua'}" th:value="${tabAktif}" />
+                <input type="hidden" name="anakIdFilter" th:if="${anakIdFilter != null}" th:value="${anakIdFilter}" />
+                <input type="hidden" name="tanggalFilter" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+                <button type="submit" class="btn btn-danger btn-sm"
+                        data-confirm="Hapus jadwal ini?">Hapus</button>
+              </form>
+            </th:block>
+
+            <!-- Aksi untuk Reminder -->
+            <th:block th:unless="${item.dariJadwal}">
+              <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter}, detailReminder=${item.id})}"
+                 class="btn btn-outline btn-sm">Detail</a>
+              <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter}, editReminder=${item.id})}"
+                 class="btn btn-ghost btn-sm">Edit</a>
+              <form th:action="@{/app/jadwal/reminder/{id}/toggle(id=${item.id})}" method="post">
+                <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+                <input type="hidden" name="tab" th:if="${tabAktif != 'semua'}" th:value="${tabAktif}" />
+                <input type="hidden" name="anakIdFilter" th:if="${anakIdFilter != null}" th:value="${anakIdFilter}" />
+                <input type="hidden" name="tanggalFilter" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${item.aktif ? 'btn-outline' : 'btn-secondary'}"
+                        th:text="${item.aktif ? 'Nonaktifkan' : 'Aktifkan'}">Nonaktifkan</button>
+              </form>
+              <form th:action="@{/app/jadwal/reminder/{id}/hapus(id=${item.id})}" method="post">
+                <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+                <input type="hidden" name="tab" th:if="${tabAktif != 'semua'}" th:value="${tabAktif}" />
+                <input type="hidden" name="anakIdFilter" th:if="${anakIdFilter != null}" th:value="${anakIdFilter}" />
+                <input type="hidden" name="tanggalFilter" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+                <button type="submit" class="btn btn-danger btn-sm"
+                        data-confirm="Hapus pengingat ini?">Hapus</button>
+              </form>
+            </th:block>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Jadwal & Pengingat -->
+  <div id="modal-jadwal" class="modal-overlay" th:classappend="${modalTerbuka} ? 'show'">
+    <div class="modal">
+      <form th:action="${modeEdit == 'JADWAL'} ? @{/app/jadwal/jadwal/{id}(id=${idEdit})} : (${modeEdit == 'REMINDER'} ? @{/app/jadwal/reminder/{id}(id=${idEdit})} : @{/app/jadwal})"
+            th:object="${jadwalForm}" method="post" novalidate style="display:contents;">
+        <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+        <input type="hidden" name="tab" th:if="${tabAktif != 'semua'}" th:value="${tabAktif}" />
+        <input type="hidden" name="anakIdFilter" th:if="${anakIdFilter != null}" th:value="${anakIdFilter}" />
+        <input type="hidden" name="tanggalFilter" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+
+        <div class="modal-head">
+          <h3 th:text="${modeEdit == 'JADWAL' ? 'Edit Jadwal Anak'
+              : (modeEdit == 'REMINDER' ? 'Edit Pengingat' : 'Tambah Jadwal &amp; Pengingat')}">Tambah Jadwal &amp; Pengingat</h3>
+          <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter})}"
+             class="btn-icon" aria-label="Tutup">
+            <i data-lucide="x" style="width:18px;height:18px;"></i>
+          </a>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="judul">Nama Kegiatan <span class="req">*</span></label>
+            <input th:field="*{judul}" class="input" placeholder="Contoh: Posyandu Bulanan" maxlength="150" />
+            <div class="form-error show" th:if="${#fields.hasErrors('judul')}" th:errors="*{judul}">Nama kegiatan wajib diisi.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="kategori">Kategori <span class="req">*</span></label>
+            <!-- Mode edit Jadwal: kategori dikunci sesuai turunan (Posyandu / Imunisasi) -->
+            <th:block th:if="${modeEdit == 'JADWAL'}">
+              <input type="hidden" th:field="*{kategori}" data-kategori-jadwal />
+              <div>
+                <span class="badge"
+                      th:classappend="${jadwalForm.kategoriImunisasi ? 'badge-pink' : 'badge-sage'}"
+                      th:text="${jadwalForm.kategoriImunisasi ? 'Imunisasi' : 'Posyandu'}">Posyandu</span>
+              </div>
+            </th:block>
+
+            <!-- Mode edit Reminder: hanya kategori Reminder -->
+            <select th:if="${modeEdit == 'REMINDER'}" th:field="*{kategori}" class="select" data-kategori-jadwal>
+              <option th:each="k : ${pilihanKategoriReminder}" th:value="${k.name()}" th:text="${k.label}">Makan</option>
+            </select>
+
+            <!-- Mode tambah baru: seluruh kategori -->
+            <select th:if="${modeEdit == null}" th:field="*{kategori}" class="select" data-kategori-jadwal>
+              <option value="POSYANDU">Posyandu</option>
+              <option value="IMUNISASI">Imunisasi</option>
+              <option value="MAKAN">Makan (Pengingat)</option>
+              <option value="PENGUKURAN">Pengukuran (Pengingat)</option>
+              <option value="LAINNYA">Lainnya (Pengingat)</option>
+            </select>
+            <div class="form-error show" th:if="${#fields.hasErrors('kategori')}" th:errors="*{kategori}">Kategori tidak valid.</div>
+          </div>
+
+          <div class="grid grid-2" style="gap:10px;">
+            <div class="form-group">
+              <label class="form-label" for="tanggal">Tanggal <span class="req">*</span></label>
+              <input th:field="*{tanggal}" type="date" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('tanggal')}" th:errors="*{tanggal}">Tanggal wajib diisi.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="jam">Jam <span class="req">*</span></label>
+              <input th:field="*{jam}" type="time" class="input" />
+              <div class="form-error show" th:if="${#fields.hasErrors('jam')}" th:errors="*{jam}">Jam wajib diisi.</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="anakId">
+              Anak <span class="req" data-tanda-anak-wajib>*</span>
+            </label>
+            <select th:field="*{anakId}" class="select">
+              <option value="">-- Pilih Anak (opsional untuk pengingat) --</option>
+              <option th:each="a : ${daftarAnak}" th:value="${a.id}" th:text="${a.nama}">Aisyah</option>
+            </select>
+            <div class="form-error show" th:if="${#fields.hasErrors('anakId')}" th:errors="*{anakId}">Pilih anak terlebih dahulu.</div>
+          </div>
+
+          <!-- Field khusus Imunisasi -->
+          <div data-khusus-imunisasi class="grid grid-2" style="gap:10px;">
+            <div class="form-group">
+              <label class="form-label" for="jenisImunisasi">Jenis Imunisasi</label>
+              <input th:field="*{jenisImunisasi}" class="input" placeholder="Contoh: Campak, DPT, Polio" maxlength="100" />
+              <div class="form-error show" th:if="${#fields.hasErrors('jenisImunisasi')}" th:errors="*{jenisImunisasi}">Jenis imunisasi tidak valid.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dosisKe">Dosis Ke-</label>
+              <input th:field="*{dosisKe}" type="number" min="1" max="20" class="input" placeholder="Contoh: 1" />
+              <div class="form-error show" th:if="${#fields.hasErrors('dosisKe')}" th:errors="*{dosisKe}">Dosis tidak valid.</div>
+            </div>
+          </div>
+
+          <!-- Field khusus Jadwal (Posyandu & Imunisasi) -->
+          <div data-khusus-jadwal>
+            <div class="form-group">
+              <label class="form-label" for="lokasi">Lokasi</label>
+              <input th:field="*{lokasi}" class="input" placeholder="Contoh: Posyandu Melati RW 05" maxlength="150" />
+              <div class="form-error show" th:if="${#fields.hasErrors('lokasi')}" th:errors="*{lokasi}">Lokasi maksimal 150 karakter.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="catatan">Catatan</label>
+              <input th:field="*{catatan}" class="input" placeholder="Contoh: Bawa buku KIA / KMS" maxlength="300" />
+              <div class="form-error show" th:if="${#fields.hasErrors('catatan')}" th:errors="*{catatan}">Catatan maksimal 300 karakter.</div>
+            </div>
+          </div>
+
+          <!-- Field khusus Reminder (Makan, Pengukuran, Lainnya) -->
+          <div data-khusus-reminder class="form-group">
+            <label class="form-label" for="pengulangan">Periode Pengulangan</label>
+            <select th:field="*{pengulangan}" class="select" data-pengulangan-jadwal>
+              <option value="SEKALI">Sekali (otomatis selesai setelah jatuh tempo)</option>
+              <option th:each="p : ${pilihanPengulangan}" th:value="${p.name()}" th:text="${p.label}">Harian</option>
+            </select>
+            <div class="form-error show" th:if="${#fields.hasErrors('pengulangan')}" th:errors="*{pengulangan}">Pola pengulangan tidak valid.</div>
+            <p class="text-xs text-muted" data-info-pengulangan>
+              Pengingat sekali hanya dijalankan satu kali pada tanggal dan jam yang dipilih.
+            </p>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter})}"
+             class="btn btn-outline btn-sm">Batal</a>
+          <button type="submit" class="btn btn-primary btn-sm"
+                  th:text="${modeEdit != null ? 'Simpan Perubahan' : 'Simpan'}">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detail Jadwal -->
+  <div th:if="${detailJadwal != null}" id="modal-detail-jadwal" class="modal-overlay show">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Detail Jadwal Anak</h3>
+        <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter})}"
+           class="btn-icon" aria-label="Tutup">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </a>
+      </div>
+      <div class="modal-body">
+        <div class="flex items-center gap-2 flex-wrap mb-3">
+          <span class="badge"
+                th:classappend="${detailJadwalImunisasi != null ? 'badge-pink' : 'badge-sage'}"
+                th:text="${detailJadwal.jenis}">Posyandu</span>
+          <span th:if="${detailJadwalSudahLewat}" class="badge badge-berisiko">Sudah Lewat</span>
+          <span th:unless="${detailJadwalSudahLewat}" class="badge badge-normal">Akan Datang</span>
+        </div>
+
+        <h4 style="font-size:17px;margin-bottom:14px;"
+            th:text="${detailJadwalPosyandu != null ? detailJadwalPosyandu.namaKegiatan : detailJadwal.judul}">Kunjungan Posyandu RW 05</h4>
+
+        <div class="detail-grid">
+          <div class="detail-box">
+            <div class="detail-box-label">Anak</div>
+            <div class="detail-box-val" th:text="${detailJadwal.anak.nama}">Aisyah</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">Tanggal &amp; Jam</div>
+            <div class="detail-box-val"
+                 th:text="|${@formatUtil.tanggalPanjang(detailJadwal.tanggal)}, ${@formatUtil.jam(detailJadwal.waktu)} WIB|">30 November 2026, 08.30 WIB</div>
+          </div>
+          <div th:if="${detailJadwalImunisasi != null}" class="detail-box">
+            <div class="detail-box-label">Jenis Imunisasi</div>
+            <div class="detail-box-val"
+                 th:text="${detailJadwalImunisasi.jenisImunisasi != null ? detailJadwalImunisasi.jenisImunisasi : 'Belum ditentukan'}">Campak</div>
+          </div>
+          <div th:if="${detailJadwalImunisasi != null}" class="detail-box">
+            <div class="detail-box-label">Dosis Ke-</div>
+            <div class="detail-box-val"
+                 th:text="${detailJadwalImunisasi.dosisKe != null ? 'Dosis ke-' + detailJadwalImunisasi.dosisKe : 'Belum ditentukan'}">Dosis ke-1</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">Lokasi</div>
+            <div class="detail-box-val" th:text="${detailJadwal.lokasi != null ? detailJadwal.lokasi : 'Belum diisi'}">Posyandu Melati</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">Catatan</div>
+            <div class="detail-box-val" th:text="${detailJadwal.catatan != null ? detailJadwal.catatan : 'Tidak ada catatan'}">Bawa buku KIA</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter})}"
+           class="btn btn-outline btn-sm">Tutup</a>
+        <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter}, editJadwal=${detailJadwal.id})}"
+           class="btn btn-secondary btn-sm">Edit Jadwal</a>
+        <form th:action="@{/app/jadwal/jadwal/{id}/hapus(id=${detailJadwal.id})}" method="post" style="display:inline-flex;">
+          <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+          <input type="hidden" name="tab" th:if="${tabAktif != 'semua'}" th:value="${tabAktif}" />
+          <input type="hidden" name="anakIdFilter" th:if="${anakIdFilter != null}" th:value="${anakIdFilter}" />
+          <input type="hidden" name="tanggalFilter" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+          <button type="submit" class="btn btn-danger btn-sm" data-confirm="Hapus jadwal ini?">Hapus</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail Reminder -->
+  <div th:if="${detailReminder != null}" id="modal-detail-reminder" class="modal-overlay show">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Detail Pengingat</h3>
+        <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter})}"
+           class="btn-icon" aria-label="Tutup">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </a>
+      </div>
+      <div class="modal-body">
+        <div class="flex items-center gap-2 flex-wrap mb-3">
+          <span class="badge badge-peach" th:text="${detailReminder.kategori.label}">Makan</span>
+          <span th:if="${detailReminder.aktif}" class="badge badge-normal">Aktif</span>
+          <span th:unless="${detailReminder.aktif}" class="badge badge-info">Nonaktif</span>
+          <span th:if="${detailReminderJatuhTempo}" class="badge badge-waspada">Sudah Jatuh Tempo</span>
+        </div>
+
+        <h4 style="font-size:17px;margin-bottom:14px;" th:text="${detailReminder.judul}">Makan Siang Protein</h4>
+
+        <div class="detail-grid">
+          <div class="detail-box">
+            <div class="detail-box-label">Pola Pengulangan</div>
+            <div class="detail-box-val" th:text="${detailReminder.keteranganPola}">Berulang Harian</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">Anak Terkait</div>
+            <div class="detail-box-val"
+                 th:text="${detailReminder.anak != null ? detailReminder.anak.nama : 'Umum (Semua Anak)'}">Aisyah</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">Tanggal &amp; Jam Mulai</div>
+            <div class="detail-box-val"
+                 th:text="|${@formatUtil.tanggalPanjang(detailReminder.tanggal)}, ${@formatUtil.jam(detailReminder.waktuAwal)} WIB|">15 Januari 2026, 12.00 WIB</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">Waktu Pengingat Berikutnya</div>
+            <div class="detail-box-val"
+                 th:text="${detailReminderWaktuBerikutnya != null ? @formatUtil.tanggalWaktu(detailReminderWaktuBerikutnya) + ' WIB' : 'Tidak ada jadwal berikutnya'}">16 Jan 2026, 12.00 WIB</div>
+          </div>
+        </div>
+
+        <div th:if="${detailReminderBerulang != null}" class="alert alert-info mt-3">
+          <i data-lucide="repeat" style="width:16px;flex-shrink:0;margin-top:2px;"></i>
+          <div>
+            <strong>Informasi Pengulangan (<span th:text="${detailReminderBerulang.pengulangan.name()}">HARIAN</span>):</strong>
+            <span th:if="${detailReminderBerulang.pengulangan.name() == 'HARIAN'}">Pengingat akan terus berulang setiap hari pada jam yang sama selama berstatus aktif.</span>
+            <span th:if="${detailReminderBerulang.pengulangan.name() == 'MINGGUAN'}">Pengingat akan berulang setiap 7 hari sekali pada hari dan jam yang sama selama berstatus aktif.</span>
+            <span th:if="${detailReminderBerulang.pengulangan.name() == 'BULANAN'}">Pengingat akan berulang setiap bulan pada tanggal yang sama (otomatis menyesuaikan akhir bulan untuk tanggal 29, 30, atau 31).</span>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div class="form-label mb-3">Riwayat Pemrosesan Pengingat</div>
+          <div th:if="${#lists.isEmpty(detailReminderRiwayat)}" class="text-xs text-muted">
+            Belum ada catatan pemrosesan jatuh tempo untuk pengingat ini.
+          </div>
+          <div th:unless="${#lists.isEmpty(detailReminderRiwayat)}" style="display:flex;flex-direction:column;gap:6px;">
+            <div th:each="log : ${detailReminderRiwayat}" class="detail-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div class="text-xs" style="font-weight:600;" th:text="${log.pesan}">Pengingat diproses</div>
+                <div class="text-xs text-muted" th:text="|Diproses: ${@formatUtil.tanggalWaktu(log.diprosesPada)} WIB|">Diproses: 15 Jan 2026, 12.00 WIB</div>
+              </div>
+              <span class="badge" th:classappend="${log.dibaca ? 'badge-normal' : 'badge-waspada'}"
+                    th:text="${log.dibaca ? 'Dibaca' : 'Baru'}">Baru</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot" style="flex-wrap:wrap;">
+        <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter})}"
+           class="btn btn-outline btn-sm">Tutup</a>
+        <form th:action="@{/app/jadwal/reminder/{id}/toggle(id=${detailReminder.id})}" method="post" style="display:inline-flex;">
+          <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+          <input type="hidden" name="tab" th:if="${tabAktif != 'semua'}" th:value="${tabAktif}" />
+          <input type="hidden" name="anakIdFilter" th:if="${anakIdFilter != null}" th:value="${anakIdFilter}" />
+          <input type="hidden" name="tanggalFilter" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+          <button type="submit" class="btn btn-outline btn-sm"
+                  th:text="${detailReminder.aktif ? 'Nonaktifkan' : 'Aktifkan'}">Nonaktifkan</button>
+        </form>
+        <a th:href="@{/app/jadwal(bulan=${bulanAktif}, tab=${tabAktif == 'semua' ? null : tabAktif}, anakId=${anakIdFilter}, tanggal=${tanggalFilter}, editReminder=${detailReminder.id})}"
+           class="btn btn-secondary btn-sm">Edit Pengingat</a>
+        <form th:action="@{/app/jadwal/reminder/{id}/hapus(id=${detailReminder.id})}" method="post" style="display:inline-flex;">
+          <input type="hidden" name="bulan" th:value="${bulanAktif}" />
+          <input type="hidden" name="tab" th:if="${tabAktif != 'semua'}" th:value="${tabAktif}" />
+          <input type="hidden" name="anakIdFilter" th:if="${anakIdFilter != null}" th:value="${anakIdFilter}" />
+          <input type="hidden" name="tanggalFilter" th:if="${tanggalFilter != null}" th:value="${tanggalFilter}" />
+          <button type="submit" class="btn btn-danger btn-sm" data-confirm="Hapus pengingat ini?">Hapus</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<th:block layout:fragment="scripts">
+  <script th:src="@{/js/jadwal.js}"></script>
+</th:block>
+</body>
+</html>

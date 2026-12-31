@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Forum Diskusi</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <div class="card-header">
+    <div>
+      <h2>Forum Diskusi</h2>
+      <p class="text-sm text-muted">Tanya, jawab, dan berbagi pengalaman antar orang tua.</p>
+    </div>
+    <a sec:authorize="hasRole('ORANG_TUA')" th:href="@{/app/forum(buat=1)}" class="btn btn-primary btn-sm"><i data-lucide="plus" style="width:16px;"></i> Buat Diskusi</a>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="chips">
+      <a th:href="@{/app/forum(q=${q},tab=${tab})}" class="chip" th:classappend="${#strings.isEmpty(kategori)} ? 'active'">Semua</a>
+      <a th:each="k : ${pilihanKategori}" th:href="@{/app/forum(kategori=${k.name()},q=${q},tab=${tab})}"
+         class="chip" th:classappend="${k.name() == kategori} ? 'active'" th:text="${k.label}">MPASI</a>
+    </div>
+    <div class="flex flex-wrap gap-2 items-center">
+      <form th:action="@{/app/forum}" method="get" class="flex gap-2">
+        <input type="hidden" name="kategori" th:value="${kategori}" />
+        <input type="hidden" name="tab" th:value="${tab}" />
+        <input type="search" name="q" class="input" style="width:190px;height:36px;font-size:13px;"
+               th:value="${q}" placeholder="Cari topik..." aria-label="Cari topik" />
+        <button type="submit" class="btn btn-outline btn-sm" aria-label="Cari"><i data-lucide="search" style="width:15px;"></i></button>
+      </form>
+      <div class="tabs">
+        <a th:href="@{/app/forum(kategori=${kategori},q=${q})}" class="tab-btn" style="padding:6px 12px;"
+           th:classappend="${#strings.isEmpty(tab)} ? 'active'">Semua</a>
+        <a th:href="@{/app/forum(kategori=${kategori},q=${q},tab='populer')}" class="tab-btn" style="padding:6px 12px;"
+           th:classappend="${!#strings.isEmpty(tab)} ? 'active'">Populer</a>
+      </div>
+    </div>
+  </div>
+
+  <div th:if="${#lists.isEmpty(daftar)}" class="card" style="text-align:center;padding:48px;">
+    <h3>Belum ada diskusi yang cocok</h3>
+    <p class="text-sm text-muted mt-2">Coba kategori atau kata kunci lain, atau mulai diskusi baru.</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px;">
+    <article th:each="p : ${daftar}" th:id="|diskusi-${p.id}|" class="card" style="scroll-margin-top:84px;">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2" style="min-width:0;">
+          <div style="width:30px;height:30px;flex-shrink:0;border-radius:50%;background:var(--color-primary-100);color:var(--color-primary-700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;"
+               th:text="${p.inisialPenulis}">IR</div>
+          <strong class="text-sm" th:text="${p.namaPenulis}">Ibu Rina</strong>
+          <span class="text-xs text-subtle" th:text="|• ${p.waktu}|">• 2 hari lalu</span>
+        </div>
+        <span class="badge badge-sage" th:text="${p.kategori}">MPASI</span>
+      </div>
+      <h3 style="overflow-wrap:anywhere;"><a th:href="@{/app/forum/{id}(id=${p.id})}" th:text="${p.judul}">Judul diskusi</a></h3>
+      <p class="text-sm text-muted mt-2" style="overflow-wrap:anywhere;" th:text="${p.ringkasan}">Cuplikan isi.</p>
+      <div class="flex flex-wrap items-center gap-3 mt-3" style="border-top:1px solid var(--color-border);padding-top:12px;">
+        <form sec:authorize="hasRole('ORANG_TUA')" th:action="@{/app/forum/{id}/suka(id=${p.id})}" th:attr="data-suka=|diskusi-${p.id}|" method="post">
+          <input type="hidden" name="dariDaftar" value="true" />
+          <input type="hidden" name="kategori" th:value="${kategori}" />
+          <input type="hidden" name="q" th:value="${q}" />
+          <input type="hidden" name="tab" th:value="${tab}" />
+          <button type="submit" class="btn btn-ghost btn-sm" style="height:30px;padding:0 10px;"
+                  th:attr="aria-pressed=${p.disukai},aria-label=${p.disukai ? 'Batal suka' : 'Suka'}">
+            <i data-lucide="heart" th:style="${p.disukai} ? 'width:15px;fill:var(--color-primary-700);' : 'width:15px;'"></i>
+            <span th:text="${p.jumlahSuka}">12</span>
+          </button>
+        </form>
+        <span sec:authorize="hasRole('ADMIN')" class="text-xs text-muted" th:text="|${p.jumlahSuka} suka|">12 suka</span>
+        <a th:href="@{/app/forum/{id}(id=${p.id})}" class="btn btn-ghost btn-sm" style="height:30px;padding:0 10px;color:var(--color-text-secondary);">
+          <i data-lucide="message-circle" style="width:15px;"></i> <span th:text="|${p.jumlahKomentar} Komentar|">2 Komentar</span>
+        </a>
+        <form th:if="${p.bolehHapus}" th:action="@{/app/forum/{id}/hapus(id=${p.id})}" method="post" style="margin-left:auto;">
+          <button type="submit" class="btn btn-danger btn-sm" style="height:30px;"
+                  data-confirm="Hapus diskusi ini beserta semua komentarnya?">Hapus</button>
+        </form>
+      </div>
+    </article>
+  </div>
+  <p class="text-xs text-subtle mt-4">*Diskusi komunitas bersifat berbagi pengalaman, bukan pengganti saran tenaga medis.</p>
+
+  <!-- Modal buat diskusi (dibuka lewat ?buat=1, tetap terbuka jika validasi gagal) -->
+  <div sec:authorize="hasRole('ORANG_TUA')" id="modal-diskusi" class="modal-overlay" th:classappend="${modalTerbuka} ? 'show'">
+    <div class="modal">
+      <form th:action="@{/app/forum}" th:object="${postinganForm}" method="post" novalidate style="display:contents;">
+        <div class="modal-head">
+          <h3>Buat Diskusi Baru</h3>
+          <a th:href="@{/app/forum}" class="btn-icon" aria-label="Tutup"><i data-lucide="x" style="width:18px;height:18px;"></i></a>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="judul">Judul Topik <span class="req">*</span></label>
+            <input th:field="*{judul}" class="input" placeholder="Tulis pertanyaan atau tips..." maxlength="150" />
+            <div class="form-error show" th:if="${#fields.hasErrors('judul')}" th:errors="*{judul}">Judul wajib diisi.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="kategori">Kategori <span class="req">*</span></label>
+            <select th:field="*{kategori}" class="select">
+              <option th:each="k : ${pilihanKategori}" th:value="${k}" th:text="${k.label}">MPASI</option>
+            </select>
+            <div class="form-error show" th:if="${#fields.hasErrors('kategori')}" th:errors="*{kategori}">Pilih kategori.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="isi">Isi Diskusi <span class="req">*</span></label>
+            <textarea th:field="*{isi}" class="textarea" rows="5" placeholder="Ceritakan lebih lanjut..." maxlength="2000"></textarea>
+            <div class="form-error show" th:if="${#fields.hasErrors('isi')}" th:errors="*{isi}">Isi wajib diisi.</div>
+          </div>
+          <p class="text-xs text-muted">Diskusi bisa dibaca semua orang tua di Nutriku. Hindari menulis data pribadi seperti alamat atau nomor HP.</p>
+        </div>
+        <div class="modal-foot">
+          <a th:href="@{/app/forum}" class="btn btn-outline btn-sm">Batal</a>
+          <button type="submit" class="btn btn-primary btn-sm">Terbitkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+<th:block layout:fragment="scripts">
+  <script th:src="@{/js/forum.js}"></script>
+</th:block>
+</body>
+</html>
