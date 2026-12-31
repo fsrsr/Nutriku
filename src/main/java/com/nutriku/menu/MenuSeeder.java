@@ -44,7 +44,10 @@ public class MenuSeeder implements ApplicationRunner {
         BahanMakanan kentang = simpanBahan("Kentang", new KandunganGizi(2.0, 17.5, 0.1, 0, 19.7, 12, 0.8));
         BahanMakanan tempe = simpanBahan("Tempe", new KandunganGizi(19.0, 9.4, 10.8, 0, 0, 111, 2.7));
 
-        menuRepository.deleteAll();
+        // Isi hanya jika tabel menu masih kosong
+        if (menuRepository.count() > 0) {
+            return;
+        }
 
         MenuBalita buburAyam = new MenuBalita(
                 "Bubur Ayam Sayur Wortel", "", WaktuMakan.SARAPAN,
