@@ -77,12 +77,15 @@ public class SecurityConfig {
         // Tanpa kunci dari env, kunci acak dipakai: cookie "Ingat saya" tidak berlaku lagi setelah restart.
         String kunci = kunciIngatSaya.isBlank() ? UUID.randomUUID().toString() : kunciIngatSaya;
         http
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(URL_PUBLIK).permitAll()
-                        .requestMatchers("/app/forum/**").hasAnyRole("ORANG_TUA", "ADMIN")
-                        .requestMatchers("/app/**").hasRole("ORANG_TUA")
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated())
+                
+            .authorizeHttpRequests(auth -> auth
+                    .requestMatchers(URL_PUBLIK).permitAll()
+                    .requestMatchers("/app/forum/**").hasAnyRole("ORANG_TUA", "ADMIN")
+                    .requestMatchers("/app/**").hasRole("ORANG_TUA")
+                    .requestMatchers("/admin/**").hasRole("ADMIN")
+                    .requestMatchers("/api/nutrisi/**").hasRole("ORANG_TUA")
+                    .anyRequest().authenticated())
+
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
