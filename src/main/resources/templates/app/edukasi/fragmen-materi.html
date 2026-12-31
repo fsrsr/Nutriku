@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Dipilih lewat Materi.tampilkan(): setiap jenis materi punya fragment sendiri -->
+
+<div th:fragment="materiVideo(materi)" class="video-materi">
+  <iframe th:src="${materi.embedUrl}" th:title="${materi.judul}"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+</div>
+
+<div th:fragment="materiTeks(materi)" class="mt-4">
+  <h4 class="mb-2" th:text="|${materi.judul}:|">Poin Penting:</h4>
+  <ul class="daftar-poin">
+    <li th:each="p : ${materi.poin}" th:text="${p}">Poin materi</li>
+  </ul>
+</div>
+
+</body>
+</html>

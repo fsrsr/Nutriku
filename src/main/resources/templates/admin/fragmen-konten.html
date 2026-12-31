@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Tab bersama halaman Kelola Konten. Tab menu dan bahan diarahkan ke halaman pemilik fiturnya. -->
+<div th:fragment="tab(aktif)" class="tabs mb-4">
+  <a th:href="@{/admin/konten/modul}" class="tab-btn" th:classappend="${aktif == 'modul'} ? 'active'">Modul Edukasi</a>
+  <a th:href="@{/admin/konten/soal}" class="tab-btn" th:classappend="${aktif == 'soal'} ? 'active'">Soal Quiz</a>
+  <a th:href="@{/admin/konten/menu}" class="tab-btn" th:classappend="${aktif == 'menu'} ? 'active'">Data Menu</a>
+  <a th:href="@{/admin/konten/bahan}" class="tab-btn" th:classappend="${aktif == 'bahan'} ? 'active'">Bahan &amp; Gizi</a>
+</div>
+
+</body>
+</html>
