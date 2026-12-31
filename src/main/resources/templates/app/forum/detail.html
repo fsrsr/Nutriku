@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Forum Diskusi</title>
+</head>
+<body>
+<main layout:fragment="content" th:with="p=${detail.postingan}">
+  <a th:href="@{/app/forum}" class="btn btn-ghost btn-sm mb-3"><i data-lucide="arrow-left" style="width:15px;"></i> Kembali ke Forum</a>
+
+  <article class="card mb-4">
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <div class="flex items-center gap-2" style="min-width:0;">
+        <div style="width:34px;height:34px;flex-shrink:0;border-radius:50%;background:var(--color-primary-100);color:var(--color-primary-700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;"
+             th:text="${p.inisialPenulis}">IR</div>
+        <strong class="text-sm" th:text="${p.namaPenulis}">Ibu Rina</strong>
+        <span class="text-xs text-subtle" th:text="|• ${p.waktu}|">• 2 hari lalu</span>
+      </div>
+      <span class="badge badge-sage" th:text="${p.kategori}">MPASI</span>
+    </div>
+    <h2 style="overflow-wrap:anywhere;" th:text="${p.judul}">Judul diskusi</h2>
+    <p class="text-sm text-muted mt-3" style="white-space:pre-line;overflow-wrap:anywhere;" th:text="${p.isi}">Isi diskusi.</p>
+    <div class="flex items-center gap-3 mt-3" style="border-top:1px solid var(--color-border);padding-top:12px;">
+      <form sec:authorize="hasRole('ORANG_TUA')" th:action="@{/app/forum/{id}/suka(id=${p.id})}" th:attr="data-suka=|diskusi-${p.id}|" method="post">
+        <button type="submit" class="btn btn-ghost btn-sm" style="height:30px;padding:0 10px;"
+                th:attr="aria-pressed=${p.disukai},aria-label=${p.disukai ? 'Batal suka' : 'Suka'}">
+          <i data-lucide="heart" th:style="${p.disukai} ? 'width:15px;fill:var(--color-primary-700);' : 'width:15px;'"></i>
+          <span th:text="${p.jumlahSuka}">12</span>
+        </button>
+      </form>
+      <span sec:authorize="hasRole('ADMIN')" class="text-xs text-muted" th:text="|${p.jumlahSuka} suka|">12 suka</span>
+      <form th:if="${p.bolehHapus}" th:action="@{/app/forum/{id}/hapus(id=${p.id})}" method="post" style="margin-left:auto;">
+        <button type="submit" class="btn btn-danger btn-sm" style="height:30px;"
+                data-confirm="Hapus diskusi ini beserta semua komentarnya?">Hapus</button>
+      </form>
+    </div>
+  </article>
+
+  <section class="card">
+    <h3 class="mb-3" th:text="|Komentar (${#lists.size(detail.komentarList)})|">Komentar (2)</h3>
+    <p th:if="${#lists.isEmpty(detail.komentarList)}" class="text-sm text-muted mb-4">Belum ada komentar.</p>
+    <div th:unless="${#lists.isEmpty(detail.komentarList)}" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+      <div th:each="k : ${detail.komentarList}" th:id="|komentar-${k.id}|"
+           style="padding:12px 14px;border-radius:10px;background:var(--color-surface-secondary);scroll-margin-top:84px;">
+        <div class="flex items-center gap-2">
+          <div style="width:26px;height:26px;flex-shrink:0;border-radius:50%;background:var(--color-primary-100);color:var(--color-primary-700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;"
+               th:text="${k.inisialPenulis}">SR</div>
+          <strong class="text-xs" th:text="${k.namaPenulis}">Siti Rahma</strong>
+          <span class="text-xs text-subtle" th:text="|• ${k.waktu}|">• 1 hari lalu</span>
+        </div>
+        <p class="text-sm mt-2" style="white-space:pre-line;overflow-wrap:anywhere;" th:text="${k.isi}">Isi komentar.</p>
+        <div class="flex items-center gap-2 mt-2">
+          <form sec:authorize="hasRole('ORANG_TUA')" th:action="@{/app/forum/komentar/{id}/suka(id=${k.id})}" th:attr="data-suka=|komentar-${k.id}|" method="post">
+            <button type="submit" class="btn btn-ghost btn-sm" style="height:28px;padding:0 8px;"
+                    th:attr="aria-pressed=${k.disukai},aria-label=${k.disukai ? 'Batal suka komentar' : 'Suka komentar'}">
+              <i data-lucide="heart" th:style="${k.disukai} ? 'width:14px;fill:var(--color-primary-700);' : 'width:14px;'"></i>
+              <span th:text="${k.jumlahSuka}">0</span>
+            </button>
+          </form>
+          <span sec:authorize="hasRole('ADMIN')" class="text-xs text-muted" th:text="|${k.jumlahSuka} suka|">0 suka</span>
+          <form th:if="${k.bolehHapus}" th:action="@{/app/forum/komentar/{id}/hapus(id=${k.id})}" method="post">
+            <button type="submit" class="btn btn-ghost btn-sm" style="height:28px;padding:0 8px;color:var(--color-danger);"
+                    data-confirm="Hapus komentar ini?">Hapus</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <form sec:authorize="hasRole('ORANG_TUA')" th:action="@{/app/forum/{id}/komentar(id=${p.id})}" th:object="${komentarForm}"
+          method="post" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="isi">Tulis tanggapan</label>
+        <textarea th:field="*{isi}" class="textarea" placeholder="Bagikan pengalaman atau saranmu..." maxlength="1000"></textarea>
+        <div class="form-error show" th:if="${#fields.hasErrors('isi')}" th:errors="*{isi}">Komentar wajib diisi.</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+    </form>
+  </section>
+  <p class="text-xs text-subtle mt-4">*Diskusi komunitas bersifat berbagi pengalaman, bukan pengganti saran tenaga medis.</p>
+</main>
+<th:block layout:fragment="scripts">
+  <script th:src="@{/js/forum.js}"></script>
+</th:block>
+</body>
+</html>
