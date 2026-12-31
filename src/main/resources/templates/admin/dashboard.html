@@ -7,11 +7,56 @@
 </head>
 <body>
 <main layout:fragment="content">
-  <!-- Halaman sementara Tahap 1, diisi lengkap di Tahap 11 -->
-  <div class="card card-sage">
-    <h2>Halo, <span th:text="${currentUser.nama}">Kader Margasari</span>!</h2>
-    <p class="text-sm text-muted mt-2">Selamat bertugas. Dashboard pemantauan kader akan tersedia di sini.</p>
+  <div class="mb-4">
+    <h2>Dashboard Kader Posyandu</h2>
+    <p class="text-sm text-muted">Ringkasan pemantauan balita Kelurahan Margasari dari pengukuran terakhir setiap anak.</p>
+  </div>
+
+  <div class="grid grid-5 mb-4">
+    <div class="card"><div class="kpi-label">Orang Tua</div><div class="kpi-value" th:text="${ringkasan.jumlahOrangTua}">5</div></div>
+    <div class="card"><div class="kpi-label">Total Anak</div><div class="kpi-value" th:text="${ringkasan.totalAnak}">6</div>
+      <div class="kpi-sub" th:if="${ringkasan.belumDiukur > 0}" th:text="|${ringkasan.belumDiukur} belum diukur|">1 belum diukur</div></div>
+    <div class="card"><div class="kpi-label">Normal</div><div class="kpi-value" style="color:var(--color-success);" th:text="${ringkasan.normal}">1</div></div>
+    <div class="card"><div class="kpi-label">Waspada</div><div class="kpi-value" style="color:var(--color-warning);" th:text="${ringkasan.waspada}">3</div></div>
+    <div class="card"><div class="kpi-label">Berisiko</div><div class="kpi-value" style="color:var(--color-danger);" th:text="${ringkasan.berisiko}">2</div></div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h3 class="mb-3">Distribusi Status Gizi</h3>
+      <div th:if="${ringkasan.normal + ringkasan.waspada + ringkasan.berisiko == 0}" class="text-sm text-muted" style="padding:24px 0;text-align:center;">Belum ada pengukuran.</div>
+      <div th:unless="${ringkasan.normal + ringkasan.waspada + ringkasan.berisiko == 0}" class="chart-box-sm">
+        <canvas id="grafik-admin" role="img" aria-label="Distribusi status gizi"
+                th:attr="data-normal=${ringkasan.normal},data-waspada=${ringkasan.waspada},data-berisiko=${ringkasan.berisiko}"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="mb-3">Aksi Cepat Kader</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <a th:href="@{/admin/pantau}" class="btn btn-primary btn-full"><i data-lucide="shield-alert" style="width:16px;"></i>
+          <span th:text="|Pantau ${ringkasan.perluDipantau} Anak Waspada &amp; Berisiko|">Pantau 5 Anak Waspada &amp; Berisiko</span></a>
+        <a th:href="@{/admin/konten}" class="btn btn-secondary btn-full"><i data-lucide="folder-cog" style="width:16px;"></i> Kelola Modul, Kuis &amp; Menu</a>
+      </div>
+
+      <h4 class="mt-4 mb-3">Pengukuran Terbaru</h4>
+      <p th:if="${#lists.isEmpty(ringkasan.pengukuranTerbaru)}" class="text-sm text-muted">Belum ada pengukuran.</p>
+      <div th:each="a : ${ringkasan.pengukuranTerbaru}" class="flex items-center justify-between gap-2 text-sm"
+           style="padding:8px 0;border-top:1px solid var(--color-border);">
+        <div style="min-width:0;">
+          <strong th:text="${a.namaAnak}">Nadia Putri</strong>
+          <span class="text-xs text-muted" th:text="${a.rw != null} ? |RW ${a.rw}| : ''">RW 03</span>
+          <div class="text-xs text-muted" th:text="${@formatUtil.tanggal(a.tanggal)}">12 Nov 2026</div>
+        </div>
+        <div class="flex items-center gap-2" th:if="${a.status != null}">
+          <span class="text-xs" th:text="|${@formatUtil.angka(a.zTbU)} SD|">-2,3 SD</span>
+          <span class="badge" th:classappend="${a.status.cssClass()}" th:text="${a.status.label()}">Berisiko</span>
+        </div>
+      </div>
+    </div>
   </div>
 </main>
+<th:block layout:fragment="scripts">
+  <script th:src="@{/js/chart-admin.js}"></script>
+</th:block>
 </body>
 </html>

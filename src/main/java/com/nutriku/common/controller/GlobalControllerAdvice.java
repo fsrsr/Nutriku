@@ -49,7 +49,8 @@ public class GlobalControllerAdvice {
      */
     @ModelAttribute
     public void isiDataLayout(Model model, Authentication auth, HttpServletRequest request) {
-        if (auth == null || !request.getRequestURI().startsWith(request.getContextPath() + "/app/")) {
+        String uri = request.getRequestURI().substring(request.getContextPath().length());
+        if (auth == null || !(uri.startsWith("/app/") || uri.startsWith("/admin/"))) {
             return;
         }
         User pengguna = penggunaService.cariDenganEmail(auth.getName());

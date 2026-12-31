@@ -239,7 +239,7 @@ class AuthControllerTest {
     void berandaMenyapaOrangTuaDenganSidebarOrangTua() throws Exception {
         mvc.perform(get("/app/beranda"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Halo, <span>Siti Rahma</span>")))
+                .andExpect(content().string(containsString("Halo, Siti Rahma")))
                 .andExpect(content().string(containsString("Catatan Pengukuran")))
                 .andExpect(content().string(not(containsString("Kelola Konten"))));
     }

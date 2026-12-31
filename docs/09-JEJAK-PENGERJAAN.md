@@ -163,3 +163,26 @@ Tahap ini awalnya tidak punya pemilik; dikerjakan oleh PIC Arsitektur. Branch di
 **Uji**
 - `mvnw.cmd clean verify`: 278 test lulus (baru: `StandarWhoTest` 6, `PenghitungZScoreWhoTest` 5, `LaporanServiceTest` 3, `LaporanPantauControllerTest` 9).
 - Uji browser (H2, profil `dev` tanpa `stub`): grafik tinggi dengan median dan -2 SD WHO, mode Keduanya dengan dua sumbu, Pantau dengan filter, modal detail, dan simpan kunjungan.
+
+## Tahap 11: Beranda, dashboard admin, lonceng (branch `fitur/beranda`, lanjutan `fitur/laporan`)
+
+**Yang dibuat**
+- `beranda`: `BerandaController` (`/app/beranda`, `/app/pengingat-hari-ini`), `BerandaService`, `RingkasanBeranda`. `HalamanAwalSementaraController` dihapus.
+- `admin`: `AdminDashboardController` (`/admin/dashboard`), `DashboardService`, `DashboardRepository`, `RingkasanDashboard`.
+- Template `app/beranda.html`, `admin/dashboard.html`, script `chart-beranda.js` dan `chart-admin.js`.
+- Lonceng topbar (orang tua) menjadi dropdown "Pengingat Hari Ini" memakai `<details>`; isinya dimuat saat dibuka lewat fragment `layout/fragments :: lonceng-isi`.
+
+**File di luar package sendiri yang diubah**
+- `GlobalControllerAdvice`: `currentUser` juga diisi untuk halaman `/admin/**`, jadi topbar admin menampilkan nama, bukan email.
+- `layout/fragments.html`, `nutriku.css`, `app.js`: dropdown lonceng dan topbar di layar 375px tidak lagi meluber.
+- `AuthControllerTest`: teks sapaan beranda menyesuaikan template baru.
+
+**Keputusan desain**
+- Beranda memakai data asli: pengukuran dan penilaian terakhir, grafik tinggi 6 bulan dengan garis -2 SD WHO (dari `LaporanService`), 3 pengingat terdekat (`JadwalService.semuaPengingat`), dan satu menu balita yang cocok (`RekomendasiMenuService`) yang bergiliran per hari.
+- Dashboard: KPI orang tua, total anak (plus jumlah yang belum diukur), Normal, Waspada, Berisiko dari pengukuran terakhir tiap anak (query yang sama dengan Pantau), donat, aksi cepat, 5 pengukuran terbaru. Tidak ada angka contoh.
+- Isi lonceng dimuat terpisah agar judul pengingat tidak ikut tercetak di setiap halaman. Ini juga menjaga `JadwalControllerTest` (milik fitur jadwal) tetap lulus tanpa diubah.
+- `/admin/konten` tidak diubah: sudah mengarah ke tab Modul dan fragmen 4 tab. Tab Data Menu menyusul revisi fitur menu.
+
+**Uji**
+- `mvnw.cmd clean verify`: 286 test lulus (baru: `BerandaDashboardControllerTest` 6, `DashboardServiceTest` 1, `BerandaServiceTest` 1).
+- Uji browser (H2, profil `dev`): beranda Siti (KPI, alert, grafik, pengingat, menu), lonceng di 1280px dan 375px, dashboard kader.

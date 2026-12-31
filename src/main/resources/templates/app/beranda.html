@@ -7,16 +7,130 @@
 </head>
 <body>
 <main layout:fragment="content">
-  <!-- Halaman sementara Tahap 1, diisi lengkap di Tahap 11 -->
-  <div class="card card-pink">
-    <h2>Halo, <span th:text="${currentUser.nama}">Siti Rahma</span>!</h2>
-    <p class="text-sm text-muted mt-2">Selamat datang di Nutriku. Pantau tumbuh kembang si kecil dari sini.</p>
-  </div>
-  <div th:if="${#lists.isEmpty(daftarAnak)}" class="card mt-4" style="text-align:center;padding:40px;">
-    <h3>Belum ada data anak</h3>
-    <p class="text-sm text-muted mt-2">Tambahkan data anak untuk mulai memantau pertumbuhannya.</p>
+  <div th:if="${anak == null}" class="card" style="text-align:center;padding:48px 20px;">
+    <h3 th:text="|Halo, ${currentUser.nama}|">Halo, Siti Rahma</h3>
+    <p class="text-sm text-muted mt-2">Tambahkan profil anak untuk mulai memantau pertumbuhan.</p>
     <a th:href="@{/app/anak(tambah=1)}" class="btn btn-primary btn-sm mt-4"><i data-lucide="plus" style="width:16px;"></i> Tambah Data Anak</a>
   </div>
+
+  <th:block th:if="${anak != null}">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <h2 th:text="|Halo, ${currentUser.nama}|">Halo, Siti Rahma</h2>
+        <p class="text-sm text-muted">Ringkasan tumbuh kembang <strong th:text="${anak.nama}">Aisyah</strong>
+          (<span th:text="${ringkasan.usiaTeks}">2 thn 3 bln</span>, <span th:text="${anak.jenisKelamin.label}">Perempuan</span>)</p>
+      </div>
+      <div class="flex gap-2">
+        <a th:href="@{/app/jadwal}" class="btn btn-secondary btn-sm"><i data-lucide="calendar-plus" style="width:15px;"></i> Jadwal</a>
+        <a th:href="@{/app/pengukuran/tambah}" class="btn btn-primary btn-sm"><i data-lucide="plus" style="width:15px;"></i> Catat Pengukuran</a>
+      </div>
+    </div>
+
+    <div th:unless="${ringkasan.sudahDiukur}" class="alert alert-info mb-4">
+      <i data-lucide="info" style="width:18px;flex-shrink:0;margin-top:2px;"></i>
+      <div><strong>Belum ada pengukuran.</strong> Catat berat dan tinggi badan pertama agar status gizi bisa dinilai.</div>
+    </div>
+
+    <th:block th:if="${ringkasan.sudahDiukur}">
+      <div class="grid grid-4 mb-4">
+        <div class="card">
+          <div class="kpi-label">Status Gizi</div>
+          <div class="mt-2"><span class="badge" th:classappend="${ringkasan.status.cssClass()}"><span class="badge-dot"></span> <span th:text="${ringkasan.status.label()}">Normal</span></span></div>
+          <div class="kpi-sub mt-2" th:text="|Ukur: ${@formatUtil.tanggal(ringkasan.tanggalUkur)}|">Ukur: 15 Nov 2026</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Berat Badan</div>
+          <div class="kpi-value" th:text="|${@formatUtil.angka(ringkasan.beratBadan)} kg|">11,4 kg</div>
+          <div class="kpi-sub">Pengukuran terakhir</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Tinggi Badan</div>
+          <div class="kpi-value" th:text="|${@formatUtil.angka(ringkasan.tinggiBadan)} cm|">86,5 cm</div>
+          <div class="kpi-sub">Pengukuran terakhir</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Z-Score TB/U</div>
+          <div class="kpi-value" th:text="|${@formatUtil.angka(ringkasan.zTbU)} SD|">-0,3 SD</div>
+          <div class="kpi-sub">Standar WHO</div>
+        </div>
+      </div>
+
+      <div class="alert mb-4"
+           th:classappend="${ringkasan.status.name() == 'NORMAL'} ? 'alert-normal' : (${ringkasan.status.name() == 'WASPADA'} ? 'alert-warning' : 'alert-danger')">
+        <i data-lucide="info" style="width:18px;flex-shrink:0;margin-top:2px;"></i>
+        <div><strong th:text="|${ringkasan.status.label()}:|">Normal:</strong>
+          <span th:text="|${ringkasan.status.deskripsi()} ${ringkasan.saran}|">Pertumbuhan sesuai standar.</span></div>
+      </div>
+    </th:block>
+
+    <div class="grid grid-2 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h3>Grafik Tinggi Badan</h3>
+          <a th:href="@{/app/laporan}" class="btn btn-ghost btn-sm">Detail Laporan</a>
+        </div>
+        <div th:if="${#lists.isEmpty(ringkasan.grafikLabel)}" class="text-sm text-muted" style="padding:24px 0;text-align:center;">Grafik tampil setelah ada pengukuran.</div>
+        <div th:unless="${#lists.isEmpty(ringkasan.grafikLabel)}" class="chart-box-sm"><canvas id="grafik-beranda" role="img" aria-label="Grafik tinggi badan"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Pengingat Terdekat</h3>
+          <a th:href="@{/app/jadwal}" class="btn btn-ghost btn-sm">Lihat Kalender</a>
+        </div>
+        <div th:if="${#lists.isEmpty(ringkasan.pengingat)}" class="text-sm text-muted" style="padding:24px 0;text-align:center;">Belum ada jadwal atau pengingat mendatang.</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div th:each="p : ${ringkasan.pengingat}" class="flex items-center justify-between gap-2"
+               style="padding:10px 12px;border-radius:12px;background:var(--color-surface-secondary);">
+            <div style="min-width:0;">
+              <div style="font-size:13.5px;font-weight:600;" th:text="${p.judul}">Posyandu RW 05</div>
+              <div class="text-xs text-muted" th:text="|${@formatUtil.tanggal(p.waktu.toLocalDate())} ${#temporals.format(p.waktu, 'HH:mm')}|">5 Des 2026 08:00</div>
+            </div>
+            <span class="badge badge-pink" th:text="${p.kategori}">Posyandu</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-sage">
+        <div class="card-header">
+          <h3>Menu Rekomendasi Hari Ini</h3>
+          <a th:href="@{/app/menu}" class="btn btn-secondary btn-sm">Lihat Semua</a>
+        </div>
+        <th:block th:if="${ringkasan.menuHariIni != null}">
+          <div style="font-weight:700;font-size:16px;" th:text="${ringkasan.menuHariIni.nama}">Bubur Ayam Wortel</div>
+          <p class="text-sm text-muted mt-2" th:text="${ringkasan.menuHariIni.deskripsi}">Deskripsi menu.</p>
+          <div class="flex gap-2 mt-3 flex-wrap">
+            <span class="badge badge-peach" th:text="|${@formatUtil.angka(ringkasan.menuHariIni.kalori, 0)} kkal|">320 kkal</span>
+            <span class="badge badge-sage" th:text="${ringkasan.menuHariIni.waktuMakan.label}">Makan Siang</span>
+            <span th:each="l : ${ringkasan.menuHariIni.labelList}" class="badge badge-normal" th:text="${l}">Protein</span>
+          </div>
+        </th:block>
+        <p th:if="${ringkasan.menuHariIni == null}" class="text-sm text-muted">Belum ada menu yang cocok untuk usia anak ini.</p>
+      </div>
+
+      <div class="card">
+        <h3 class="mb-3">Aksi Cepat</h3>
+        <div class="grid grid-2" style="gap:10px;">
+          <a th:href="@{/app/nutrisi}" class="btn btn-outline btn-sm"><i data-lucide="calculator" style="width:15px;"></i> Cek Nutrisi</a>
+          <a th:href="@{/app/edukasi}" class="btn btn-outline btn-sm"><i data-lucide="book-open" style="width:15px;"></i> Modul &amp; Kuis</a>
+          <a th:href="@{/app/forum}" class="btn btn-outline btn-sm"><i data-lucide="messages-square" style="width:15px;"></i> Forum Diskusi</a>
+          <a th:href="@{/app/anak}" class="btn btn-outline btn-sm"><i data-lucide="baby" style="width:15px;"></i> Kelola Anak</a>
+        </div>
+      </div>
+    </div>
+  </th:block>
 </main>
+<th:block layout:fragment="scripts">
+  <script th:if="${ringkasan != null and !#lists.isEmpty(ringkasan.grafikLabel)}" th:inline="javascript">
+    window.NUTRIKU_BERANDA = {
+      label: /*[[${ringkasan.grafikLabel}]]*/ [],
+      tinggi: /*[[${ringkasan.grafikTinggi}]]*/ [],
+      minus2Sd: /*[[${ringkasan.grafikMinus2Sd}]]*/ []
+    };
+  </script>
+  <script th:src="@{/js/chart-beranda.js}"></script>
+</th:block>
 </body>
 </html>
