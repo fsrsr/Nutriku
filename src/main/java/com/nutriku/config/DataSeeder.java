@@ -33,7 +33,8 @@ import java.time.LocalTime;
 import java.util.List;
 
 /**
- * Mengisi data awal untuk profil dev: akun, anak, jadwal contoh, dan riwayat pengukuran contoh.
+ * Mengisi data awal untuk profil dev: akun (jika tabel users kosong), anak (jika tabel anak kosong),
+ * jadwal contoh (jika tabel jadwal dan reminder kosong), dan riwayat pengukuran contoh.
  * Semua akun memakai kata sandi "nutriku123".
  */
 @Component
@@ -59,7 +60,7 @@ public class DataSeeder implements ApplicationRunner {
      * @param jadwalRepository         repository jadwal
      * @param reminderRepository       repository pengingat
      * @param pengukuranRepository     repository pengukuran
-     * @param penghitungRisikoProvider penghitung risiko, tersedia pada profil stub
+     * @param penghitungRisikoProvider penghitung risiko yang aktif
      * @param passwordEncoder          encoder BCrypt
      */
     public DataSeeder(UserRepository userRepository, AnakRepository anakRepository,
@@ -77,7 +78,8 @@ public class DataSeeder implements ApplicationRunner {
     }
 
     /**
-     * Membuat akun demo, data anak, jadwal/pengingat contoh, dan riwayat pengukuran contoh jika belum ada.
+     * Membuat akun demo, data anak contoh, dan 4 jadwal/pengingat contoh jika tabelnya masih kosong,
+     * lalu melengkapi riwayat pengukuran contoh (dicek per anak dan tanggal agar tidak berulang).
      *
      * @param args argumen aplikasi (tidak dipakai)
      */

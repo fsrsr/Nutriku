@@ -84,6 +84,7 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 **Uji**
 - Unit test: `QuizTest` (7), `SoalTest` (5), `MateriTest` (7), `QuizSesiTest` (3).
 - Test MVC: `EdukasiControllerTest` (10), `KontenEdukasiControllerTest` (8).
+
 ## Tahap 5, Jadwal dan reminder (branch `fitur/jadwal`)
 
 **Yang dibuat**
@@ -113,6 +114,7 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 
 **Uji**
 - `mvnw.cmd clean verify`: 101 test lulus (26 test pada modul jadwal: `JadwalDanReminderTest` 9, `JadwalControllerTest` 13, `ReminderSchedulerTest` 4).
+
 ## Tahap 7, Cek nutrisi (branch `fitur/nutrisi`)
 
 **Yang dibuat**
@@ -214,3 +216,4 @@ Tahap ini awalnya tidak punya pemilik; dikerjakan oleh PIC Arsitektur. Branch di
 **Uji**
 - `mvnw.cmd clean verify`: 89 test lulus (14 baru: `ProfilControllerTest` 10, `UserTest` +2, `OtpVerifikasiTest` +2).
 - Uji browser (H2, profil `dev,stub`): buka profil dari avatar, ganti email dengan OTP dari log lalu halaman Data Anak tetap terbuka dengan email baru, tampilan 1280px dan 375px rapi.
+
