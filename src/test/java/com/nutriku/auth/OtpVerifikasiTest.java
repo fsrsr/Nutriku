@@ -29,6 +29,30 @@ class OtpVerifikasiTest {
     }
 
     @Test
+    void periksaMemberiPesanSesuaiKeadaan() {
+        OtpVerifikasi otp = otp();
+        assertEquals("Kode OTP sudah kedaluwarsa. Silakan kirim ulang kode.",
+                otp.periksa("123456", batas, encoder).orElseThrow());
+        assertEquals("Kode OTP salah. Sisa percobaan: 4.",
+                otp.periksa("000000", batas.minusMinutes(1), encoder).orElseThrow());
+        assertTrue(otp.periksa("123456", batas.minusMinutes(1), encoder).isEmpty());
+        assertTrue(otp.isTerpakai());
+    }
+
+    @Test
+    void periksaTerkunciSetelahLimaKaliSalah() {
+        OtpVerifikasi otp = otp();
+        for (int i = 0; i < 4; i++) {
+            otp.periksa("000000", batas.minusMinutes(1), encoder);
+        }
+        assertEquals("Kode salah 5 kali. Silakan kirim ulang kode OTP.",
+                otp.periksa("000000", batas.minusMinutes(1), encoder).orElseThrow());
+        assertEquals("Kode salah 5 kali. Silakan kirim ulang kode OTP.",
+                otp.periksa("123456", batas.minusMinutes(1), encoder).orElseThrow());
+        assertFalse(otp.isTerpakai());
+    }
+
+    @Test
     void cocokMenambahPercobaan() {
         OtpVerifikasi otp = otp();
         assertFalse(otp.cocok("000000", encoder));
