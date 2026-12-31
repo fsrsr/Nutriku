@@ -98,17 +98,21 @@ public class DataSeeder implements ApplicationRunner {
 
     private void buatAkun() {
         String hash = passwordEncoder.encode(KATA_SANDI_DEMO);
+        OrangTua siti = new OrangTua("Siti Rahma", "siti.rahma@nutriku.id", hash, "081234567801",
+                StatusPengguna.KEDUANYA, "Jl. Saturnus, RW 05 Margasari", "05");
+        siti.setBeratBadanIbu(55.0);
+        OrangTua lilis = new OrangTua("Ibu Lilis", "ibu.lilis@nutriku.id", hash, "081234567804",
+                StatusPengguna.KEDUANYA, "RW 03 Margasari", "03");
+        lilis.setBeratBadanIbu(52.0);
         userRepository.saveAll(List.of(
                 new Admin("Kader Margasari", "kader.margasari@nutriku.id", hash, "081200000001",
                         "Kelurahan Margasari"),
-                new OrangTua("Siti Rahma", SITI, hash, "081234567801",
-                        StatusPengguna.KEDUANYA, "Jl. Saturnus, RW 05 Margasari", "05"),
+                siti,
                 new OrangTua("Ibu Rina", "ibu.rina@nutriku.id", hash, "081234567802",
                         StatusPengguna.ORANG_TUA_BALITA, "RW 05 Margasari", "05"),
                 new OrangTua("Ibu Dewi", "ibu.dewi@nutriku.id", hash, "081234567803",
                         StatusPengguna.ORANG_TUA_BALITA, "RW 07 Margasari", "07"),
-                new OrangTua("Ibu Lilis", "ibu.lilis@nutriku.id", hash, "081234567804",
-                        StatusPengguna.KEDUANYA, "RW 03 Margasari", "03"),
+                lilis,
                 new OrangTua("Ibu Maya", "ibu.maya@nutriku.id", hash, "081234567805",
                         StatusPengguna.ORANG_TUA_BALITA, "RW 02 Margasari", "02")));
         LOG.info("DataSeeder: 1 admin dan 5 orang tua dibuat (kata sandi {}).", KATA_SANDI_DEMO);
