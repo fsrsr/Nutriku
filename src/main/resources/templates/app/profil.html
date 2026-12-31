@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Profil Saya</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <div class="card-header">
+    <div>
+      <h2>Profil Saya</h2>
+      <p class="text-sm text-muted">Data diri dipakai untuk rekomendasi menu, jadwal, dan pantauan kader.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <!-- Data diri -->
+    <div class="card">
+      <h3>Data Diri</h3>
+      <form th:action="@{/app/profil}" th:object="${profilEditForm}" method="post" novalidate class="mt-4">
+        <div class="form-group">
+          <label class="form-label" for="nama">Nama Lengkap <span class="req">*</span></label>
+          <input th:field="*{nama}" class="input" maxlength="100" autocomplete="name" />
+          <div class="form-error show" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="noHp">Nomor HP <span class="req">*</span></label>
+          <input th:field="*{noHp}" type="tel" class="input" placeholder="081234567890" autocomplete="tel" />
+          <div class="form-error show" th:if="${#fields.hasErrors('noHp')}" th:errors="*{noHp}"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="alamat">Alamat / RW <span class="req">*</span></label>
+          <input th:field="*{alamat}" class="input" maxlength="200" placeholder="Contoh: Jl. Saturnus, RW 05 Margasari" />
+          <div class="form-error show" th:if="${#fields.hasErrors('alamat')}" th:errors="*{alamat}"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="statusPengguna">Status Pengguna <span class="req">*</span></label>
+          <select th:field="*{statusPengguna}" class="select">
+            <option th:each="s : ${daftarStatus}" th:value="${s}" th:text="${s.label}">Keduanya</option>
+          </select>
+          <div class="form-error show" th:if="${#fields.hasErrors('statusPengguna')}" th:errors="*{statusPengguna}"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="beratBadanIbu">Berat Badan Ibu (kg)</label>
+          <input th:field="*{beratBadanIbu}" type="number" step="0.1" min="30" max="150" class="input" placeholder="Contoh: 55" />
+          <p class="text-xs text-muted mt-2">Isi jika Anda ibu menyusui. Dipakai untuk rekomendasi menu ibu menyusui.</p>
+          <div class="form-error show" th:if="${#fields.hasErrors('beratBadanIbu')}" th:errors="*{beratBadanIbu}"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Simpan Profil</button>
+      </form>
+    </div>
+
+    <div class="flex" style="flex-direction:column;gap:16px;">
+      <!-- Ganti kata sandi -->
+      <div class="card">
+        <h3>Ganti Kata Sandi</h3>
+        <form th:action="@{/app/profil/sandi}" th:object="${gantiSandiForm}" method="post" novalidate class="mt-4">
+          <!-- Membantu pengelola kata sandi browser mengenali akun yang diganti sandinya -->
+          <input type="email" autocomplete="username" th:value="${emailSaatIni}" hidden aria-hidden="true" tabindex="-1" />
+          <div class="form-group">
+            <label class="form-label" for="sandiSaatIni">Kata Sandi Saat Ini <span class="req">*</span></label>
+            <div class="input-wrap">
+              <input th:field="*{sandiSaatIni}" type="password" class="input" autocomplete="current-password" />
+              <button type="button" class="input-eye" data-toggle-pass="sandiSaatIni" aria-label="Lihat kata sandi"><i data-lucide="eye" style="width:17px;"></i></button>
+            </div>
+            <div class="form-error show" th:if="${#fields.hasErrors('sandiSaatIni')}" th:errors="*{sandiSaatIni}"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sandiBaru">Kata Sandi Baru <span class="req">*</span></label>
+            <div class="input-wrap">
+              <input th:field="*{sandiBaru}" type="password" class="input" placeholder="Minimal 6 karakter" autocomplete="new-password" />
+              <button type="button" class="input-eye" data-toggle-pass="sandiBaru" aria-label="Lihat kata sandi"><i data-lucide="eye" style="width:17px;"></i></button>
+            </div>
+            <div class="form-error show" th:if="${#fields.hasErrors('sandiBaru')}" th:errors="*{sandiBaru}"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ulangiSandiBaru">Ulangi Kata Sandi Baru <span class="req">*</span></label>
+            <input th:field="*{ulangiSandiBaru}" type="password" class="input" autocomplete="new-password" />
+            <div class="form-error show" th:if="${#fields.hasErrors('ulangiSandiBaru')}" th:errors="*{ulangiSandiBaru}"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Ganti Kata Sandi</button>
+        </form>
+      </div>
+
+      <!-- Ganti email -->
+      <div class="card">
+        <h3>Ganti Email</h3>
+        <p class="text-sm text-muted mt-2">Email saat ini: <strong th:text="${emailSaatIni}">siti.rahma@nutriku.id</strong></p>
+
+        <form th:if="${emailBaruTertunda == null}" th:action="@{/app/profil/email}" th:object="${gantiEmailForm}"
+              method="post" novalidate class="mt-4">
+          <div class="form-group">
+            <label class="form-label" for="emailBaru">Email Baru <span class="req">*</span></label>
+            <input th:field="*{emailBaru}" type="email" class="input" placeholder="nama@email.com" autocomplete="email" />
+            <div class="form-error show" th:if="${#fields.hasErrors('emailBaru')}" th:errors="*{emailBaru}"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="emailSandi">Kata Sandi Saat Ini <span class="req">*</span></label>
+            <input th:field="*{sandiSaatIni}" id="emailSandi" type="password" class="input" autocomplete="current-password" />
+            <div class="form-error show" th:if="${#fields.hasErrors('sandiSaatIni')}" th:errors="*{sandiSaatIni}"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Kirim Kode Verifikasi</button>
+        </form>
+
+        <th:block th:if="${emailBaruTertunda != null}">
+          <p class="text-sm mt-4">
+            Masukkan 6 digit kode yang dikirim ke <strong th:text="${emailBaruTertunda}">baru@email.com</strong>.
+            Kode berlaku 5 menit.
+          </p>
+          <form th:action="@{/app/profil/email/verifikasi}" method="post" class="mt-3">
+            <div class="form-group">
+              <label class="form-label" for="kode">Kode OTP <span class="req">*</span></label>
+              <input id="kode" name="kode" class="input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                     autocomplete="one-time-code" placeholder="6 digit" />
+              <div class="form-error show" th:if="${errorOtp != null}" th:text="${errorOtp}"></div>
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="btn btn-primary btn-sm">Verifikasi</button>
+              <button type="submit" class="btn btn-outline btn-sm" th:formaction="@{/app/profil/email/batal}" formnovalidate>Batal</button>
+            </div>
+          </form>
+        </th:block>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

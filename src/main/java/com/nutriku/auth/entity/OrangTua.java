@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Pengguna dengan peran orang tua / ibu menyusui. Mendaftar sendiri lewat registrasi 3 langkah.
@@ -22,6 +24,8 @@ import java.util.Objects;
 @Entity
 @DiscriminatorValue("ORANG_TUA")
 public class OrangTua extends User {
+
+    private static final Pattern POLA_RW = Pattern.compile("RW\\s*\\.?\\s*0*(\\d{1,3})", Pattern.CASE_INSENSITIVE);
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status_pengguna", length = 30)
@@ -59,6 +63,40 @@ public class OrangTua extends User {
         this.statusPengguna = statusPengguna;
         this.alamat = alamat;
         this.rw = rw;
+    }
+
+    /**
+     * Memperbarui data diri dari halaman profil. RW dihitung ulang dari alamat, dan berat badan ibu
+     * dikosongkan jika pengguna bukan ibu menyusui.
+     *
+     * @param nama           nama lengkap
+     * @param noHp           nomor HP
+     * @param statusPengguna status pengguna
+     * @param alamat         alamat lengkap
+     * @param beratBadanIbu  berat badan ibu dalam kg, boleh null
+     */
+    public void perbaruiProfil(String nama, String noHp, StatusPengguna statusPengguna, String alamat,
+                               Double beratBadanIbu) {
+        setNama(nama);
+        setNoHp(noHp);
+        this.statusPengguna = statusPengguna;
+        this.alamat = alamat;
+        this.rw = rwDariAlamat(alamat);
+        this.beratBadanIbu = isMenyusui() ? beratBadanIbu : null;
+    }
+
+    /**
+     * Mengambil nomor RW dari teks alamat, contoh "Jl. Saturnus, RW 05" menjadi "05".
+     *
+     * @param alamat alamat lengkap
+     * @return nomor RW dua digit, atau null jika alamat tidak menyebut RW
+     */
+    public static String rwDariAlamat(String alamat) {
+        if (alamat == null) {
+            return null;
+        }
+        Matcher m = POLA_RW.matcher(alamat);
+        return m.find() ? String.format("%02d", Integer.parseInt(m.group(1))) : null;
     }
 
     /**

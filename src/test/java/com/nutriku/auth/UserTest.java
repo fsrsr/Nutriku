@@ -67,6 +67,27 @@ class UserTest {
     }
 
     @Test
+    void perbaruiProfilMenghitungRwDanMengosongkanBeratBukanIbuMenyusui() {
+        OrangTua ot = orangTua("Siti Rahma", StatusPengguna.KEDUANYA);
+        ot.perbaruiProfil(" Siti R ", "081200000000", StatusPengguna.KEDUANYA, "Jl. Merkurius, rw 7", 55.5);
+        assertEquals("Siti R", ot.getNama());
+        assertEquals("07", ot.getRw());
+        assertEquals(55.5, ot.getBeratBadanIbu());
+
+        ot.perbaruiProfil("Siti R", "081200000000", StatusPengguna.ORANG_TUA_BALITA, "Margasari", 55.5);
+        assertEquals(null, ot.getRw());
+        assertEquals(null, ot.getBeratBadanIbu());
+    }
+
+    @Test
+    void rwDiambilDariAlamat() {
+        assertEquals("05", OrangTua.rwDariAlamat("Jl. Saturnus, RW 05 Margasari"));
+        assertEquals("12", OrangTua.rwDariAlamat("rw.12"));
+        assertEquals(null, OrangTua.rwDariAlamat("Margasari"));
+        assertEquals(null, OrangTua.rwDariAlamat(null));
+    }
+
+    @Test
     void roleDariTeksFormLogin() {
         assertEquals(Role.ADMIN, Role.dariTeks("admin"));
         assertEquals(Role.ORANG_TUA, Role.dariTeks("ORANG_TUA"));

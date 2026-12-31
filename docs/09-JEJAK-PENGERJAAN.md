@@ -57,3 +57,31 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 **Uji**
 - `mvnw.cmd clean verify`: 75 test lulus (20 baru: `AnakTest` 6, `AnakControllerTest` 14).
 - Uji manual oleh pengguna: tambah, edit, hapus, validasi tanggal, ganti anak aktif, akses anak milik orang lain (403), admin ditolak, tabel di phpMyAdmin, tampilan layar sempit.
+
+## Tambahan: Profil orang tua (branch `fitur/profil`)
+
+**Latar belakang**
+- Saat uji integrasi, tab Ibu Menyusui di Rekomendasi Menu meminta berat badan ibu, tetapi tidak ada halaman untuk mengisinya. Kolom `berat_badan_ibu` selalu kosong.
+- Tim setuju menambah halaman profil (dicatat sebagai F-02a di `docs/01-PRD.md`). Fitur lain tidak perlu diubah karena semua relasi data memakai id pengguna, bukan email.
+
+**Yang dibuat**
+- `auth/controller/ProfilController`: `GET/POST /app/profil`, `POST /app/profil/sandi`, `POST /app/profil/email`, `POST /app/profil/email/verifikasi`, `POST /app/profil/email/batal`.
+- `auth/dto`: `ProfilEditForm`, `GantiSandiForm`, `GantiEmailForm`. `auth/service/ProfilGagalException`.
+- Template `app/profil.html` (kartu Data Diri, Ganti Kata Sandi, Ganti Email).
+
+**File yang diubah**
+- `PenggunaService`: `cariOrangTua`, `ubahProfil`, `gantiSandi`, `mintaGantiEmail`, `verifikasiGantiEmail`.
+- `OrangTua`: method domain `perbaruiProfil` (RW dihitung ulang, BB ibu dikosongkan jika bukan ibu menyusui) dan `rwDariAlamat` (dipindah dari `RegistrasiService`).
+- `OtpVerifikasi`: method `periksa` (terkunci, kedaluwarsa, cocok) dipakai bersama oleh registrasi dan ganti email, jadi aturan OTP hanya ditulis sekali.
+- `RegistrasiService`: memakai `OtpVerifikasi.periksa` dan `OrangTua.rwDariAlamat`.
+- `layout/fragments.html`: avatar dan nama di topbar menjadi tautan ke `/app/profil` untuk orang tua.
+- `DataSeeder`: berat badan ibu contoh untuk Siti (55 kg) dan Lilis (52 kg). Hanya berlaku untuk database baru; database lama bisa diisi lewat halaman profil.
+
+**Keputusan desain**
+- Ganti kata sandi dan ganti email wajib memasukkan kata sandi saat ini.
+- Email baru diverifikasi OTP agar tidak bisa diganti ke alamat milik orang lain atau salah ketik. Setelah kode benar, sesi login diganti ke email baru (`HttpSessionSecurityContextRepository`), jadi pengguna tidak perlu login ulang. Cookie "Ingat saya" lama otomatis tidak berlaku.
+- Field berat badan ibu selalu tampil dengan keterangan "isi jika Anda ibu menyusui", tanpa JavaScript tambahan. Aturan pengosongan ada di entity.
+
+**Uji**
+- `mvnw.cmd clean verify`: 89 test lulus (14 baru: `ProfilControllerTest` 10, `UserTest` +2, `OtpVerifikasiTest` +2).
+- Uji browser (H2, profil `dev,stub`): buka profil dari avatar, ganti email dengan OTP dari log lalu halaman Data Anak tetap terbuka dengan email baru, tampilan 1280px dan 375px rapi.
