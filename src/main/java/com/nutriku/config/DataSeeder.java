@@ -7,6 +7,13 @@ import com.nutriku.auth.entity.Admin;
 import com.nutriku.auth.entity.OrangTua;
 import com.nutriku.auth.entity.StatusPengguna;
 import com.nutriku.auth.repository.UserRepository;
+import com.nutriku.jadwal.entity.JadwalImunisasi;
+import com.nutriku.jadwal.entity.JadwalPosyandu;
+import com.nutriku.jadwal.entity.KategoriReminder;
+import com.nutriku.jadwal.entity.Pengulangan;
+import com.nutriku.jadwal.entity.ReminderBerulang;
+import com.nutriku.jadwal.repository.JadwalRepository;
+import com.nutriku.jadwal.repository.ReminderRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -18,10 +25,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 /**
- * Mengisi data awal untuk profil dev: akun (jika tabel users kosong) dan anak (jika tabel anak kosong).
+ * Mengisi data awal untuk profil dev: akun (jika tabel users kosong),
+ * anak (jika tabel anak kosong), dan jadwal contoh (jika tabel jadwal dan reminder kosong).
  * Semua akun memakai kata sandi "nutriku123".
  */
 @Component
@@ -34,22 +43,29 @@ public class DataSeeder implements ApplicationRunner {
 
     private final UserRepository userRepository;
     private final AnakRepository anakRepository;
+    private final JadwalRepository jadwalRepository;
+    private final ReminderRepository reminderRepository;
     private final PasswordEncoder passwordEncoder;
 
     /**
-     * @param userRepository  repository pengguna
-     * @param anakRepository  repository anak
-     * @param passwordEncoder encoder BCrypt
+     * @param userRepository     repository pengguna
+     * @param anakRepository     repository anak
+     * @param jadwalRepository   repository jadwal
+     * @param reminderRepository repository pengingat
+     * @param passwordEncoder    encoder BCrypt
      */
     public DataSeeder(UserRepository userRepository, AnakRepository anakRepository,
+                      JadwalRepository jadwalRepository, ReminderRepository reminderRepository,
                       PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.anakRepository = anakRepository;
+        this.jadwalRepository = jadwalRepository;
+        this.reminderRepository = reminderRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
     /**
-     * Membuat 1 admin dan 5 orang tua jika tabel users kosong, lalu 6 anak jika tabel anak kosong.
+     * Membuat akun demo, data anak contoh, dan 4 jadwal/pengingat contoh jika tabelnya masih kosong.
      *
      * @param args argumen aplikasi (tidak dipakai)
      */
@@ -61,6 +77,9 @@ public class DataSeeder implements ApplicationRunner {
         }
         if (anakRepository.count() == 0) {
             buatAnak();
+        }
+        if (jadwalRepository.count() == 0 && reminderRepository.count() == 0) {
+            buatJadwalDanReminder();
         }
     }
 
@@ -102,5 +121,38 @@ public class DataSeeder implements ApplicationRunner {
                     ortu.tambahAnak(anak);
                     anakRepository.save(anak);
                 });
+    }
+
+    /** 4 jadwal dan pengingat contoh mengikuti state.schedules di prototype. */
+    private void buatJadwalDanReminder() {
+        OrangTua siti = userRepository.findByEmail("siti.rahma@nutriku.id")
+                .filter(OrangTua.class::isInstance)
+                .map(OrangTua.class::cast)
+                .orElse(null);
+        if (siti == null) {
+            return;
+        }
+        List<Anak> anakSiti = anakRepository.findByOrangTuaEmailOrderByIdAsc("siti.rahma@nutriku.id");
+        if (anakSiti.isEmpty()) {
+            return;
+        }
+        Anak aisyah = anakSiti.get(0);
+        Anak bima = anakSiti.size() > 1 ? anakSiti.get(1) : aisyah;
+
+        jadwalRepository.saveAll(List.of(
+                new JadwalPosyandu(aisyah, "Kunjungan Posyandu RW 05",
+                        LocalDate.of(2026, 11, 30), LocalTime.of(8, 30),
+                        "Posyandu Melati RW 05", "Penimbangan rutin dan vitamin A"),
+                new JadwalImunisasi(aisyah, "Imunisasi Campak Lanjutan",
+                        LocalDate.of(2026, 12, 5), LocalTime.of(9, 0),
+                        "Puskesmas Margasari", "Bawa buku KIA", "Campak", 2)));
+        reminderRepository.saveAll(List.of(
+                new ReminderBerulang(siti, bima, "Pengukuran Tinggi Bulanan",
+                        KategoriReminder.PENGUKURAN, LocalDate.of(2026, 12, 15),
+                        LocalTime.of(10, 0), Pengulangan.BULANAN),
+                new ReminderBerulang(siti, aisyah, "Jadwal Makan Siang Tinggi Protein",
+                        KategoriReminder.MAKAN, LocalDate.of(2026, 11, 29),
+                        LocalTime.of(12, 0), Pengulangan.HARIAN)));
+        LOG.info("DataSeeder: 4 jadwal dan pengingat contoh dibuat.");
     }
 }
