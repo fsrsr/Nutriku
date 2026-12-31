@@ -1,0 +1,198 @@
+<!doctype html>
+<html
+    lang="id"
+    xmlns:th="http://www.thymeleaf.org"
+    xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/app}"
+>
+    <head>
+        <title>Tambah Catatan Pengukuran</title>
+    </head>
+    <body>
+        <main layout:fragment="content">
+            <!-- Judul halaman -->
+            <div class="card-header">
+                <div>
+                    <h2>Tambah Catatan Pengukuran</h2>
+                    <p class="text-sm text-muted">Masukkan hasil pengukuran berat dan tinggi badan anak.</p>
+                </div>
+                <a th:href="@{/app/pengukuran}" class="btn btn-outline btn-sm"> Kembali </a>
+            </div>
+
+            <!-- Informasi anak aktif -->
+            <div class="card card-pink mb-4" th:if="${anakAktif != null}">
+                <div class="flex items-center gap-3">
+                    <div
+                        style="
+                            width: 44px;
+                            height: 44px;
+                            border-radius: 50%;
+                            background: var(--color-primary-700);
+                            color: #fff;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-weight: 700;
+                        "
+                    >
+                        <span th:text="${anakAktif.inisial}">AI</span>
+                    </div>
+                    <div>
+                        <p class="text-xs text-muted">Anak aktif</p>
+                        <h3 th:text="${anakAktif.nama}">Aisyah</h3>
+                        <p class="text-xs text-muted" th:text="${anakAktif.getUsiaTeks(hariIni)}">2 thn 10 bln</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form pengukuran -->
+            <div class="card">
+                <form th:action="@{/app/pengukuran}" th:object="${pengukuranForm}" method="post" novalidate>
+                    <h3 class="mb-3">Formulir Pengukuran</h3>
+
+                    <p class="text-xs text-muted mb-4">
+                        Kolom bertanda <span style="color: var(--color-danger)">*</span>
+                        wajib diisi.
+                    </p>
+
+                    <!-- Pesan kesalahan umum -->
+                    <div class="form-error show mb-3" th:if="${#fields.hasGlobalErrors()}">
+                        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Data pengukuran tidak valid.</p>
+                    </div>
+
+                    <!-- Pilih anak -->
+                    <div class="form-group">
+                        <label class="form-label" for="anakId"> Nama Anak <span class="req">*</span> </label>
+
+                        <select th:field="*{anakId}" id="anakId" class="select" required>
+                            <option value="">-- Pilih Anak --</option>
+                            <option th:each="a : ${daftarAnak}" th:value="${a.id}" th:text="${a.nama}">Aisyah</option>
+                        </select>
+
+                        <div class="form-error show" th:if="${#fields.hasErrors('anakId')}" th:errors="*{anakId}">
+                            Pilih anak terlebih dahulu.
+                        </div>
+                    </div>
+
+                    <!-- Tanggal pengukuran -->
+                    <div class="form-group">
+                        <label class="form-label" for="tanggalUkur">
+                            Tanggal Pengukuran <span class="req">*</span>
+                        </label>
+
+                        <input
+                            th:field="*{tanggalUkur}"
+                            type="date"
+                            id="tanggalUkur"
+                            class="input"
+                            th:max="${hariIni}"
+                            required
+                        />
+
+                        <div
+                            class="form-error show"
+                            th:if="${#fields.hasErrors('tanggalUkur')}"
+                            th:errors="*{tanggalUkur}"
+                        >
+                            Tanggal pengukuran wajib diisi.
+                        </div>
+
+                        <p class="text-xs text-muted mt-1">
+                            Tanggal tidak boleh melebihi hari ini atau mendahului tanggal lahir anak.
+                        </p>
+                    </div>
+
+                    <!-- Berat badan -->
+                    <div class="form-group">
+                        <label class="form-label" for="beratBadan"> Berat Badan (kg) <span class="req">*</span> </label>
+
+                        <input
+                            th:field="*{beratBadan}"
+                            type="number"
+                            id="beratBadan"
+                            class="input"
+                            placeholder="Contoh: 10.5"
+                            min="2"
+                            max="40"
+                            step="0.1"
+                            required
+                        />
+
+                        <div
+                            class="form-error show"
+                            th:if="${#fields.hasErrors('beratBadan')}"
+                            th:errors="*{beratBadan}"
+                        >
+                            Berat badan harus berada pada rentang 2–40 kg.
+                        </div>
+
+                        <p class="text-xs text-muted mt-1">Rentang input: 2–40 kg.</p>
+                    </div>
+
+                    <!-- Tinggi badan -->
+                    <div class="form-group">
+                        <label class="form-label" for="tinggiBadan">
+                            Tinggi Badan (cm) <span class="req">*</span>
+                        </label>
+
+                        <input
+                            th:field="*{tinggiBadan}"
+                            type="number"
+                            id="tinggiBadan"
+                            class="input"
+                            placeholder="Contoh: 80.0"
+                            min="40"
+                            max="130"
+                            step="0.1"
+                            required
+                        />
+
+                        <div
+                            class="form-error show"
+                            th:if="${#fields.hasErrors('tinggiBadan')}"
+                            th:errors="*{tinggiBadan}"
+                        >
+                            Tinggi badan harus berada pada rentang 40–130 cm.
+                        </div>
+
+                        <p class="text-xs text-muted mt-1">Rentang input: 40–130 cm.</p>
+                    </div>
+
+                    <!-- Catatan tambahan -->
+                    <div class="form-group">
+                        <label class="form-label" for="catatan"> Catatan Tambahan </label>
+
+                        <textarea
+                            th:field="*{catatan}"
+                            id="catatan"
+                            class="input"
+                            rows="4"
+                            maxlength="200"
+                            placeholder="Tambahkan catatan pengukuran (opsional)..."
+                        >
+                        </textarea>
+
+                        <div class="form-error show" th:if="${#fields.hasErrors('catatan')}" th:errors="*{catatan}">
+                            Catatan tidak valid.
+                        </div>
+
+                        <p class="text-xs text-muted mt-1">Maksimal 200 karakter.</p>
+                    </div>
+
+                    <!-- Tombol -->
+                    <div
+                        class="flex justify-end gap-2 mt-4"
+                        style="border-top: 1px solid var(--color-border); padding-top: 16px"
+                    >
+                        <a th:href="@{/app/pengukuran}" class="btn btn-outline btn-sm"> Batal </a>
+
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i data-lucide="save" style="width: 15px"></i>
+                            Simpan Pengukuran
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </body>
+</html>
