@@ -68,6 +68,15 @@ P1 wajib selesai. P2 dikerjakan setelah P1 jalan.
 - **Login:** pilih peran (Orang Tua / Admin-Kader), email, kata sandi, "Ingat saya" (remember-me), "Lupa kata sandi" (cukup tampilkan pesan simulasi).
 - **AC:** email unik (pesan error jika sudah terdaftar); kata sandi di-hash BCrypt; login dengan peran yang tidak cocok ditolak dengan pesan jelas; setelah login, orang tua ke `/app/beranda`, admin ke `/admin/dashboard`; logout kembali ke landing.
 
+### F-02a Profil orang tua (tambahan, disetujui tim 31 Des 2026)
+- Sebagai orang tua, saya ingin mengubah data diri saya, termasuk berat badan ibu yang dipakai rekomendasi menu ibu menyusui.
+- Halaman `/app/profil`, dibuka dari avatar di topbar. Tiga bagian:
+  - **Data diri:** nama, nomor HP, alamat/RW (RW dihitung ulang dari alamat), status pengguna, berat badan ibu (opsional, 30 sampai 150 kg; dikosongkan otomatis jika status Orang tua balita).
+  - **Ganti kata sandi:** kata sandi saat ini, kata sandi baru (min. 6), ulangi kata sandi baru.
+  - **Ganti email:** email baru dan kata sandi saat ini, lalu kode OTP dikirim ke email baru (aturan sama dengan registrasi: 5 menit, maksimal 5 kali salah). Email baru disimpan hanya setelah kode benar, lalu sesi login ikut diperbarui.
+- **AC:** hanya orang tua; email baru harus unik; kata sandi saat ini wajib benar untuk ganti sandi dan ganti email; semua relasi data memakai id pengguna sehingga data anak, quiz, forum, dan jadwal tetap terhubung setelah email berganti.
+- Rekomendasi menu (F-08) memakai berat badan ibu dari profil sebagai nilai awal input BB ibu.
+
 ### F-03 Data anak
 - Sebagai orang tua, saya ingin menambah, mengubah, menghapus, dan memilih anak aktif.
 - Input: nama, tanggal lahir (tidak boleh di masa depan, usia maks. 60 bulan), jenis kelamin.

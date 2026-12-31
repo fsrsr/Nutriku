@@ -8,6 +8,7 @@ import jakarta.persistence.Table;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 /**
  * Kode OTP registrasi. Kode disimpan dalam bentuk hash BCrypt, berlaku sampai waktu kedaluwarsa,
@@ -19,6 +20,8 @@ public class OtpVerifikasi extends BaseEntity {
 
     /** Batas percobaan memasukkan kode. */
     public static final int MAKS_PERCOBAAN = 5;
+
+    private static final String PESAN_TERKUNCI = "Kode salah 5 kali. Silakan kirim ulang kode OTP.";
 
     @Column(nullable = false, length = 120)
     private String email;
@@ -85,6 +88,30 @@ public class OtpVerifikasi extends BaseEntity {
      */
     public int getSisaPercobaan() {
         return Math.max(0, MAKS_PERCOBAAN - percobaan);
+    }
+
+    /**
+     * Memeriksa kode secara lengkap: terkunci, kedaluwarsa, lalu cocok. Jika benar, kode ditandai terpakai.
+     * Dipakai oleh registrasi dan ganti email.
+     *
+     * @param kode     kode yang diketik pengguna
+     * @param sekarang waktu saat ini
+     * @param encoder  encoder BCrypt
+     * @return pesan kesalahan untuk pengguna, atau kosong jika kode benar
+     */
+    public Optional<String> periksa(String kode, LocalDateTime sekarang, PasswordEncoder encoder) {
+        if (isTerkunci()) {
+            return Optional.of(PESAN_TERKUNCI);
+        }
+        if (isKedaluwarsa(sekarang)) {
+            return Optional.of("Kode OTP sudah kedaluwarsa. Silakan kirim ulang kode.");
+        }
+        if (!cocok(kode, encoder)) {
+            return Optional.of(isTerkunci() ? PESAN_TERKUNCI
+                    : "Kode OTP salah. Sisa percobaan: " + getSisaPercobaan() + ".");
+        }
+        tandaiTerpakai();
+        return Optional.empty();
     }
 
     /** Menandai kode sudah dipakai sehingga tidak bisa dipakai lagi. */
