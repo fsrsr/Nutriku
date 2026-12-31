@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+  <title>Laporan Pertumbuhan</title>
+</head>
+<body>
+<main layout:fragment="content">
+  <div th:if="${anak == null}" class="card" style="text-align:center;padding:48px;">
+    <h3>Belum ada data anak</h3>
+    <p class="text-sm text-muted mt-2">Tambahkan data anak dan catat pengukuran untuk melihat laporan pertumbuhan.</p>
+    <a th:href="@{/app/anak?tambah=1}" class="btn btn-primary btn-sm mt-4">Tambah Data Anak</a>
+  </div>
+
+  <th:block th:if="${anak != null}">
+    <div class="card mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="chips">
+          <a th:each="j : ${daftarJenis}" class="chip" th:classappend="${j == jenis} ? 'active'"
+             th:href="@{/app/laporan(jenis=${j}, rentang=${rentang}, tahun=${tahun})}" th:text="${j.label}">Tinggi Badan</a>
+        </div>
+        <form th:action="@{/app/laporan}" method="get" class="flex gap-2">
+          <input type="hidden" name="jenis" th:value="${jenis}" />
+          <select name="rentang" class="select" style="height:36px;width:auto;font-size:13px;" data-auto-submit aria-label="Rentang waktu">
+            <option value="6" th:selected="${rentang == 6}">6 Bulan Terakhir</option>
+            <option value="12" th:selected="${rentang == 12}">12 Bulan Terakhir</option>
+          </select>
+          <select name="tahun" class="select" style="height:36px;width:auto;font-size:13px;" data-auto-submit aria-label="Tahun">
+            <option th:each="t : ${daftarTahun}" th:value="${t}" th:text="${t}" th:selected="${t == tahun}">2026</option>
+          </select>
+          <noscript><button type="submit" class="btn btn-outline btn-sm">Tampilkan</button></noscript>
+        </form>
+      </div>
+
+      <div th:if="${laporan.kosong}" class="mt-4" style="text-align:center;padding:40px 12px;">
+        <p class="text-sm text-muted">Belum ada pengukuran pada periode ini.</p>
+        <a th:href="@{/app/pengukuran/tambah}" class="btn btn-primary btn-sm mt-3">Catat Pengukuran</a>
+      </div>
+      <th:block th:unless="${laporan.kosong}">
+        <div class="chart-box mt-4"><canvas id="grafik-laporan" aria-label="Grafik pertumbuhan anak" role="img"></canvas></div>
+        <p class="text-xs text-subtle mt-2" th:if="${jenis.tinggi}">Garis median dan -2 SD memakai standar WHO Child Growth Standards sesuai usia dan jenis kelamin anak.</p>
+      </th:block>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h3 th:text="|Status Stunting (${anak.nama})|">Status Stunting (Aisyah)</h3>
+          <span th:if="${laporan.terakhir != null}" class="badge" th:classappend="${laporan.terakhir.status.cssClass()}">
+            <span class="badge-dot"></span> <span th:text="${laporan.terakhir.status.label()}">Normal</span>
+          </span>
+        </div>
+        <th:block th:if="${laporan.terakhir != null}">
+          <div class="kpi-value"><span th:text="|${@formatUtil.angka(laporan.terakhir.getZTbU())} SD|">-0,4 SD</span>
+            <span class="text-sm text-muted" style="font-weight:500;">(TB/U)</span></div>
+          <p class="text-sm text-muted mt-2">Pengukuran terakhir: <strong th:text="${@formatUtil.tanggal(laporan.tanggalTerakhir)}">15 Des 2026</strong></p>
+          <p class="text-sm mt-3" th:text="|${laporan.terakhir.status.deskripsi()} ${laporan.terakhir.saran}|">Pertumbuhan sesuai standar.</p>
+        </th:block>
+        <p th:if="${laporan.terakhir == null}" class="text-sm text-muted">Belum ada pengukuran yang dinilai.</p>
+      </div>
+
+      <div class="card">
+        <h3 class="mb-3">Aturan Klasifikasi Z-Score TB/U</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          <div class="flex items-center justify-between gap-2"><span class="badge badge-normal">Normal</span> <span>&ge; -1 SD (sesuai standar)</span></div>
+          <div class="flex items-center justify-between gap-2"><span class="badge badge-waspada">Waspada</span> <span>-2 SD s/d &lt; -1 SD (peringatan dini tim)</span></div>
+          <div class="flex items-center justify-between gap-2"><span class="badge badge-berisiko">Berisiko</span> <span>&lt; -2 SD (stunting standar WHO)</span></div>
+        </div>
+        <div class="alert alert-info mt-4" style="font-size:12px;">
+          <i data-lucide="shield-alert" style="width:16px;flex-shrink:0;"></i>
+          <span>Website ini adalah alat bantu pemantauan, bukan pengganti pemeriksaan dokter atau bidan.</span>
+        </div>
+      </div>
+    </div>
+  </th:block>
+</main>
+<th:block layout:fragment="scripts">
+  <script th:if="${anak != null and !laporan.kosong}" th:inline="javascript">
+    window.NUTRIKU_LAPORAN = {
+      label: /*[[${laporan.label}]]*/ [],
+      tinggi: /*[[${laporan.dataTinggi}]]*/ [],
+      berat: /*[[${laporan.dataBerat}]]*/ [],
+      median: /*[[${laporan.median}]]*/ [],
+      minus2Sd: /*[[${laporan.minus2Sd}]]*/ []
+    };
+  </script>
+  <script th:src="@{/js/chart-laporan.js}"></script>
+</th:block>
+</body>
+</html>

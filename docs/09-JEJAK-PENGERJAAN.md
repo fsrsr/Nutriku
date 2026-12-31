@@ -137,3 +137,29 @@ Dibuat lebih awal sesuai `06-ROADMAP.md` bagian 1, agar anggota tahap 3, 4, 6, d
 
 **Uji**
 - Test baru: `MakananTest`, `AkgBalitaTest`, `HitungNutrisiFormTest`, `PenyuntingAngkaLonggarTest`, `NutrisiControllerTest`, `KontenNutrisiControllerTest`. Jalankan `mvnw.cmd clean verify`.
+
+## Tahap 4: Z-score WHO, laporan pertumbuhan, pantau anak berisiko (branch `fitur/laporan`)
+
+Tahap ini awalnya tidak punya pemilik; dikerjakan oleh PIC Arsitektur. Branch dibuat dari gabungan semua branch fitur (`integrasi`) karena memakai data pengukuran.
+
+**Yang dibuat**
+- Data WHO resmi di `src/main/resources/who/` (8 file CSV). Sumber dan cara konversi di `docs/08-ZSCORE-WHO.md` bagian 3.
+- `laporan/entity`: `IndikatorWho` (TB_U, BB_U, BB_PB, BB_TB), `StandarWho` (rumus LMS, `zScore`, `nilaiPadaSd`, koreksi WHO di luar +/-3 SD untuk indikator berat), `KunjunganKader`.
+- `laporan/service`: `TabelWho`, `PenghitungZScoreWho implements PenghitungRisiko` (aktif kecuali profil `stub`), `DiLuarRentangWhoException`, `LaporanService` (laporan, pantau, kunjungan).
+- `laporan/repository`: `PemantauanRepository` (pengukuran terakhir tiap anak, satu query dengan `JOIN FETCH`), `KunjunganKaderRepository`.
+- `laporan/dto`: `JenisGrafik`, `LaporanPertumbuhan`, `RingkasanAnakDipantau`, `KunjunganForm`.
+- `LaporanController` (`/app/laporan`) + `app/laporan.html` + `static/js/chart-laporan.js`.
+- `PantauController` (`/admin/pantau`, `/admin/pantau/{anakId}/kunjungan`) + `admin/pantau.html`.
+
+**Keputusan desain**
+- Profil `stub` tidak wajib lagi. `PenghitungRisikoDummy` hanya untuk uji manual.
+- `median` dan `batasMinus2Sd` ada di `TabelWho`, bukan di `PenghitungZScoreWho` seperti class design, supaya grafik laporan tidak bergantung pada implementasi penghitung yang aktif.
+- `LaporanPertumbuhan` memisah `dataTinggi` dan `dataBerat` (class design: satu `dataAnak`) karena pilihan "Keduanya" butuh dua garis.
+- Rentang laporan: pengukuran di tahun terpilih yang tanggalnya kurang dari 6 atau 12 bulan sebelum pengukuran terakhir tahun itu. Tahun bawaan adalah tahun terbaru yang punya data.
+- Pantau hanya menampilkan anak Waspada dan Berisiko dari pengukuran terakhir. Modal detail dibuka lewat `?detail=idAnak` (pola sama dengan modal Data Anak).
+- `KunjunganKader` memakai `@OnDelete(CASCADE)` agar data anak tetap bisa dihapus orang tua.
+- Tanggal lahir anak contoh di `DataSeeder` disesuaikan agar Z-score WHO asli mendekati contoh prototype (Aisyah Normal; Bima, Zahra, Rafa Waspada; Nadia, Fajar Berisiko). Sebelumnya, dengan tanggal lama, semua anak contoh menjadi Berisiko.
+
+**Uji**
+- `mvnw.cmd clean verify`: 278 test lulus (baru: `StandarWhoTest` 6, `PenghitungZScoreWhoTest` 5, `LaporanServiceTest` 3, `LaporanPantauControllerTest` 9).
+- Uji browser (H2, profil `dev` tanpa `stub`): grafik tinggi dengan median dan -2 SD WHO, mode Keduanya dengan dua sumbu, Pantau dengan filter, modal detail, dan simpan kunjungan.

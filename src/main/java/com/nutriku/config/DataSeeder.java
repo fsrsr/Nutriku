@@ -114,14 +114,14 @@ public class DataSeeder implements ApplicationRunner {
         LOG.info("DataSeeder: 1 admin dan 5 orang tua dibuat (kata sandi {}).", KATA_SANDI_DEMO);
     }
 
-    /** Tanggal lahir mengikuti usia di prototype (acuan 29 Nov 2026). */
+    /** Tanggal lahir dipilih agar Z-score WHO asli mendekati contoh di prototype (Aisyah Normal, Bima dan Zahra Waspada, dst). */
     private void buatAnak() {
-        tambahAnak(SITI, "Aisyah", LocalDate.of(2024, 1, 15), JenisKelamin.PEREMPUAN);
-        tambahAnak(SITI, "Bima", LocalDate.of(2023, 5, 10), JenisKelamin.LAKI_LAKI);
-        tambahAnak("ibu.lilis@nutriku.id", "Nadia Putri", LocalDate.of(2025, 5, 12), JenisKelamin.PEREMPUAN);
-        tambahAnak("ibu.dewi@nutriku.id", "Fajar Pratama", LocalDate.of(2025, 1, 8), JenisKelamin.LAKI_LAKI);
+        tambahAnak(SITI, "Aisyah", LocalDate.of(2024, 9, 10), JenisKelamin.PEREMPUAN);
+        tambahAnak(SITI, "Bima", LocalDate.of(2024, 3, 10), JenisKelamin.LAKI_LAKI);
+        tambahAnak("ibu.lilis@nutriku.id", "Nadia Putri", LocalDate.of(2025, 6, 5), JenisKelamin.PEREMPUAN);
+        tambahAnak("ibu.dewi@nutriku.id", "Fajar Pratama", LocalDate.of(2025, 4, 5), JenisKelamin.LAKI_LAKI);
         tambahAnak("ibu.rina@nutriku.id", "Zahra Aulia", LocalDate.of(2025, 8, 5), JenisKelamin.PEREMPUAN);
-        tambahAnak("ibu.maya@nutriku.id", "Rafa Alfarizi", LocalDate.of(2024, 7, 20), JenisKelamin.LAKI_LAKI);
+        tambahAnak("ibu.maya@nutriku.id", "Rafa Alfarizi", LocalDate.of(2024, 9, 1), JenisKelamin.LAKI_LAKI);
         LOG.info("DataSeeder: data anak contoh dibuat.");
     }
 

@@ -95,11 +95,11 @@ Saat mendaftar akun baru di profil `dev`, kode OTP tidak dikirim ke email, tetap
 | Profil | Kegunaan |
 | --- | --- |
 | `dev` | Bawaan. MariaDB XAMPP, akun demo dibuat otomatis, OTP dicetak di log. |
-| `stub` | Penghitung risiko sementara (selalu Normal). Jalankan dengan `dev,stub` sampai Tahap 4 selesai. |
+| `stub` | Opsional. Mengganti penghitung WHO dengan penghitung sementara (selalu Normal), hanya untuk uji. Sejak Tahap 4 cukup `dev`. |
 | `prod` | Untuk server. Tanpa akun demo, koneksi database wajib dari environment variable. |
 | `test` | Dipakai otomatis oleh test, memakai database H2 di memori. |
 
-Mengganti profil: VM Options `-Dspring.profiles.active=dev,stub`, atau environment variable `SPRING_PROFILES_ACTIVE`.
+Mengganti profil: VM Options `-Dspring.profiles.active=dev`, atau environment variable `SPRING_PROFILES_ACTIVE`.
 
 | Environment variable | Isi |
 | --- | --- |
