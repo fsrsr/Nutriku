@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/app}">
+<head>
+    <title>Rekomendasi Menu</title>
+</head>
+<body>
+<main layout:fragment="content">
+
+    <div class="card-header">
+        <div>
+            <h2>Rekomendasi Menu</h2>
+            <p class="text-sm text-muted">
+                Pilihan menu bergizi untuk balita dan ibu menyusui.
+            </p>
+        </div>
+        <span class="badge badge-peach">
+            <i data-lucide="utensils" style="width:14px;"></i>
+            Menu Sehat
+        </span>
+    </div>
+
+    <!-- PILIHAN MENU -->
+    <section th:if="${param.sasaran == null}" class="grid grid-2">
+
+        <a th:href="@{/app/menu(sasaran='BALITA')}"
+           class="card card-pink"
+           style="text-decoration:none;color:inherit;">
+
+            <div style="width:52px;height:52px;border-radius:14px;
+                        background:var(--color-primary-100);
+                        color:var(--color-primary-700);
+                        display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="baby" style="width:28px;height:28px;"></i>
+            </div>
+
+            <h3 class="mt-3">Menu Balita</h3>
+            <p class="text-sm text-muted mt-2">
+                Rekomendasi makanan bergizi berdasarkan usia anak.
+            </p>
+
+            <div class="mt-4">
+                <span class="btn btn-primary btn-sm">
+                    Lihat Menu Balita
+                    <i data-lucide="arrow-right" style="width:15px;"></i>
+                </span>
+            </div>
+        </a>
+
+        <a th:href="@{/app/menu(sasaran='IBU_MENYUSUI')}"
+           class="card card-sage"
+           style="text-decoration:none;color:inherit;">
+
+            <div style="width:52px;height:52px;border-radius:14px;
+                        background:var(--color-secondary-50);
+                        color:var(--color-secondary-700);
+                        display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="heart" style="width:28px;height:28px;"></i>
+            </div>
+
+            <h3 class="mt-3">Menu Ibu Menyusui</h3>
+            <p class="text-sm text-muted mt-2">
+                Pilihan makanan untuk mendukung kebutuhan nutrisi ibu.
+            </p>
+
+            <div class="mt-4">
+                <span class="btn btn-secondary btn-sm">
+                    Lihat Menu Ibu
+                    <i data-lucide="arrow-right" style="width:15px;"></i>
+                </span>
+            </div>
+        </a>
+
+    </section>
+
+    <!-- ================= BALITA ================= -->
+
+    <section th:if="${param.sasaran != null and param.sasaran[0] == 'BALITA'}"
+             class="mb-6">
+
+        <a th:href="@{/app/menu}" class="btn btn-outline btn-sm mb-4">
+            <i data-lucide="arrow-left" style="width:15px;"></i>
+            Kembali ke Pilihan Menu
+        </a>
+
+        <div class="flex items-center gap-3 mb-3">
+            <div style="width:42px;height:42px;border-radius:12px;
+                        background:var(--color-primary-50);
+                        color:var(--color-primary-700);
+                        display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="baby" style="width:22px;"></i>
+            </div>
+            <div>
+                <h3>Menu Balita</h3>
+                <p class="text-xs text-muted">
+                    Rekomendasi berdasarkan usia anak.
+                </p>
+            </div>
+        </div>
+
+        <!-- Pengingat usia -->
+        <div class="card mb-4">
+            <p class="text-sm">
+                <strong>Info:</strong> rekomendasi menu balita tersedia untuk usia
+                <span th:text="|${usiaMinBalita}–${usiaMaksBalita} bulan|">12–59 bulan</span>.
+            </p>
+            <p class="text-sm mt-2"
+               th:if="${usiaBalita != null and usiaBalita lt usiaMinBalita}"
+               th:text="|Usia ${usiaBalita} bulan belum ada rekomendasi. Menu muncul ${usiaMinBalita - usiaBalita} bulan lagi.|">
+            </p>
+            <p class="text-sm mt-2"
+               th:if="${usiaBalita != null and usiaBalita gt usiaMaksBalita}">
+                Usia ini sudah melewati batas rekomendasi menu balita.
+            </p>
+        </div>
+
+        <!-- Form kriteria balita -->
+        <form th:action="@{/app/menu}" method="get" class="card mb-4">
+            <input type="hidden" name="sasaran" value="BALITA">
+
+            <div class="form-group">
+                <label class="form-label" for="jk">Jenis Kelamin</label>
+                <select id="jk" name="jk" class="select" required>
+                    <option value="">Pilih jenis kelamin</option>
+                    <option th:each="j : ${daftarJk}"
+                            th:value="${j}"
+                            th:text="${j.label}"
+                            th:selected="${j == jkDipakai}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="usia">Usia Anak (bulan)</label>
+                <input id="usia" name="usia" type="number" class="input"
+                       min="0" max="60" required th:value="${usiaBalita}">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-sm">
+                Tampilkan Menu
+            </button>
+        </form>
+
+        <div th:if="${anakAktif == null}" class="card card-pink mb-4">
+            <h3>Data anak belum tersedia</h3>
+            <p class="text-sm text-muted mt-2">
+                Tambahkan data anak terlebih dahulu agar rekomendasi
+                dapat disesuaikan dengan usianya.
+            </p>
+            <a th:href="@{/app/anak}" class="btn btn-primary btn-sm mt-3">
+                Tambah Data Anak
+            </a>
+        </div>
+
+        <div th:if="${usiaBalita != null}">
+
+            <div th:if="${anakAktif != null}" class="card card-pink mb-4">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs text-muted">Informasi Anak Aktif</p>
+                        <h3 class="mt-2" th:text="${anakAktif.nama}">
+                            Nama Anak
+                        </h3>
+                        <p class="text-sm mt-2"
+                           th:text="${usiaAnakTeks}">
+                            Usia Anak
+                        </p>
+                    </div>
+
+                    <div style="width:52px;height:52px;border-radius:50%;
+                                background:var(--color-primary-100);
+                                color:var(--color-primary-700);
+                                display:flex;align-items:center;
+                                justify-content:center;">
+                        <i data-lucide="baby" style="width:26px;"></i>
+                    </div>
+                </div>
+
+                <a th:href="@{/app/anak}"
+                   class="btn btn-outline btn-sm mt-3">
+                    Ganti Anak
+                </a>
+            </div>
+
+            <div th:each="waktu : ${waktuMakanList}" class="mb-4">
+
+                <div class="flex items-center justify-between mb-3">
+                    <h3 th:text="${waktu.label}">Sarapan</h3>
+                    <span class="badge badge-pink">Balita</span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(rekomendasi.get(waktu))}"
+                     class="card">
+                    <p class="text-sm text-muted">
+                        Belum ada menu yang sesuai dengan usia anak
+                        untuk waktu makan ini.
+                    </p>
+                </div>
+
+                <div class="grid grid-2">
+
+                    <article th:each="menu : ${rekomendasi.get(waktu)}"
+                             class="card">
+
+                        <div class="food-thumb"
+                             style="background:var(--color-surface-pink);">
+
+                            <img th:if="${menu.fotoPath != null
+                                         and !#strings.isEmpty(menu.fotoPath)}"
+                                 th:src="${menu.fotoPath}"
+                                 th:alt="${menu.nama}"
+                                 style="width:100%;height:128px;
+                                        object-fit:cover;border-radius:12px;">
+
+                            <div th:if="${menu.fotoPath == null
+                                         or #strings.isEmpty(menu.fotoPath)}"
+                                 style="color:var(--color-primary-700);">
+                                <i data-lucide="utensils"
+                                   style="width:38px;height:38px;"></i>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="badge badge-pink">
+                                Menu Balita
+                            </span>
+                            <span class="text-xs text-muted"
+                                  th:text="|${menu.usiaMinBulan}–${menu.usiaMaksBulan} bulan|">
+                                12–23 bulan
+                            </span>
+                        </div>
+
+                        <h3 class="mt-3" th:text="${menu.nama}">
+                            Nama Menu
+                        </h3>
+
+                        <div class="mt-3">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="flame"
+                                   style="width:17px;color:var(--color-accent-500);"></i>
+                                <strong th:text="|${menu.kalori} kkal|">
+                                    340 kkal
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <p class="text-xs text-muted mb-2">
+                                Kandungan Gizi
+                            </p>
+
+                            <div class="flex gap-2 flex-wrap">
+                                <span th:each="label : ${menu.labelList}"
+                                      class="badge badge-sage"
+                                      th:text="${label}">
+                                    Protein
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h4>Bahan Makanan</h4>
+
+                            <div th:if="${#lists.isEmpty(menu.bahanList)}">
+                                <p class="text-xs text-muted mt-2">
+                                    Bahan makanan belum tersedia.
+                                </p>
+                            </div>
+
+                            <div th:each="bahanMenu : ${menu.bahanList}"
+                                 class="flex items-center justify-between gap-2"
+                                 style="padding:8px 0;border-bottom:1px solid var(--color-border);">
+
+                                <span class="text-sm"
+                                      th:text="${bahanMenu.bahan.nama}">
+                                    Beras
+                                </span>
+
+                                <span class="text-xs text-muted"
+                                      th:text="|${bahanMenu.gram} gram|">
+                                    40 gram
+                                </span>
+                            </div>
+                        </div>
+
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= IBU MENYUSUI ================= -->
+
+    <section th:if="${param.sasaran != null
+                     and param.sasaran[0] == 'IBU_MENYUSUI'
+                     and tampilkanMenuIbu}"
+             class="mt-6">
+
+        <a th:href="@{/app/menu}" class="btn btn-outline btn-sm mb-4">
+            <i data-lucide="arrow-left" style="width:15px;"></i>
+            Kembali ke Pilihan Menu
+        </a>
+
+        <div class="flex items-center gap-3 mb-3">
+            <div style="width:42px;height:42px;border-radius:12px;
+                        background:var(--color-secondary-50);
+                        color:var(--color-secondary-700);
+                        display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="heart" style="width:22px;"></i>
+            </div>
+            <div>
+                <h3>Menu Ibu Menyusui</h3>
+                <p class="text-xs text-muted">
+                    Pilihan makanan untuk mendukung kebutuhan nutrisi ibu.
+                </p>
+            </div>
+        </div>
+
+        <!-- Pengingat usia -->
+        <div class="card mb-4">
+            <p class="text-sm">
+                <strong>Info:</strong> rekomendasi menu ibu tersedia saat usia bayi
+                0–24 bulan dan berat badan ibu 40–90 kg.
+            </p>
+            <p class="text-sm mt-2"
+               th:if="${usiaBayi != null and usiaBayi gt 24}">
+                Usia bayi sudah melewati 24 bulan, jadi belum ada rekomendasi.
+            </p>
+        </div>
+
+        <!-- Form kriteria ibu menyusui -->
+        <form th:action="@{/app/menu}" method="get" class="card mb-4">
+            <input type="hidden" name="sasaran" value="IBU_MENYUSUI">
+
+            <div class="form-group">
+                <p class="form-label">Berat Badan Ibu</p>
+                <p class="text-sm"
+                   th:text="${beratBadanIbu != null} ? |${beratBadanIbu} kg| : 'Belum diisi'">
+                </p>
+                <a th:href="@{/app/profil}" class="btn btn-outline btn-sm mt-2">
+                    Ubah di Edit Profil
+                </a>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="usiaBayi">Usia Bayi (bulan)</label>
+                <input id="usiaBayi" name="usiaBayi" type="number" class="input"
+                       min="0" max="60" required th:value="${usiaBayi}">
+            </div>
+
+            <button type="submit" class="btn btn-secondary btn-sm">
+                Tampilkan Menu
+            </button>
+        </form>
+
+        <div th:if="${anakAktif == null}" class="card card-sage mb-4">
+            <p class="text-sm">
+                Tambahkan data bayi terlebih dahulu agar rekomendasi
+                dapat disesuaikan dengan usianya.
+            </p>
+            <a th:href="@{/app/anak}" class="btn btn-secondary btn-sm mt-3">
+                Tambah Data Bayi
+            </a>
+        </div>
+
+        <div th:if="${beratBadanIbu == null}"
+             class="card card-sage mb-4">
+            <p class="text-sm">
+                Berat badan ibu belum tersedia. Lengkapi data berat badan
+                pada profil agar rekomendasi dapat disesuaikan.
+            </p>
+        </div>
+
+        <div th:if="${usiaBayi != null and beratBadanIbu != null}">
+
+            <div class="card card-sage mb-4">
+                <p class="text-xs text-muted">Informasi Ibu</p>
+                <h3 class="mt-2">Ibu Menyusui</h3>
+                <p class="text-sm mt-2"
+                   th:text="|Berat badan: ${beratBadanIbu} kg|">
+                    Berat badan: 60 kg
+                </p>
+                <p class="text-xs text-muted mt-2"
+                   th:text="|Usia bayi: ${usiaBayi} bulan|">
+                    Usia bayi
+                </p>
+            </div>
+
+            <div th:each="waktu : ${waktuMakanList}" class="mb-4">
+
+                <div class="flex items-center justify-between mb-3">
+                    <h3 th:text="${waktu.label}">Sarapan</h3>
+                    <span class="badge badge-sage">
+                        Ibu Menyusui
+                    </span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(rekomendasiIbu.get(waktu))}"
+                     class="card">
+                    <p class="text-sm text-muted">
+                        Belum ada menu yang sesuai dengan kriteria
+                        ibu untuk waktu makan ini.
+                    </p>
+                </div>
+
+                <div class="grid grid-2">
+
+                    <article th:each="menu : ${rekomendasiIbu.get(waktu)}"
+                             class="card">
+
+                        <div class="food-thumb"
+                             style="background:var(--color-secondary-50);">
+
+                            <img th:if="${menu.fotoPath != null
+                                         and !#strings.isEmpty(menu.fotoPath)}"
+                                 th:src="${menu.fotoPath}"
+                                 th:alt="${menu.nama}"
+                                 style="width:100%;height:128px;
+                                        object-fit:cover;border-radius:12px;">
+
+                            <div th:if="${menu.fotoPath == null
+                                         or #strings.isEmpty(menu.fotoPath)}"
+                                 style="color:var(--color-secondary-700);">
+                                <i data-lucide="salad"
+                                   style="width:38px;height:38px;"></i>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="badge badge-sage">
+                                Menu Ibu
+                            </span>
+                            <span class="text-xs text-muted"
+                                  th:text="|Bayi ${menu.usiaBayiMinBulan}–${menu.usiaBayiMaksBulan} bulan|">
+                                Bayi 0–24 bulan
+                            </span>
+                        </div>
+
+                        <h3 class="mt-3" th:text="${menu.nama}">
+                            Nama Menu
+                        </h3>
+
+                        <div class="mt-3">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="flame"
+                                   style="width:17px;color:var(--color-accent-500);"></i>
+                                <strong th:text="|${menu.kalori} kkal|">
+                                    480 kkal
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <p class="text-xs text-muted mb-2">
+                                Kandungan Gizi
+                            </p>
+
+                            <div class="flex gap-2 flex-wrap">
+                                <span th:each="label : ${menu.labelList}"
+                                      class="badge badge-sage"
+                                      th:text="${label}">
+                                    Protein
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h4>Bahan Makanan</h4>
+
+                            <div th:each="bahanMenu : ${menu.bahanList}"
+                                 class="flex items-center justify-between gap-2"
+                                 style="padding:8px 0;border-bottom:1px solid var(--color-border);">
+
+                                <span class="text-sm"
+                                      th:text="${bahanMenu.bahan.nama}">
+                                    Beras
+                                </span>
+
+                                <span class="text-xs text-muted"
+                                      th:text="|${bahanMenu.gram} gram|">
+                                    100 gram
+                                </span>
+                            </div>
+                        </div>
+
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>
